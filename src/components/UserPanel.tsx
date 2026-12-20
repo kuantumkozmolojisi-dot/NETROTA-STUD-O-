@@ -702,7 +702,7 @@ export const UserPanel: React.FC<UserPanelProps> = ({
             <button
               onClick={() => {
                 onResetState();
-                showToast('Varsayılan NetRota örnek verileri geri yüklendi.');
+                showToast('Başlangıç ayarları geri yüklendi.');
               }}
               className="text-left bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl p-5 hover:border-rose-500/50 transition-colors space-y-2 cursor-pointer"
             >
