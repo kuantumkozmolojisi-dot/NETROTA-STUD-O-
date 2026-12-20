@@ -138,15 +138,18 @@ export default function App() {
   );
 
   const handleStartTopicTest = useCallback(
-    (track: ExamTrack, subject: SubjectId, topicTitle: string) => {
-      let pool = allQuestions.filter((q) => q.subject === subject);
-      const trackFiltered = pool.filter((q) => q.track === track);
-      if (trackFiltered.length > 0) pool = trackFiltered;
-      if (pool.length === 0) {
-        pool = allQuestions.filter((q) => q.track === track).slice(0, 5);
-      }
+    (track: ExamTrack, subject: SubjectId, topicId: string, topicTitle: string) => {
+      const topicPool = allQuestions.filter(
+        (q) => q.track === track && q.subject === subject && q.topicId === topicId,
+      );
+      const pool = topicPool.length > 0
+        ? topicPool
+        : allQuestions.filter((q) => q.track === track && q.subject === subject);
+      if (pool.length === 0) return;
       setPendingSession({
-        title: `${SUBJECT_MAP[subject].label} — ${topicTitle}`,
+        title: topicPool.length > 0
+          ? `${SUBJECT_MAP[subject].label} — ${topicTitle}`
+          : `${SUBJECT_MAP[subject].label} — Genel Test`,
         code: `NR-${SUBJECT_MAP[subject].shortLabel}-${String(Math.floor(100 + Math.random() * 899))}`,
         track,
         subject,
@@ -178,8 +181,9 @@ export default function App() {
           });
         });
 
-        const updatedHistory = prev.profile.weeklySolvedHistory.map((item, idx, arr) =>
-          idx === arr.length - 1
+        const todayLabel = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'][new Date().getDay()];
+        const updatedHistory = prev.profile.weeklySolvedHistory.map((item) =>
+          item.day === todayLabel
             ? {
                 ...item,
                 solved: item.solved + result.totalQuestions,
