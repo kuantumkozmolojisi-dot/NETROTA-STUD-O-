@@ -15,7 +15,7 @@ interface TopicAtlasProps {
   state: AppState;
   onUpdateStatus: (topicId: string, status: TopicStatus) => void;
   onUpdateNote: (topicId: string, note: string) => void;
-  onStartTopicTest: (track: ExamTrack, subject: SubjectId, topicTitle: string) => void;
+  onStartTopicTest: (track: ExamTrack, subject: SubjectId, topicId: string, topicTitle: string) => void;
 }
 
 const STATUS_OPTIONS: { value: TopicStatus; label: string; textClass: string }[] = [
@@ -253,7 +253,7 @@ export const TopicAtlas: React.FC<TopicAtlasProps> = ({
                           className="w-full text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-600/30 resize-none"
                         />
                         <button
-                          onClick={() => onStartTopicTest(topic.track, topic.subject, topic.title)}
+                          onClick={() => onStartTopicTest(topic.track, topic.subject, topic.id, topic.title)}
                           className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-medium rounded-lg bg-blue-700 hover:bg-blue-800 text-white transition-colors cursor-pointer"
                         >
                           <Play className="w-3.5 h-3.5" />
