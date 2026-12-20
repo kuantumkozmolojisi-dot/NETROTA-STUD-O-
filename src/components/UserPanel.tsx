@@ -31,6 +31,14 @@ interface UserPanelProps {
   onDeleteCustomQuestion: (id: string) => void;
   onImportState: (next: AppState) => void;
   onResetState: () => void;
+  cloudConfigured: boolean;
+  cloudUser: { email?: string | null } | null;
+  cloudStatus: string;
+  cloudBusy: boolean;
+  onCloudSignIn: (email: string, password: string) => Promise<void>;
+  onCloudSignUp: (email: string, password: string) => Promise<void>;
+  onCloudSignOut: () => Promise<void>;
+  onCloudSync: () => Promise<void>;
 }
 
 export const UserPanel: React.FC<UserPanelProps> = ({
@@ -40,10 +48,21 @@ export const UserPanel: React.FC<UserPanelProps> = ({
   onDeleteCustomQuestion,
   onImportState,
   onResetState,
+  cloudConfigured,
+  cloudUser,
+  cloudStatus,
+  cloudBusy,
+  onCloudSignIn,
+  onCloudSignUp,
+  onCloudSignOut,
+  onCloudSync,
 }) => {
   const { profile, customQuestions } = state;
   const [activeTab, setActiveTab] = useState<'profil' | 'damga' | 'sorular' | 'veri'>('profil');
   const [statusMsg, setStatusMsg] = useState('');
+  const [cloudEmail, setCloudEmail] = useState(profile.email);
+  const [cloudPassword, setCloudPassword] = useState('');
+  const [cloudFeedback, setCloudFeedback] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Custom Question form state
@@ -86,6 +105,38 @@ export const UserPanel: React.FC<UserPanelProps> = ({
     setQOpts(['', '', '', '', '']);
     setQExp('');
     showToast('Soru NetRota Studio soru bankasına eklendi.');
+  };
+
+  const handleCloudAuth = async (mode: 'signin' | 'signup') => {
+    setCloudFeedback('');
+    try {
+      if (!cloudEmail.trim() || cloudPassword.length < 8) {
+        throw new Error('E-posta adresi ve en az 8 karakterli parola girin.');
+      }
+      if (mode === 'signin') await onCloudSignIn(cloudEmail.trim(), cloudPassword);
+      else await onCloudSignUp(cloudEmail.trim(), cloudPassword);
+      setCloudPassword('');
+    } catch (error) {
+      setCloudFeedback(error instanceof Error ? error.message : 'Kimlik doğrulama başarısız.');
+    }
+  };
+
+  const handleCloudSignOut = async () => {
+    setCloudFeedback('');
+    try {
+      await onCloudSignOut();
+    } catch (error) {
+      setCloudFeedback(error instanceof Error ? error.message : 'Oturum kapatılamadı.');
+    }
+  };
+
+  const handleCloudSync = async () => {
+    setCloudFeedback('');
+    try {
+      await onCloudSync();
+    } catch (error) {
+      setCloudFeedback(error instanceof Error ? error.message : 'Bulut eşitlemesi başarısız.');
+    }
   };
 
   const handleExportJSON = () => {
@@ -573,6 +624,47 @@ export const UserPanel: React.FC<UserPanelProps> = ({
       {/* TAB: VERİ YEDEKLEME & KARNE */}
       {activeTab === 'veri' && (
         <div className="space-y-6">
+          <section className="no-print bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl p-5 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div className="font-display text-base font-semibold text-slate-900 dark:text-white">Supabase Bulut Yedekleme</div>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Çalışma ilerlemeniz, denemeleriniz, notlarınız ve özel sorularınız hesabınızla eşitlenir.</p>
+              </div>
+              <span className="text-[11px] font-mono rounded-full px-2.5 py-1 bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">Güvenli kullanıcı alanı</span>
+            </div>
+            {!cloudConfigured ? (
+              <p className="text-sm text-amber-700 dark:text-amber-300">Supabase bağlantı ayarları bulunamadı. Yerel kayıt çalışmaya devam eder.</p>
+            ) : cloudUser ? (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div className="text-sm font-medium text-slate-900 dark:text-white">{cloudUser.email || 'Supabase hesabı'}</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">Hesap açık · otomatik eşitleme etkin</div>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" disabled={cloudBusy} onClick={handleCloudSync} className="px-3 py-2 text-xs font-medium rounded-lg bg-blue-700 text-white disabled:opacity-50">{cloudBusy ? 'İşleniyor…' : 'Şimdi eşitle'}</button>
+                  <button type="button" disabled={cloudBusy} onClick={handleCloudSignOut} className="px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 disabled:opacity-50">Çıkış yap</button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={(event) => { event.preventDefault(); void handleCloudAuth('signin'); }} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label className="text-xs text-slate-600 dark:text-slate-300">
+                  E-posta
+                  <input type="email" required value={cloudEmail} onChange={(event) => setCloudEmail(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-white" placeholder="ornek@eposta.com" />
+                </label>
+                <label className="text-xs text-slate-600 dark:text-slate-300">
+                  Parola
+                  <input type="password" required minLength={8} value={cloudPassword} onChange={(event) => setCloudPassword(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-white" placeholder="En az 8 karakter" />
+                </label>
+                <div className="sm:col-span-2 flex flex-wrap gap-2">
+                  <button type="submit" disabled={cloudBusy} className="px-4 py-2 text-xs font-medium rounded-lg bg-blue-700 text-white disabled:opacity-50">{cloudBusy ? 'İşleniyor…' : 'Giriş yap'}</button>
+                  <button type="button" disabled={cloudBusy} onClick={() => void handleCloudAuth('signup')} className="px-4 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 disabled:opacity-50">Yeni hesap oluştur</button>
+                </div>
+              </form>
+            )}
+            <p className="text-xs text-slate-500 dark:text-slate-400" aria-live="polite">{cloudStatus}</p>
+            {cloudFeedback && <p className="text-xs text-rose-600 dark:text-rose-400" role="alert">{cloudFeedback}</p>}
+            <p className="text-[11px] text-slate-400 dark:text-slate-500">Giriş yapmadan uygulamayı bu cihazda kullanabilirsiniz. Bulut eşitlemesi için kişisel hesabınız gerekir.</p>
+          </section>
           <div className="no-print grid grid-cols-1 md:grid-cols-3 gap-4">
             <button
               onClick={handleExportJSON}
