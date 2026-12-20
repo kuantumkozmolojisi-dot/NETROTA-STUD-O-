@@ -1,0 +1,1015 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Clock,
+  Flag,
+  Pause,
+  Play,
+  Printer,
+  RotateCcw,
+  SlidersHorizontal,
+  XCircle,
+} from 'lucide-react';
+import type {
+  AppState,
+  CompletedTest,
+  Difficulty,
+  ExamTrack,
+  Question,
+  SubjectId,
+  TestPreset,
+  WatermarkStyle,
+} from '../types';
+import { EXAM_TRACK_INFO, SUBJECT_MAP, SUBJECTS } from '../data/topics';
+import { TEST_PRESETS } from '../data/questions';
+import { calcNet } from '../data/seed';
+import { NetRotaCornerSeal, NetRotaWatermark } from './NetRotaWatermark';
+
+export interface ActiveTestSession {
+  title: string;
+  code: string;
+  track: ExamTrack;
+  subject: SubjectId | 'karma';
+  questions: Question[];
+  durationMinutes: number;
+  mode: 'sinav' | 'alistirma';
+}
+
+interface TestCenterProps {
+  state: AppState;
+  allQuestions: Question[];
+  pendingSession: ActiveTestSession | null;
+  onClearPendingSession: () => void;
+  onFinishTest: (result: CompletedTest, wrongQuestions: { questionId: string; selectedIndex?: number }[]) => void;
+  onUpdateWatermark: (patch: { watermarkStyle?: WatermarkStyle; watermarkOpacity?: number }) => void;
+}
+
+const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E'];
+
+function formatTimer(seconds: number): string {
+  const s = Math.max(0, Math.floor(seconds));
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+}
+
+export const TestCenter: React.FC<TestCenterProps> = ({
+  state,
+  allQuestions,
+  pendingSession,
+  onClearPendingSession,
+  onFinishTest,
+  onUpdateWatermark,
+}) => {
+  const { profile } = state;
+
+  // Lobby filters & custom test builder
+  const [filterTrack, setFilterTrack] = useState<ExamTrack | 'all'>('all');
+  const [customTrack, setCustomTrack] = useState<ExamTrack>(profile.targetExam);
+  const [customSubject, setCustomSubject] = useState<SubjectId | 'karma'>('karma');
+  const [customDifficulty, setCustomDifficulty] = useState<Difficulty | 'Karma'>('Karma');
+  const [customCount, setCustomCount] = useState<number>(6);
+  const [customMode, setCustomMode] = useState<'sinav' | 'alistirma'>('sinav');
+  const [showPrintPreview, setShowPrintPreview] = useState(false);
+
+  // Active exam state
+  const [activeSession, setActiveSession] = useState<ActiveTestSession | null>(null);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, number | undefined>>({});
+  const [flagged, setFlagged] = useState<Record<string, boolean>>({});
+  const [secondsLeft, setSecondsLeft] = useState(0);
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [finishedResult, setFinishedResult] = useState<CompletedTest | null>(null);
+  const [builderError, setBuilderError] = useState('');
+
+  // Launch externally triggered session (from Dashboard / Topic Atlas)
+  useEffect(() => {
+    if (pendingSession && pendingSession.questions.length > 0) {
+      startSession(pendingSession);
+      onClearPendingSession();
+    }
+  }, [pendingSession, onClearPendingSession]);
+
+  const startSession = (session: ActiveTestSession) => {
+    setActiveSession(session);
+    setCurrentIndex(0);
+    setAnswers({});
+    setFlagged({});
+    setSecondsLeft(session.durationMinutes * 60);
+    setElapsedSeconds(0);
+    setPaused(false);
+    setFinishedResult(null);
+    setShowPrintPreview(false);
+    setBuilderError('');
+  };
+
+  const handleStartPreset = (preset: TestPreset) => {
+    let pool = allQuestions.filter((q) => q.track === preset.track);
+    if (preset.subject !== 'karma') {
+      const subjPool = pool.filter((q) => q.subject === preset.subject);
+      if (subjPool.length > 0) pool = subjPool;
+    }
+    const chosen = pool.slice(0, preset.questionCount);
+    if (chosen.length === 0) {
+      setBuilderError('Bu test için uygun soru bulunamadı.');
+      return;
+    }
+    startSession({
+      title: preset.title,
+      code: preset.code,
+      track: preset.track,
+      subject: preset.subject,
+      questions: chosen,
+      durationMinutes: preset.durationMinutes,
+      mode: 'sinav',
+    });
+  };
+
+  const handleBuildCustomTest = () => {
+    let pool = allQuestions.filter((q) => q.track === customTrack);
+    if (customSubject !== 'karma') {
+      pool = pool.filter((q) => q.subject === customSubject);
+    }
+    if (customDifficulty !== 'Karma') {
+      pool = pool.filter((q) => q.difficulty === customDifficulty);
+    }
+    if (pool.length === 0) {
+      setBuilderError('Seçilen filtrelerde soru bulunamadı. Farklı ders veya zorluk deneyin.');
+      return;
+    }
+    const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, customCount);
+    const subjLabel = customSubject === 'karma' ? 'Karma' : SUBJECT_MAP[customSubject].label;
+    startSession({
+      title: `${customTrack} ${subjLabel} Özel Test`,
+      code: `NR-${customTrack.replace('-', '')}-${String(Math.floor(100 + Math.random() * 899))}`,
+      track: customTrack,
+      subject: customSubject,
+      questions: shuffled,
+      durationMinutes: Math.max(5, Math.round(shuffled.length * 1.8)),
+      mode: customMode,
+    });
+  };
+
+  const finishCurrentTest = () => {
+    if (!activeSession) return;
+    let correct = 0;
+    let wrong = 0;
+    let blank = 0;
+    const wrongList: { questionId: string; selectedIndex?: number }[] = [];
+
+    activeSession.questions.forEach((q) => {
+      const ans = answers[q.id];
+      if (ans === undefined) {
+        blank += 1;
+      } else if (ans === q.correctIndex) {
+        correct += 1;
+      } else {
+        wrong += 1;
+        wrongList.push({ questionId: q.id, selectedIndex: ans });
+      }
+    });
+
+    const net = calcNet(correct, wrong, activeSession.track);
+    const accuracy = activeSession.questions.length > 0
+      ? Math.round((correct / activeSession.questions.length) * 100)
+      : 0;
+
+    const result: CompletedTest = {
+      id: `ct-${Date.now()}`,
+      presetTitle: activeSession.title,
+      code: activeSession.code,
+      track: activeSession.track,
+      subject: activeSession.subject,
+      date: new Date().toISOString().slice(0, 10),
+      durationSeconds: elapsedSeconds,
+      totalQuestions: activeSession.questions.length,
+      correct,
+      wrong,
+      blank,
+      net,
+      accuracy,
+      questionIds: activeSession.questions.map((q) => q.id),
+      answers: { ...answers },
+    };
+
+    setFinishedResult(result);
+    onFinishTest(result, wrongList);
+  };
+
+  // Timer tick
+  useEffect(() => {
+    if (!activeSession || finishedResult || paused || showPrintPreview) return;
+    const id = window.setInterval(() => {
+      setElapsedSeconds((prev) => prev + 1);
+      setSecondsLeft((prev) => {
+        if (activeSession.mode === 'sinav' && prev <= 1) {
+          window.clearInterval(id);
+          return 0;
+        }
+        return Math.max(0, prev - 1);
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [activeSession, finishedResult, paused, showPrintPreview]);
+
+  // Keyboard shortcuts during active test
+  useEffect(() => {
+    if (!activeSession || finishedResult || showPrintPreview) return;
+    const q = activeSession.questions[currentIndex];
+    if (!q) return;
+
+    const handler = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      const key = e.key.toLowerCase();
+      if (key === 'arrowright') {
+        setCurrentIndex((i) => Math.min(activeSession.questions.length - 1, i + 1));
+      } else if (key === 'arrowleft') {
+        setCurrentIndex((i) => Math.max(0, i - 1));
+      } else if (key === 'f') {
+        setFlagged((prev) => ({ ...prev, [q.id]: !prev[q.id] }));
+      } else {
+        const idx = ['a', 'b', 'c', 'd', 'e'].indexOf(key);
+        if (idx !== -1 && idx < q.options.length) {
+          setAnswers((prev) => ({ ...prev, [q.id]: idx }));
+        }
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [activeSession, finishedResult, currentIndex, showPrintPreview]);
+
+  const filteredPresets = useMemo(
+    () => (filterTrack === 'all' ? TEST_PRESETS : TEST_PRESETS.filter((p) => p.track === filterTrack)),
+    [filterTrack],
+  );
+
+  // ================= VIEW: PRINTABLE BOOKLET =================
+  if (activeSession && showPrintPreview) {
+    return (
+      <div className="space-y-4 nr-animate-in">
+        <div className="no-print flex flex-wrap items-center justify-between gap-3">
+          <button
+            onClick={() => setShowPrintPreview(false)}
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111A2E] text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4" /> Test Ekranına Dön
+          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg bg-blue-700 hover:bg-blue-800 text-white cursor-pointer"
+            >
+              <Printer className="w-4 h-4" /> PDF / Yazdır
+            </button>
+          </div>
+        </div>
+
+        <div className="print-sheet relative overflow-hidden bg-white text-slate-900 border border-slate-200 rounded-xl p-8 sm:p-10 min-h-[700px]">
+          <NetRotaWatermark
+            style={profile.watermarkStyle === 'off' ? 'seal-center' : profile.watermarkStyle}
+            opacity={Math.max(0.08, profile.watermarkOpacity)}
+            code={activeSession.code}
+          />
+          <div className="relative z-10 space-y-6">
+            {/* Booklet header */}
+            <div className="flex items-start justify-between gap-6 border-b-2 border-slate-900 pb-4">
+              <div>
+                <div className="font-mono text-xs text-blue-800 font-semibold tracking-wider">
+                  {EXAM_TRACK_INFO[activeSession.track].label} · RESMİ TEST KİTAPÇIĞI
+                </div>
+                <h1 className="font-display text-2xl font-bold text-slate-900 mt-1">
+                  {activeSession.title}
+                </h1>
+                <div className="text-xs text-slate-600 mt-1.5">
+                  Öğrenci: {profile.fullName} · Tarih: {new Date().toLocaleDateString('tr-TR')} · Süre: {activeSession.durationMinutes} dk · {activeSession.questions.length} Soru
+                </div>
+              </div>
+              <NetRotaCornerSeal code={activeSession.code} />
+            </div>
+
+            {/* Questions grid */}
+            <div className="space-y-6">
+              {activeSession.questions.map((q, idx) => (
+                <div key={q.id} className="print-break-inside-avoid border-b border-slate-200 pb-5 last:border-b-0">
+                  <div className="text-xs text-slate-500 font-mono mb-1">
+                    Soru {idx + 1} · {SUBJECT_MAP[q.subject].label} · {q.topicLabel} · {q.difficulty}
+                  </div>
+                  {q.passage && (
+                    <p className="text-sm text-slate-700 bg-slate-50/90 border border-slate-200 rounded-lg p-3 mb-2 leading-relaxed italic">
+                      {q.passage}
+                    </p>
+                  )}
+                  <p className="text-sm font-medium text-slate-900 leading-relaxed mb-2.5">
+                    {q.stem}
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-sm text-slate-800">
+                    {q.options.map((opt, oIdx) => (
+                      <div key={oIdx} className="flex items-start gap-2">
+                        <span className="font-mono font-semibold text-blue-800 shrink-0">
+                          {OPTION_LETTERS[oIdx]})
+                        </span>
+                        <span>{opt}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Answer key footer */}
+            <div className="print-break-inside-avoid pt-4 border-t border-slate-300 flex flex-wrap items-center justify-between gap-4">
+              <div className="font-mono text-xs text-slate-600">
+                Cevap Anahtarı:{' '}
+                {activeSession.questions
+                  .map((q, i) => `${i + 1}-${OPTION_LETTERS[q.correctIndex]}`)
+                  .join('  ')}
+              </div>
+              <div className="font-display text-xs font-bold tracking-[0.2em] text-blue-900">
+                NETROTA STUDIO
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ================= VIEW: FINISHED RESULT CERTIFICATE =================
+  if (activeSession && finishedResult) {
+    const wrongAdded = finishedResult.wrong + finishedResult.blank;
+    return (
+      <div className="space-y-6 nr-animate-in">
+        <div className="no-print flex flex-wrap items-center justify-between gap-3">
+          <button
+            onClick={() => {
+              setActiveSession(null);
+              setFinishedResult(null);
+            }}
+            className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111A2E] text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4" /> Test Merkezine Dön
+          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#111A2E] text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer"
+            >
+              <Printer className="w-4 h-4" /> Sonuç Belgesi Yazdır
+            </button>
+            <button
+              onClick={() => startSession(activeSession)}
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg bg-blue-700 hover:bg-blue-800 text-white cursor-pointer"
+            >
+              <RotateCcw className="w-4 h-4" /> Tekrar Çöz
+            </button>
+          </div>
+        </div>
+
+        {/* Stamped Certificate Card */}
+        <section className="print-sheet relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-6 sm:p-8">
+          <NetRotaWatermark
+            style={profile.watermarkStyle === 'off' ? 'seal-center' : profile.watermarkStyle}
+            opacity={Math.max(0.08, profile.watermarkOpacity)}
+            code={finishedResult.code}
+          />
+          <div className="relative z-10 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
+              <div>
+                <div className="text-xs font-mono text-blue-700 dark:text-blue-400">
+                  {EXAM_TRACK_INFO[finishedResult.track].label} · SONUÇ DEĞERLENDİRME BELGESİ
+                </div>
+                <h1 className="font-display text-2xl font-semibold text-slate-900 dark:text-white mt-1">
+                  {finishedResult.presetTitle}
+                </h1>
+                <div className="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
+                  {profile.fullName} · {new Date(finishedResult.date).toLocaleDateString('tr-TR')} · Süre: {formatTimer(finishedResult.durationSeconds)}
+                </div>
+              </div>
+              <NetRotaCornerSeal code={finishedResult.code} />
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
+              <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-4 bg-white/80 dark:bg-slate-900/60">
+                <div className="text-xs text-slate-500 dark:text-slate-400">Net</div>
+                <div className="font-mono text-2xl font-semibold text-blue-700 dark:text-blue-400 tabular-nums mt-1">
+                  {finishedResult.net}
+                </div>
+              </div>
+              <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-4 bg-white/80 dark:bg-slate-900/60">
+                <div className="text-xs text-slate-500 dark:text-slate-400">Doğru</div>
+                <div className="font-mono text-2xl font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums mt-1">
+                  {finishedResult.correct}
+                </div>
+              </div>
+              <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-4 bg-white/80 dark:bg-slate-900/60">
+                <div className="text-xs text-slate-500 dark:text-slate-400">Yanlış</div>
+                <div className="font-mono text-2xl font-semibold text-rose-700 dark:text-rose-400 tabular-nums mt-1">
+                  {finishedResult.wrong}
+                </div>
+              </div>
+              <div className="border border-slate-200 dark:border-slate-800 rounded-lg p-4 bg-white/80 dark:bg-slate-900/60">
+                <div className="text-xs text-slate-500 dark:text-slate-400">Boş</div>
+                <div className="font-mono text-2xl font-semibold text-amber-700 dark:text-amber-400 tabular-nums mt-1">
+                  {finishedResult.blank}
+                </div>
+              </div>
+              <div className="col-span-2 sm:col-span-1 border border-slate-200 dark:border-slate-800 rounded-lg p-4 bg-white/80 dark:bg-slate-900/60">
+                <div className="text-xs text-slate-500 dark:text-slate-400">Başarı</div>
+                <div className="font-mono text-2xl font-semibold text-slate-900 dark:text-white tabular-nums mt-1">
+                  %{finishedResult.accuracy}
+                </div>
+              </div>
+            </div>
+
+            {wrongAdded > 0 && (
+              <div className="text-xs text-slate-600 dark:text-slate-300 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 rounded-lg px-4 py-2.5">
+                Yanlış veya boş bırakılan <strong className="font-semibold">{wrongAdded} soru</strong> otomatik olarak Hata Defteri’ne eklendi.
+              </div>
+            )}
+
+            {/* Answer Review */}
+            <div className="space-y-4 pt-2">
+              <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">
+                Soru Bazlı Çözüm İncelemesi
+              </h2>
+              {activeSession.questions.map((q, idx) => {
+                const userAns = finishedResult.answers[q.id];
+                const isCorrect = userAns === q.correctIndex;
+                const isBlank = userAns === undefined;
+                return (
+                  <div
+                    key={q.id}
+                    className="print-break-inside-avoid rounded-lg border border-slate-200 dark:border-slate-800 bg-white/85 dark:bg-slate-900/50 p-4 space-y-2.5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="font-mono text-slate-500 dark:text-slate-400">
+                        Soru {idx + 1} · {SUBJECT_MAP[q.subject].label} · {q.topicLabel}
+                      </span>
+                      <span
+                        className={`inline-flex items-center gap-1 font-medium ${
+                          isCorrect
+                            ? 'text-emerald-700 dark:text-emerald-400'
+                            : isBlank
+                            ? 'text-amber-700 dark:text-amber-400'
+                            : 'text-rose-700 dark:text-rose-400'
+                        }`}
+                      >
+                        {isCorrect ? (
+                          <><CheckCircle2 className="w-3.5 h-3.5" /> Doğru</>
+                        ) : isBlank ? (
+                          <>Boş bırakıldı</>
+                        ) : (
+                          <><XCircle className="w-3.5 h-3.5" /> Yanlış ({OPTION_LETTERS[userAns]})</>
+                        )}
+                      </span>
+                    </div>
+                    <p className="text-sm font-medium text-slate-900 dark:text-white leading-relaxed">
+                      {q.stem}
+                    </p>
+                    <div className="text-xs text-slate-700 dark:text-slate-300">
+                      <span className="font-semibold text-emerald-700 dark:text-emerald-400">
+                        Doğru Cevap: {OPTION_LETTERS[q.correctIndex]}) {q.options[q.correctIndex]}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed bg-slate-50 dark:bg-slate-900 rounded p-2.5 border border-slate-100 dark:border-slate-800">
+                      {q.explanation}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      </div>
+    );
+  }
+
+  // ================= VIEW: ACTIVE EXAM ENGINE WITH BIG-N STAMP =================
+  if (activeSession) {
+    const q = activeSession.questions[currentIndex];
+    const selectedOpt = answers[q.id];
+    const answeredCount = Object.values(answers).filter((v) => v !== undefined).length;
+    const isPracticeRevealed = activeSession.mode === 'alistirma' && selectedOpt !== undefined;
+
+    return (
+      <div className="space-y-4 nr-animate-in">
+        {/* Exam top action strip */}
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3">
+          <div className="min-w-0">
+            <div className="text-xs text-slate-500 dark:text-slate-400 font-mono">
+              {activeSession.code} · {activeSession.track} · {activeSession.mode === 'sinav' ? 'Sınav Modu' : 'Alıştırma Modu'}
+            </div>
+            <div className="font-display text-sm sm:text-base font-semibold text-slate-900 dark:text-white truncate">
+              {activeSession.title}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono text-sm font-semibold tabular-nums text-slate-900 dark:text-white">
+              <Clock className="w-4 h-4 text-blue-700 dark:text-blue-400" />
+              {formatTimer(activeSession.mode === 'sinav' ? secondsLeft : elapsedSeconds)}
+            </div>
+            <button
+              onClick={() => setPaused((p) => !p)}
+              className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              title={paused ? 'Devam Et' : 'Duraklat'}
+              aria-label={paused ? 'Devam Et' : 'Duraklat'}
+            >
+              {paused ? <Play className="w-4 h-4" /> : <Pause className="w-4 h-4" />}
+            </button>
+            <button
+              onClick={() => setShowPrintPreview(true)}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5" /> Kitapçık
+            </button>
+            <button
+              onClick={finishCurrentTest}
+              className="px-3.5 py-2 text-xs font-medium rounded-lg bg-blue-700 hover:bg-blue-800 text-white whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Testi Bitir
+            </button>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* Main Stamped Question Paper Sheet */}
+          <div className="lg:col-span-9 relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-6 sm:p-8 min-h-[480px] flex flex-col justify-between">
+            {/* BIG N NETROTA WATERMARK STAMP */}
+            <NetRotaWatermark
+              style={profile.watermarkStyle}
+              opacity={profile.watermarkOpacity}
+              code={activeSession.code}
+            />
+
+            <div className="relative z-10 space-y-5">
+              {/* Sheet header row */}
+              <div className="flex items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+                <div>
+                  <div className="text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                    Soru {currentIndex + 1} / {activeSession.questions.length} · {SUBJECT_MAP[q.subject].label} · {q.topicLabel} · {q.difficulty}
+                  </div>
+                  <div className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
+                    Kısayollar: A–E şık seç · ← → gezin · F işaretle
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <button
+                    onClick={() => setFlagged((prev) => ({ ...prev, [q.id]: !prev[q.id] }))}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
+                      flagged[q.id]
+                        ? 'border-amber-500 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300'
+                        : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <Flag className="w-3.5 h-3.5" />
+                    <span className="hidden sm:inline">{flagged[q.id] ? 'İşaretli' : 'İşaretle'}</span>
+                  </button>
+                  {profile.showCornerSeal && <NetRotaCornerSeal code={activeSession.code} compact />}
+                </div>
+              </div>
+
+              {paused ? (
+                <div className="py-20 text-center space-y-3">
+                  <div className="font-display text-xl font-semibold text-slate-900 dark:text-white">
+                    Sınav Duraklatıldı
+                  </div>
+                  <p className="text-sm text-slate-500 dark:text-slate-400">
+                    Hazır olduğunuzda kaldığınız sorudan devam edebilirsiniz.
+                  </p>
+                  <button
+                    onClick={() => setPaused(false)}
+                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-blue-700 text-white cursor-pointer"
+                  >
+                    <Play className="w-4 h-4" /> Devam Et
+                  </button>
+                </div>
+              ) : (
+                <>
+                  {q.passage && (
+                    <div className="rounded-lg border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/85 dark:bg-slate-900/75 p-4 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                      {q.passage}
+                    </div>
+                  )}
+
+                  <p className="text-base sm:text-[17px] font-medium text-slate-900 dark:text-white leading-relaxed">
+                    {q.stem}
+                  </p>
+
+                  {/* Options */}
+                  <div className="space-y-2.5 pt-1">
+                    {q.options.map((opt, idx) => {
+                      const isSelected = selectedOpt === idx;
+                      const isCorrectOpt = idx === q.correctIndex;
+
+                      let btnStyle =
+                        'border-slate-200 dark:border-slate-700 bg-white/85 dark:bg-slate-900/65 hover:border-blue-500/60 hover:bg-blue-50/40 dark:hover:bg-blue-950/30 text-slate-800 dark:text-slate-100';
+                      if (isPracticeRevealed) {
+                        if (isCorrectOpt) {
+                          btnStyle =
+                            'border-emerald-600 bg-emerald-50/90 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-100';
+                        } else if (isSelected && !isCorrectOpt) {
+                          btnStyle =
+                            'border-rose-600 bg-rose-50/90 dark:bg-rose-950/40 text-rose-900 dark:text-rose-100';
+                        }
+                      } else if (isSelected) {
+                        btnStyle =
+                          'border-blue-700 bg-blue-50/90 dark:bg-blue-950/50 text-blue-950 dark:text-blue-50 ring-1 ring-blue-700/30';
+                      }
+
+                      return (
+                        <button
+                          key={idx}
+                          onClick={() =>
+                            setAnswers((prev) => ({
+                              ...prev,
+                              [q.id]: prev[q.id] === idx && activeSession.mode === 'sinav' ? undefined : idx,
+                            }))
+                          }
+                          className={`w-full text-left flex items-start gap-3.5 px-4 py-3 rounded-lg border transition-colors cursor-pointer ${btnStyle}`}
+                        >
+                          <span
+                            className={`w-7 h-7 rounded-md flex items-center justify-center font-mono text-xs font-semibold shrink-0 border ${
+                              isSelected
+                                ? 'bg-blue-700 text-white border-blue-700'
+                                : 'border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800'
+                            }`}
+                          >
+                            {OPTION_LETTERS[idx]}
+                          </span>
+                          <span className="text-sm leading-relaxed pt-1">{opt}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {isPracticeRevealed && (
+                    <div className="rounded-lg border border-blue-200 dark:border-blue-900/60 bg-blue-50/80 dark:bg-blue-950/30 p-3.5 text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+                      <strong className="font-semibold text-blue-800 dark:text-blue-300">Çözüm Açıklaması:</strong>{' '}
+                      {q.explanation}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+
+            {/* Bottom nav controls */}
+            <div className="relative z-10 flex items-center justify-between gap-3 pt-6 mt-6 border-t border-slate-100 dark:border-slate-800">
+              <button
+                onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
+                disabled={currentIndex === 0}
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+              >
+                <ArrowLeft className="w-4 h-4" /> Önceki
+              </button>
+
+              <span className="text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                {answeredCount} / {activeSession.questions.length} yanıtlandı
+              </span>
+
+              {currentIndex < activeSession.questions.length - 1 ? (
+                <button
+                  onClick={() => setCurrentIndex((i) => i + 1)}
+                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg bg-slate-900 dark:bg-blue-600 text-white hover:bg-slate-800 dark:hover:bg-blue-500 cursor-pointer"
+                >
+                  Sonraki <ArrowRight className="w-4 h-4" />
+                </button>
+              ) : (
+                <button
+                  onClick={finishCurrentTest}
+                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg bg-blue-700 text-white hover:bg-blue-800 cursor-pointer"
+                >
+                  Sınavı Tamamla
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Right sidebar optical navigator + stamp control */}
+          <aside className="lg:col-span-3 space-y-4">
+            <div className="bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
+              <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                Optik Soru Listesi
+              </div>
+              <div className="grid grid-cols-5 gap-2">
+                {activeSession.questions.map((item, idx) => {
+                  const ans = answers[item.id];
+                  const isCurr = idx === currentIndex;
+                  const isFlg = flagged[item.id];
+                  return (
+                    <button
+                      key={item.id}
+                      onClick={() => setCurrentIndex(idx)}
+                      className={`h-9 rounded-lg font-mono text-xs font-semibold tabular-nums transition-colors relative border cursor-pointer ${
+                        isCurr
+                          ? 'border-blue-700 bg-blue-700 text-white'
+                          : ans !== undefined
+                          ? 'border-emerald-600/40 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300'
+                          : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
+                      }`}
+                    >
+                      {idx + 1}
+                      {isFlg && (
+                        <span className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-500 border border-white dark:border-slate-900" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400 pt-1">
+                Boş bırakmak için aynı şıkka tekrar tıklayabilirsiniz.
+              </div>
+            </div>
+
+            <div className="bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                NetRota Damga Ayarı
+              </div>
+              <select
+                aria-label="Damga stili"
+                value={profile.watermarkStyle}
+                onChange={(e) => onUpdateWatermark({ watermarkStyle: e.target.value as WatermarkStyle })}
+                className="w-full text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-200 px-2.5 py-2 cursor-pointer"
+              >
+                <option value="tiled-pattern">Büyük N + Desenli Damga</option>
+                <option value="seal-center">Yalnızca Büyük N Mühür</option>
+                <option value="corner-badge">Köşe N Damgası</option>
+                <option value="off">Damgayı Gizle</option>
+              </select>
+              <div>
+                <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1">
+                  <span>Damga yoğunluğu</span>
+                  <span className="font-mono tabular-nums">%{Math.round(profile.watermarkOpacity * 100)}</span>
+                </div>
+                <input
+                  type="range"
+                  min={0.04}
+                  max={0.22}
+                  step={0.01}
+                  value={profile.watermarkOpacity}
+                  onChange={(e) => onUpdateWatermark({ watermarkOpacity: Number(e.target.value) })}
+                  className="w-full accent-blue-700 cursor-pointer"
+                />
+              </div>
+            </div>
+
+            <button
+              onClick={() => setActiveSession(null)}
+              className="w-full py-2 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
+            >
+              Sınavdan Çık
+            </button>
+          </aside>
+        </div>
+      </div>
+    );
+  }
+
+  // ================= VIEW: TEST CENTER LOBBY =================
+  return (
+    <div className="space-y-6 nr-animate-in">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
+            Test Merkezi
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Tüm testlerde büyük N NetRota damgası · {allQuestions.length} aktif soru · Yazdırılabilir kitapçık desteği
+          </p>
+        </div>
+        <NetRotaCornerSeal code="DAMGALI" compact />
+      </div>
+
+      {/* Custom Test Builder Card with live big-N watermark preview */}
+      <section className="relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-5 sm:p-6">
+        <NetRotaWatermark
+          style={profile.watermarkStyle}
+          opacity={Math.min(0.1, profile.watermarkOpacity)}
+          code="NR-ÖZEL"
+        />
+        <div className="relative z-10 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">
+                Özel Damgalı Test Oluştur
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                Sınav türü, ders, zorluk ve moda göre anında NetRota mühürlü deneme hazırlayın
+              </p>
+            </div>
+            <div className="inline-flex items-center p-1 rounded-lg bg-slate-100 dark:bg-slate-800">
+              <button
+                onClick={() => setCustomMode('sinav')}
+                className={`px-3 py-1 text-xs font-medium rounded-md cursor-pointer ${
+                  customMode === 'sinav'
+                    ? 'bg-white dark:bg-[#111A2E] text-slate-900 dark:text-white shadow-sm'
+                    : 'text-slate-500 dark:text-slate-400'
+                }`}
+              >
+                Sınav Modu
+              </button>
+              <button
+                onClick={() => setCustomMode('alistirma')}
+                className={`px-3 py-1 text-xs font-medium rounded-md cursor-pointer ${
+                  customMode === 'alistirma'
+                    ? 'bg-white dark:bg-[#111A2E] text-slate-900 dark:text-white shadow-sm'
+                    : 'text-slate-500 dark:text-slate-400'
+                }`}
+              >
+                Alıştırma Modu
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+            <div>
+              <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Sınav</label>
+              <select
+                value={customTrack}
+                onChange={(e) => setCustomTrack(e.target.value as ExamTrack)}
+                className="w-full text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
+              >
+                <option value="YKS-TYT">YKS — TYT</option>
+                <option value="YKS-AYT">YKS — AYT</option>
+                <option value="LGS">LGS</option>
+                <option value="KPSS">KPSS</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Ders</label>
+              <select
+                value={customSubject}
+                onChange={(e) => setCustomSubject(e.target.value as SubjectId | 'karma')}
+                className="w-full text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
+              >
+                <option value="karma">Karma (Tümü)</option>
+                {SUBJECTS.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Zorluk</label>
+              <select
+                value={customDifficulty}
+                onChange={(e) => setCustomDifficulty(e.target.value as Difficulty | 'Karma')}
+                className="w-full text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
+              >
+                <option value="Karma">Karma</option>
+                <option value="Kolay">Kolay</option>
+                <option value="Orta">Orta</option>
+                <option value="Zor">Zor</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Soru sayısı</label>
+              <select
+                value={customCount}
+                onChange={(e) => setCustomCount(Number(e.target.value))}
+                className="w-full text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white font-mono tabular-nums"
+              >
+                <option value={4}>4 Soru</option>
+                <option value={6}>6 Soru</option>
+                <option value={10}>10 Soru</option>
+                <option value={15}>15 Soru</option>
+              </select>
+            </div>
+
+            <button
+              onClick={handleBuildCustomTest}
+              className="w-full py-2.5 px-4 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Testi Başlat
+            </button>
+          </div>
+
+          {builderError && (
+            <p className="text-xs text-rose-600 dark:text-rose-400">{builderError}</p>
+          )}
+        </div>
+      </section>
+
+      {/* Preset Test Grid */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">
+            Hazır Deneme ve Tarama Setleri
+          </h2>
+          <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-slate-200/70 dark:bg-slate-800/80 overflow-x-auto max-w-full">
+            {(['all', 'YKS-TYT', 'YKS-AYT', 'LGS', 'KPSS'] as const).map((t) => (
+              <button
+                key={t}
+                onClick={() => setFilterTrack(t)}
+                className={`px-3 py-1 text-xs font-medium rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
+                  filterTrack === t
+                    ? 'bg-white dark:bg-[#111A2E] text-slate-900 dark:text-white shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400'
+                }`}
+              >
+                {t === 'all' ? 'Tümü' : t}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {filteredPresets.map((preset) => (
+            <div
+              key={preset.id}
+              className="relative overflow-hidden bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl p-5 flex flex-col justify-between gap-4 hover:border-blue-500/50 transition-colors"
+            >
+              {/* Subtle card corner N mark */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none select-none font-display font-bold text-[110px] leading-none text-blue-900/[0.04] dark:text-blue-200/[0.05] absolute -right-3 -bottom-5"
+              >
+                N
+              </span>
+              <div className="relative z-10 space-y-2">
+                <div className="text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                  {preset.code} · {preset.track} · {preset.difficulty}
+                </div>
+                <h3 className="font-display text-base font-semibold text-slate-900 dark:text-white">
+                  {preset.title}
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  {preset.subtitle}
+                </p>
+              </div>
+              <div className="relative z-10 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
+                  {preset.questionCount} soru · {preset.durationMinutes} dk
+                </span>
+                <button
+                  onClick={() => handleStartPreset(preset)}
+                  className="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-slate-900 dark:bg-blue-600 text-white hover:bg-blue-700 dark:hover:bg-blue-500 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Başlat
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Past Completed Tests Table */}
+      {state.completedTests.length > 0 && (
+        <section className="bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
+          <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800">
+            <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">
+              Tamamlanan Test Geçmişi
+            </h2>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-xs text-slate-500 dark:text-slate-400 border-b border-slate-100 dark:border-slate-800">
+                  <th className="py-3 px-5 font-medium">Test</th>
+                  <th className="py-3 px-3 font-medium">Kod</th>
+                  <th className="py-3 px-3 font-medium">Tarih</th>
+                  <th className="py-3 px-3 font-medium text-right">D / Y / B</th>
+                  <th className="py-3 px-3 font-medium text-right">Net</th>
+                  <th className="py-3 px-5 font-medium text-right">Başarı</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
+                {[...state.completedTests].reverse().map((ct) => (
+                  <tr key={ct.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                    <td className="py-3 px-5 font-medium text-slate-900 dark:text-white whitespace-nowrap">
+                      {ct.presetTitle}
+                    </td>
+                    <td className="py-3 px-3 font-mono text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                      {ct.code}
+                    </td>
+                    <td className="py-3 px-3 font-mono text-xs text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap">
+                      {new Date(ct.date).toLocaleDateString('tr-TR')}
+                    </td>
+                    <td className="py-3 px-3 font-mono text-xs text-right tabular-nums text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                      {ct.correct} / {ct.wrong} / {ct.blank}
+                    </td>
+                    <td className="py-3 px-3 font-mono text-xs font-semibold text-right tabular-nums text-blue-700 dark:text-blue-400 whitespace-nowrap">
+                      {ct.net}
+                    </td>
+                    <td className="py-3 px-5 font-mono text-xs text-right tabular-nums text-slate-700 dark:text-slate-300 whitespace-nowrap">
+                      %{ct.accuracy}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+    </div>
+  );
+};

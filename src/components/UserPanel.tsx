@@ -1,0 +1,686 @@
+import React, { useRef, useState } from 'react';
+import {
+  Download,
+  Moon,
+  Plus,
+  Printer,
+  RotateCcw,
+  Sun,
+  Trash2,
+  Upload,
+} from 'lucide-react';
+import type {
+  AppState,
+  Difficulty,
+  ExamTrack,
+  Question,
+  SubjectId,
+  UserProfile,
+  UserRole,
+  WatermarkStyle,
+} from '../types';
+import { EXAM_TRACK_INFO, SUBJECT_MAP, SUBJECTS } from '../data/topics';
+import { AvatarDisplay } from './BrandMark';
+import { NetRotaCornerSeal, NetRotaWatermark } from './NetRotaWatermark';
+import studentAvatar from '../assets/images/netrota_student_avatar_1797769861274.jpg';
+
+interface UserPanelProps {
+  state: AppState;
+  onUpdateProfile: (patch: Partial<UserProfile>) => void;
+  onAddCustomQuestion: (q: Question) => void;
+  onDeleteCustomQuestion: (id: string) => void;
+  onImportState: (next: AppState) => void;
+  onResetState: () => void;
+}
+
+export const UserPanel: React.FC<UserPanelProps> = ({
+  state,
+  onUpdateProfile,
+  onAddCustomQuestion,
+  onDeleteCustomQuestion,
+  onImportState,
+  onResetState,
+}) => {
+  const { profile, customQuestions } = state;
+  const [activeTab, setActiveTab] = useState<'profil' | 'damga' | 'sorular' | 'veri'>('profil');
+  const [statusMsg, setStatusMsg] = useState('');
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  // Custom Question form state
+  const [qTrack, setQTrack] = useState<ExamTrack>(profile.targetExam);
+  const [qSubject, setQSubject] = useState<SubjectId>('matematik');
+  const [qTopic, setQTopic] = useState('');
+  const [qDiff, setQDiff] = useState<Difficulty>('Orta');
+  const [qStem, setQStem] = useState('');
+  const [qOpts, setQOpts] = useState(['', '', '', '', '']);
+  const [qCorrect, setQCorrect] = useState(0);
+  const [qExp, setQExp] = useState('');
+
+  const showToast = (msg: string) => {
+    setStatusMsg(msg);
+    window.setTimeout(() => setStatusMsg(''), 3200);
+  };
+
+  const handleAddQuestion = (e: React.FormEvent) => {
+    e.preventDefault();
+    const validOpts = qOpts.map((o) => o.trim()).filter(Boolean);
+    if (!qStem.trim() || validOpts.length < 4) {
+      showToast('Lütfen soru metnini ve en az 4 seçeneği doldurun.');
+      return;
+    }
+    const newQ: Question = {
+      id: `q-custom-${Date.now()}`,
+      track: qTrack,
+      subject: qSubject,
+      topicLabel: qTopic.trim() || 'Özel Soru',
+      difficulty: qDiff,
+      stem: qStem.trim(),
+      options: validOpts,
+      correctIndex: Math.min(qCorrect, validOpts.length - 1),
+      explanation: qExp.trim() || 'Bu soru kullanıcı tarafından NetRota Studio soru bankasına eklendi.',
+      isCustom: true,
+    };
+    onAddCustomQuestion(newQ);
+    setQStem('');
+    setQTopic('');
+    setQOpts(['', '', '', '', '']);
+    setQExp('');
+    showToast('Soru NetRota Studio soru bankasına eklendi.');
+  };
+
+  const handleExportJSON = () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `netrota-yedek-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Tüm verileriniz JSON olarak indirildi.');
+  };
+
+  const handleImportJSON = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result)) as AppState;
+        if (parsed && parsed.profile && parsed.topicProgress) {
+          onImportState(parsed);
+          showToast('Yedek dosyası başarıyla yüklendi.');
+        } else {
+          showToast('Geçersiz yedek dosyası formatı.');
+        }
+      } catch {
+        showToast('Dosya okunamadı. Lütfen geçerli bir JSON dosyası seçin.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  return (
+    <div className="space-y-6 nr-animate-in">
+      {/* Header & Tabs */}
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-2xl font-semibold text-slate-900 dark:text-white tracking-tight">
+            Kullanıcı Paneli
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Profil bilgileri, rol görünümü, NetRota büyük N damga ayarları, soru bankası ve yedekleme
+          </p>
+        </div>
+
+        <div className="inline-flex items-center p-1 rounded-lg bg-slate-200/70 dark:bg-slate-800/80 overflow-x-auto max-w-full">
+          {([
+            ['profil', 'Profil & Hedef'],
+            ['damga', 'Damga Ayarı'],
+            ['sorular', `Soru Ekle (${customQuestions.length})`],
+            ['veri', 'Yedek & Rapor'],
+          ] as const).map(([key, label]) => (
+            <button
+              key={key}
+              onClick={() => setActiveTab(key)}
+              className={`px-3 py-1.5 text-xs font-medium rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab === key
+                  ? 'bg-white dark:bg-[#111A2E] text-slate-900 dark:text-white shadow-sm'
+                  : 'text-slate-600 dark:text-slate-400'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {statusMsg && (
+        <div className="rounded-lg border border-blue-200 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/40 px-4 py-2.5 text-xs font-medium text-blue-800 dark:text-blue-200">
+          {statusMsg}
+        </div>
+      )}
+
+      {/* TAB: PROFIL & HEDEF */}
+      {activeTab === 'profil' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-8 bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-5">
+              <div className="flex items-center gap-4">
+                <AvatarDisplay
+                  fullName={profile.fullName}
+                  usePhoto={profile.usePhotoAvatar}
+                  photoSrc={studentAvatar}
+                  sizeClass="w-16 h-16"
+                />
+                <div>
+                  <div className="font-display text-lg font-semibold text-slate-900 dark:text-white">
+                    {profile.fullName}
+                  </div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">{profile.email}</div>
+                  <button
+                    onClick={() => onUpdateProfile({ usePhotoAvatar: !profile.usePhotoAvatar })}
+                    className="mt-1.5 text-xs font-medium text-blue-700 dark:text-blue-400 hover:underline cursor-pointer"
+                  >
+                    {profile.usePhotoAvatar ? 'Baş harf avatarına geç' : 'Fotoğraf avatarını kullan'}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                onClick={() => onUpdateProfile({ theme: profile.theme === 'dark' ? 'light' : 'dark' })}
+                className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              >
+                {profile.theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+                {profile.theme === 'dark' ? 'Açık Tema' : 'Koyu Tema'}
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Ad Soyad</label>
+                <input
+                  type="text"
+                  value={profile.fullName}
+                  onChange={(e) => onUpdateProfile({ fullName: e.target.value })}
+                  className="w-full text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">E-posta</label>
+                <input
+                  type="email"
+                  value={profile.email}
+                  onChange={(e) => onUpdateProfile({ email: e.target.value })}
+                  className="w-full text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Panel Rolü</label>
+                <select
+                  value={profile.role}
+                  onChange={(e) => onUpdateProfile({ role: e.target.value as UserRole })}
+                  className="w-full text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
+                >
+                  <option value="ogrenci">Öğrenci Paneli</option>
+                  <option value="veli">Veli Takip Paneli</option>
+                  <option value="koc">Koç / Eğitmen Paneli</option>
+                </select>
+              </div>
+              <div>
+                <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Hedef Sınav</label>
+                <select
+                  value={profile.targetExam}
+                  onChange={(e) => onUpdateProfile({ targetExam: e.target.value as ExamTrack })}
+                  className="w-full text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
+                >
+                  <option value="YKS-TYT">YKS — TYT</option>
+                  <option value="YKS-AYT">YKS — AYT</option>
+                  <option value="LGS">LGS</option>
+                  <option value="KPSS">KPSS</option>
+                </select>
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">
+                  Hedef Okul / Bölüm
+                </label>
+                <input
+                  type="text"
+                  value={profile.targetSchool}
+                  onChange={(e) => onUpdateProfile({ targetSchool: e.target.value })}
+                  className="w-full text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Hedef Net</label>
+                <input
+                  type="number"
+                  min={1}
+                  max={120}
+                  value={profile.targetNet}
+                  onChange={(e) => onUpdateProfile({ targetNet: Number(e.target.value) })}
+                  className="w-full text-sm font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Günlük Soru Hedefi</label>
+                <input
+                  type="number"
+                  min={10}
+                  max={500}
+                  value={profile.dailyQuestionGoal}
+                  onChange={(e) => onUpdateProfile({ dailyQuestionGoal: Number(e.target.value) })}
+                  className="w-full text-sm font-mono tabular-nums rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Sınav Tarihi</label>
+                <input
+                  type="date"
+                  value={profile.examDate}
+                  onChange={(e) => onUpdateProfile({ examDate: e.target.value })}
+                  className="w-full text-sm font-mono rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
+                />
+              </div>
+            </div>
+          </div>
+
+          <aside className="lg:col-span-4 bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4">
+            <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">
+              Hesap Özeti
+            </h2>
+            <dl className="space-y-3 text-sm divide-y divide-slate-100 dark:divide-slate-800">
+              <div className="flex justify-between pt-1">
+                <dt className="text-slate-500 dark:text-slate-400">Sınav Puanlama</dt>
+                <dd className="font-medium text-slate-900 dark:text-white">
+                  {EXAM_TRACK_INFO[profile.targetExam].label}
+                </dd>
+              </div>
+              <div className="flex justify-between pt-3">
+                <dt className="text-slate-500 dark:text-slate-400">Çözülen Test</dt>
+                <dd className="font-mono tabular-nums text-slate-900 dark:text-white">
+                  {state.completedTests.length}
+                </dd>
+              </div>
+              <div className="flex justify-between pt-3">
+                <dt className="text-slate-500 dark:text-slate-400">Kayıtlı Deneme</dt>
+                <dd className="font-mono tabular-nums text-slate-900 dark:text-white">
+                  {state.mockExams.length}
+                </dd>
+              </div>
+              <div className="flex justify-between pt-3">
+                <dt className="text-slate-500 dark:text-slate-400">Özel Sorularım</dt>
+                <dd className="font-mono tabular-nums text-slate-900 dark:text-white">
+                  {customQuestions.length}
+                </dd>
+              </div>
+              <div className="flex justify-between pt-3">
+                <dt className="text-slate-500 dark:text-slate-400">Kayıt Yeri</dt>
+                <dd className="text-xs text-slate-600 dark:text-slate-300">Tarayıcı (GitHub Pages)</dd>
+              </div>
+            </dl>
+          </aside>
+        </div>
+      )}
+
+      {/* TAB: BIG-N DAMGA AYARI */}
+      {activeTab === 'damga' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-5 bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-5">
+            <div>
+              <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">
+                Testlerde NetRota Büyük N Damgası
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                Çözüm ekranlarında ve yazdırılabilir PDF kitapçıklarda görünen resmi damga stilini seçin.
+              </p>
+            </div>
+
+            <div className="space-y-2.5">
+              {([
+                ['tiled-pattern', 'Büyük N Mühür + Tekrarlayan NETROTA Deseni'],
+                ['seal-center', 'Yalnızca Merkezi Büyük N Resmi Mührü'],
+                ['corner-badge', 'Sağ Alt Köşe Büyük N Damgası'],
+                ['off', 'Damgayı Gizle'],
+              ] as [WatermarkStyle, string][]).map(([val, label]) => (
+                <label
+                  key={val}
+                  className={`flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors ${
+                    profile.watermarkStyle === val
+                      ? 'border-blue-700 bg-blue-50/70 dark:bg-blue-950/30'
+                      : 'border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800/40'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="wm-style"
+                    checked={profile.watermarkStyle === val}
+                    onChange={() => onUpdateProfile({ watermarkStyle: val })}
+                    className="accent-blue-700"
+                  />
+                  <span className="text-sm text-slate-800 dark:text-slate-100">{label}</span>
+                </label>
+              ))}
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between text-xs text-slate-600 dark:text-slate-400 mb-1.5">
+                <span>Damga Görünürlük Yoğunluğu</span>
+                <span className="font-mono tabular-nums font-semibold">
+                  %{Math.round(profile.watermarkOpacity * 100)}
+                </span>
+              </div>
+              <input
+                type="range"
+                min={0.04}
+                max={0.22}
+                step={0.01}
+                value={profile.watermarkOpacity}
+                onChange={(e) => onUpdateProfile({ watermarkOpacity: Number(e.target.value) })}
+                className="w-full accent-blue-700 cursor-pointer"
+              />
+            </div>
+
+            <label className="flex items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800 cursor-pointer">
+              <span className="text-sm text-slate-800 dark:text-slate-200">
+                Köşede onaylı NETROTA mührünü göster
+              </span>
+              <input
+                type="checkbox"
+                checked={profile.showCornerSeal}
+                onChange={(e) => onUpdateProfile({ showCornerSeal: e.target.checked })}
+                className="w-4 h-4 accent-blue-700"
+              />
+            </label>
+          </div>
+
+          {/* Live preview sheet */}
+          <div className="lg:col-span-7 relative overflow-hidden bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl p-8 min-h-[380px] flex flex-col justify-between">
+            <NetRotaWatermark
+              style={profile.watermarkStyle}
+              opacity={profile.watermarkOpacity}
+              code="NR-ÖRNEK"
+            />
+            <div className="relative z-10 flex items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+              <div>
+                <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
+                  CANLI DAMGA ÖNİZLEME · {profile.targetExam}
+                </div>
+                <div className="font-display text-lg font-semibold text-slate-900 dark:text-white mt-0.5">
+                  NetRota Studio Örnek Test Kağıdı
+                </div>
+              </div>
+              {profile.showCornerSeal && <NetRotaCornerSeal code="NR-ÖRNEK" compact />}
+            </div>
+
+            <div className="relative z-10 my-6 space-y-3">
+              <p className="text-sm font-medium text-slate-900 dark:text-white leading-relaxed">
+                Örnek Soru: f(x) = 2x + 5 olduğuna göre f(4) değeri aşağıdakilerden hangisidir?
+              </p>
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs font-mono text-slate-700 dark:text-slate-300">
+                {['A) 9', 'B) 11', 'C) 13', 'D) 15', 'E) 17'].map((item) => (
+                  <div
+                    key={item}
+                    className="border border-slate-200 dark:border-slate-700 rounded px-2.5 py-2 bg-white/75 dark:bg-slate-900/50"
+                  >
+                    {item}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="relative z-10 text-[11px] font-mono text-slate-500 dark:text-slate-400 flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-800">
+              <span>Bu ayar tüm test ve PDF çıktılarında geçerlidir.</span>
+              <span className="font-bold tracking-widest text-blue-800 dark:text-blue-300">NETROTA</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB: ÖZEL SORU EKLEME */}
+      {activeTab === 'sorular' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <form
+            onSubmit={handleAddQuestion}
+            className="lg:col-span-7 bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4"
+          >
+            <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">
+              Soru Bankasına Özel Soru Ekle
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <select
+                value={qTrack}
+                onChange={(e) => setQTrack(e.target.value as ExamTrack)}
+                className="text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
+              >
+                <option value="YKS-TYT">YKS-TYT</option>
+                <option value="YKS-AYT">YKS-AYT</option>
+                <option value="LGS">LGS</option>
+                <option value="KPSS">KPSS</option>
+              </select>
+              <select
+                value={qSubject}
+                onChange={(e) => setQSubject(e.target.value as SubjectId)}
+                className="text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
+              >
+                {SUBJECTS.map((s) => (
+                  <option key={s.id} value={s.id}>{s.label}</option>
+                ))}
+              </select>
+              <select
+                value={qDiff}
+                onChange={(e) => setQDiff(e.target.value as Difficulty)}
+                className="text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
+              >
+                <option value="Kolay">Kolay</option>
+                <option value="Orta">Orta</option>
+                <option value="Zor">Zor</option>
+              </select>
+            </div>
+            <input
+              type="text"
+              value={qTopic}
+              onChange={(e) => setQTopic(e.target.value)}
+              placeholder="Konu başlığı (örn. Problemler)"
+              className="w-full text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
+            />
+            <textarea
+              required
+              rows={3}
+              value={qStem}
+              onChange={(e) => setQStem(e.target.value)}
+              placeholder="Soru metnini yazın..."
+              className="w-full text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
+            />
+            <div className="space-y-2">
+              {qOpts.map((val, idx) => (
+                <div key={idx} className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="correct-opt"
+                    checked={qCorrect === idx}
+                    onChange={() => setQCorrect(idx)}
+                    className="accent-emerald-600"
+                    title="Doğru şık"
+                  />
+                  <span className="font-mono text-xs font-semibold w-5 text-slate-600 dark:text-slate-300">
+                    {['A', 'B', 'C', 'D', 'E'][idx]})
+                  </span>
+                  <input
+                    type="text"
+                    value={val}
+                    onChange={(e) => {
+                      const next = [...qOpts];
+                      next[idx] = e.target.value;
+                      setQOpts(next);
+                    }}
+                    placeholder={`Seçenek ${['A', 'B', 'C', 'D', 'E'][idx]}${idx === 4 ? ' (opsiyonel)' : ''}`}
+                    className="flex-1 text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-1.5 text-slate-900 dark:text-white"
+                  />
+                </div>
+              ))}
+            </div>
+            <input
+              type="text"
+              value={qExp}
+              onChange={(e) => setQExp(e.target.value)}
+              placeholder="Çözüm açıklaması (opsiyonel)"
+              className="w-full text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
+            />
+            <button
+              type="submit"
+              className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-lg bg-blue-700 hover:bg-blue-800 text-white cursor-pointer"
+            >
+              <Plus className="w-4 h-4" /> Soruyu Kaydet
+            </button>
+          </form>
+
+          <div className="lg:col-span-5 bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-3">
+            <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">
+              Eklediğim Sorular ({customQuestions.length})
+            </h2>
+            {customQuestions.length === 0 ? (
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Henüz özel soru eklenmedi. Eklediğiniz sorular Test Merkezi’nde otomatik görünür.
+              </p>
+            ) : (
+              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                {customQuestions.map((q) => (
+                  <div key={q.id} className="py-3 flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                        {q.track} · {SUBJECT_MAP[q.subject].label} · {q.difficulty}
+                      </div>
+                      <p className="text-xs text-slate-800 dark:text-slate-200 line-clamp-2 mt-0.5">
+                        {q.stem}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => onDeleteCustomQuestion(q.id)}
+                      className="p-1.5 text-slate-400 hover:text-rose-600 cursor-pointer shrink-0"
+                      aria-label="Soruyu sil"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB: VERİ YEDEKLEME & KARNE */}
+      {activeTab === 'veri' && (
+        <div className="space-y-6">
+          <div className="no-print grid grid-cols-1 md:grid-cols-3 gap-4">
+            <button
+              onClick={handleExportJSON}
+              className="text-left bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl p-5 hover:border-blue-600/50 transition-colors space-y-2 cursor-pointer"
+            >
+              <Download className="w-5 h-5 text-blue-700 dark:text-blue-400" />
+              <div className="font-display text-sm font-semibold text-slate-900 dark:text-white">
+                Yedeği İndir (JSON)
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Profil, denemeler, notlar ve özel soruların tam yedeği
+              </p>
+            </button>
+
+            <button
+              onClick={() => fileInputRef.current?.click()}
+              className="text-left bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl p-5 hover:border-blue-600/50 transition-colors space-y-2 cursor-pointer"
+            >
+              <Upload className="w-5 h-5 text-emerald-700 dark:text-emerald-400" />
+              <div className="font-display text-sm font-semibold text-slate-900 dark:text-white">
+                Yedekten Geri Yükle
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Daha önce indirdiğiniz JSON dosyasını içe aktarın
+              </p>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="application/json"
+                onChange={handleImportJSON}
+                className="hidden"
+              />
+            </button>
+
+            <button
+              onClick={() => {
+                onResetState();
+                showToast('Varsayılan NetRota örnek verileri geri yüklendi.');
+              }}
+              className="text-left bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl p-5 hover:border-rose-500/50 transition-colors space-y-2 cursor-pointer"
+            >
+              <RotateCcw className="w-5 h-5 text-rose-600 dark:text-rose-400" />
+              <div className="font-display text-sm font-semibold text-slate-900 dark:text-white">
+                Varsayılan Veriye Sıfırla
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Tüm değişiklikleri sıfırlayıp başlangıç verisini yükler
+              </p>
+            </button>
+          </div>
+
+          {/* Printable Student Report Card with NetRota Big-N Seal */}
+          <div className="print-sheet relative overflow-hidden bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl p-6 sm:p-8">
+            <NetRotaWatermark style="seal-center" opacity={0.07} code="KARNE" />
+            <div className="relative z-10 space-y-5">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+                <div>
+                  <div className="text-xs font-mono text-blue-700 dark:text-blue-400">
+                    NETROTA STUDIO · ÖĞRENCİ GELİŞİM RAPORU
+                  </div>
+                  <h3 className="font-display text-xl font-semibold text-slate-900 dark:text-white mt-1">
+                    {profile.fullName}
+                  </h3>
+                  <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    {profile.targetExam} · {profile.targetSchool} · {new Date().toLocaleDateString('tr-TR')}
+                  </div>
+                </div>
+                <div className="flex items-center gap-3">
+                  <NetRotaCornerSeal code="ONAYLI" compact />
+                  <button
+                    onClick={() => window.print()}
+                    className="no-print inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg bg-blue-700 text-white cursor-pointer"
+                  >
+                    <Printer className="w-4 h-4" /> Yazdır
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
+                <div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">Son Deneme Neti</div>
+                  <div className="font-mono text-xl font-semibold tabular-nums text-slate-900 dark:text-white">
+                    {state.mockExams[state.mockExams.length - 1]?.totalNet ?? 0}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">Hedef Net</div>
+                  <div className="font-mono text-xl font-semibold tabular-nums text-blue-700 dark:text-blue-400">
+                    {profile.targetNet}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">Tamamlanan Test</div>
+                  <div className="font-mono text-xl font-semibold tabular-nums text-slate-900 dark:text-white">
+                    {state.completedTests.length}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">Toplam Süre</div>
+                  <div className="font-mono text-xl font-semibold tabular-nums text-slate-900 dark:text-white">
+                    {Math.round(profile.totalStudyMinutes / 60)} sa
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

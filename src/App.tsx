@@ -1,8 +1,494 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  BarChart3,
+  BookMarked,
+  BookOpen,
+  CalendarClock,
+  ClipboardCheck,
+  LayoutDashboard,
+  Menu,
+  Moon,
+  Sun,
+  UserCog,
+  X,
+} from 'lucide-react';
+import type {
+  AppState,
+  CompletedTest,
+  ExamTrack,
+  MockExam,
+  NavSection,
+  Question,
+  StudyBlock,
+  SubjectId,
+  TestPreset,
+  TopicStatus,
+  UserProfile,
+  WatermarkStyle,
+} from './types';
+import { QUESTION_BANK } from './data/questions';
+import { DEFAULT_APP_STATE, loadAppState, saveAppState } from './data/seed';
+import { SUBJECT_MAP } from './data/topics';
+import { AvatarDisplay, NetRotaMonogram } from './components/BrandMark';
+import { StudentDashboard } from './components/StudentDashboard';
+import { TopicAtlas } from './components/TopicAtlas';
+import { type ActiveTestSession, TestCenter } from './components/TestCenter';
+import { MockAnalytics } from './components/MockAnalytics';
+import { ErrorNotebook } from './components/ErrorNotebook';
+import { StudyPlanner } from './components/StudyPlanner';
+import { UserPanel } from './components/UserPanel';
+import studentAvatar from './assets/images/netrota_student_avatar_1797769861274.jpg';
+
+const NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+  { id: 'panel', label: 'Öğrenci Paneli', icon: LayoutDashboard },
+  { id: 'konular', label: 'Konu Atlası', icon: BookOpen },
+  { id: 'testler', label: 'Test Merkezi', icon: ClipboardCheck },
+  { id: 'denemeler', label: 'Deneme Analizi', icon: BarChart3 },
+  { id: 'hatadefteri', label: 'Hata Defteri', icon: BookMarked },
+  { id: 'program', label: 'Haftalık Program', icon: CalendarClock },
+  { id: 'kullanici', label: 'Kullanıcı Paneli', icon: UserCog },
+];
 
 export default function App() {
-  return <div></div>;
+  const [state, setState] = useState<AppState>(() => loadAppState());
+  const [activeNav, setActiveNav] = useState<NavSection>('panel');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [pendingSession, setPendingSession] = useState<ActiveTestSession | null>(null);
+
+  // Sync theme to <html>
+  useEffect(() => {
+    const root = document.documentElement;
+    if (state.profile.theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+  }, [state.profile.theme]);
+
+  // Persist state to localStorage
+  useEffect(() => {
+    saveAppState(state);
+  }, [state]);
+
+  const allQuestions = useMemo(
+    () => [...QUESTION_BANK, ...state.customQuestions],
+    [state.customQuestions],
+  );
+
+  const openErrorCount = useMemo(
+    () => state.errorBook.filter((e) => !e.resolved).length,
+    [state.errorBook],
+  );
+
+  const handleNavigate = useCallback((section: NavSection) => {
+    setActiveNav(section);
+    setMobileMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const handleUpdateProfile = useCallback((patch: Partial<UserProfile>) => {
+    setState((prev) => ({ ...prev, profile: { ...prev.profile, ...patch } }));
+  }, []);
+
+  const handleUpdateWatermark = useCallback(
+    (patch: { watermarkStyle?: WatermarkStyle; watermarkOpacity?: number }) => {
+      setState((prev) => ({ ...prev, profile: { ...prev.profile, ...patch } }));
+    },
+    [],
+  );
+
+  const handleUpdateTopicStatus = useCallback((topicId: string, status: TopicStatus) => {
+    setState((prev) => ({
+      ...prev,
+      topicProgress: { ...prev.topicProgress, [topicId]: status },
+    }));
+  }, []);
+
+  const handleUpdateTopicNote = useCallback((topicId: string, note: string) => {
+    setState((prev) => ({
+      ...prev,
+      topicNotes: { ...prev.topicNotes, [topicId]: note },
+    }));
+  }, []);
+
+  const handleStartPreset = useCallback(
+    (preset: TestPreset) => {
+      let pool = allQuestions.filter((q) => q.track === preset.track);
+      if (preset.subject !== 'karma') {
+        const subjPool = pool.filter((q) => q.subject === preset.subject);
+        if (subjPool.length > 0) pool = subjPool;
+      }
+      const chosen = pool.slice(0, preset.questionCount);
+      if (chosen.length === 0) return;
+      setPendingSession({
+        title: preset.title,
+        code: preset.code,
+        track: preset.track,
+        subject: preset.subject,
+        questions: chosen,
+        durationMinutes: preset.durationMinutes,
+        mode: 'sinav',
+      });
+      setActiveNav('testler');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [allQuestions],
+  );
+
+  const handleStartTopicTest = useCallback(
+    (track: ExamTrack, subject: SubjectId, topicTitle: string) => {
+      let pool = allQuestions.filter((q) => q.subject === subject);
+      const trackFiltered = pool.filter((q) => q.track === track);
+      if (trackFiltered.length > 0) pool = trackFiltered;
+      if (pool.length === 0) {
+        pool = allQuestions.filter((q) => q.track === track).slice(0, 5);
+      }
+      setPendingSession({
+        title: `${SUBJECT_MAP[subject].label} — ${topicTitle}`,
+        code: `NR-${SUBJECT_MAP[subject].shortLabel}-${String(Math.floor(100 + Math.random() * 899))}`,
+        track,
+        subject,
+        questions: pool.slice(0, 6),
+        durationMinutes: Math.max(6, pool.slice(0, 6).length * 2),
+        mode: 'alistirma',
+      });
+      setActiveNav('testler');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [allQuestions],
+  );
+
+  const handleFinishTest = useCallback(
+    (result: CompletedTest, wrongList: { questionId: string; selectedIndex?: number }[]) => {
+      setState((prev) => {
+        const today = new Date().toISOString().slice(0, 10);
+        const existingMap = new Map(prev.errorBook.map((e) => [e.questionId, e]));
+        wrongList.forEach(({ questionId, selectedIndex }) => {
+          const prevEntry = existingMap.get(questionId);
+          existingMap.set(questionId, {
+            questionId,
+            addedAt: today,
+            testTitle: result.presetTitle,
+            selectedIndex,
+            note: prevEntry?.note ?? '',
+            resolved: false,
+            attempts: (prevEntry?.attempts ?? 0) + 1,
+          });
+        });
+
+        const updatedHistory = prev.profile.weeklySolvedHistory.map((item, idx, arr) =>
+          idx === arr.length - 1
+            ? {
+                ...item,
+                solved: item.solved + result.totalQuestions,
+                minutes: item.minutes + Math.max(1, Math.round(result.durationSeconds / 60)),
+              }
+            : item,
+        );
+
+        return {
+          ...prev,
+          completedTests: [...prev.completedTests, result],
+          errorBook: Array.from(existingMap.values()),
+          profile: {
+            ...prev.profile,
+            totalStudyMinutes:
+              prev.profile.totalStudyMinutes + Math.max(1, Math.round(result.durationSeconds / 60)),
+            weeklySolvedHistory: updatedHistory,
+          },
+        };
+      });
+    },
+    [],
+  );
+
+  const handleAddMock = useCallback((exam: MockExam) => {
+    setState((prev) => ({
+      ...prev,
+      mockExams: [...prev.mockExams, exam].sort((a, b) => a.date.localeCompare(b.date)),
+    }));
+  }, []);
+
+  const handleDeleteMock = useCallback((id: string) => {
+    setState((prev) => ({ ...prev, mockExams: prev.mockExams.filter((m) => m.id !== id) }));
+  }, []);
+
+  const handleUpdateErrorEntry = useCallback(
+    (questionId: string, patch: { note?: string; resolved?: boolean }) => {
+      setState((prev) => ({
+        ...prev,
+        errorBook: prev.errorBook.map((e) => (e.questionId === questionId ? { ...e, ...patch } : e)),
+      }));
+    },
+    [],
+  );
+
+  const handleRemoveErrorEntry = useCallback((questionId: string) => {
+    setState((prev) => ({
+      ...prev,
+      errorBook: prev.errorBook.filter((e) => e.questionId !== questionId),
+    }));
+  }, []);
+
+  const handleAddStudyBlock = useCallback((block: StudyBlock) => {
+    setState((prev) => ({ ...prev, studyBlocks: [...prev.studyBlocks, block] }));
+  }, []);
+
+  const handleToggleStudyBlock = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      studyBlocks: prev.studyBlocks.map((b) =>
+        b.id === id ? { ...b, completed: !b.completed } : b,
+      ),
+    }));
+  }, []);
+
+  const handleDeleteStudyBlock = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      studyBlocks: prev.studyBlocks.filter((b) => b.id !== id),
+    }));
+  }, []);
+
+  const handleLogFocusMinutes = useCallback((minutes: number) => {
+    setState((prev) => ({
+      ...prev,
+      profile: {
+        ...prev.profile,
+        totalStudyMinutes: prev.profile.totalStudyMinutes + minutes,
+      },
+    }));
+  }, []);
+
+  const handleAddCustomQuestion = useCallback((q: Question) => {
+    setState((prev) => ({ ...prev, customQuestions: [...prev.customQuestions, q] }));
+  }, []);
+
+  const handleDeleteCustomQuestion = useCallback((id: string) => {
+    setState((prev) => ({
+      ...prev,
+      customQuestions: prev.customQuestions.filter((q) => q.id !== id),
+    }));
+  }, []);
+
+  const currentNavLabel = NAV_ITEMS.find((n) => n.id === activeNav)?.label ?? 'Öğrenci Paneli';
+
+  return (
+    <div className="min-h-screen flex bg-[#F6F7F9] dark:bg-[#0B1120] text-[#0F172A] dark:text-[#F1F5F9]">
+      {/* Mobile Sidebar Overlay */}
+      {mobileMenuOpen && (
+        <div
+          className="no-print fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[1px] lg:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Left Sidebar Navigation */}
+      <aside
+        className={`no-print fixed lg:sticky top-0 left-0 z-50 h-screen w-[256px] shrink-0 bg-white dark:bg-[#111A2E] border-r border-slate-200 dark:border-slate-800 flex flex-col justify-between transition-transform duration-200 ease-out lg:translate-x-0 ${
+          mobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <div className="flex flex-col min-h-0 flex-1">
+          {/* Brand zone */}
+          <div className="h-16 px-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <button
+              onClick={() => handleNavigate('panel')}
+              className="flex items-center gap-2.5 cursor-pointer"
+            >
+              <NetRotaMonogram size={30} />
+              <span className="font-display font-bold text-lg tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0">
+                NetRota Studio
+              </span>
+            </button>
+            <button
+              onClick={() => setMobileMenuOpen(false)}
+              className="lg:hidden p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+              aria-label="Menüyü kapat"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          {/* Nav items */}
+          <nav className="p-3 space-y-1 overflow-y-auto flex-1" aria-label="Ana menü">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const isActive = activeNav === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => handleNavigate(item.id)}
+                  className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    isActive
+                      ? 'bg-blue-700 text-white'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span>{item.label}</span>
+                  </span>
+                  {item.id === 'hatadefteri' && openErrorCount > 0 && (
+                    <span
+                      className={`font-mono text-[11px] tabular-nums ${
+                        isActive ? 'text-blue-100' : 'text-amber-700 dark:text-amber-400'
+                      }`}
+                    >
+                      {openErrorCount}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Bottom user profile card */}
+        <div className="p-3 border-t border-slate-100 dark:border-slate-800">
+          <button
+            onClick={() => handleNavigate('kullanici')}
+            className="w-full flex items-center gap-3 p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800/80 transition-colors text-left cursor-pointer"
+          >
+            <AvatarDisplay
+              fullName={state.profile.fullName}
+              usePhoto={state.profile.usePhotoAvatar}
+              photoSrc={studentAvatar}
+              sizeClass="w-9 h-9"
+            />
+            <div className="min-w-0 flex-1">
+              <div className="text-xs font-semibold text-slate-900 dark:text-white truncate">
+                {state.profile.fullName}
+              </div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                {state.profile.targetExam} · {state.profile.role === 'ogrenci' ? 'Öğrenci' : state.profile.role === 'veli' ? 'Veli' : 'Koç'}
+              </div>
+            </div>
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Clean 1-row top contextual header */}
+        <header className="no-print sticky top-0 z-30 h-16 px-4 sm:px-6 lg:px-8 bg-white/90 dark:bg-[#111A2E]/90 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              onClick={() => setMobileMenuOpen(true)}
+              className="lg:hidden p-2 -ml-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+              aria-label="Menüyü aç"
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+            <div className="flex items-center gap-2 text-sm min-w-0 truncate">
+              <span className="hidden sm:inline text-slate-400 dark:text-slate-500 whitespace-nowrap">
+                NetRota Studio
+              </span>
+              <span className="hidden sm:inline text-slate-300 dark:text-slate-700" aria-hidden="true">
+                /
+              </span>
+              <span className="font-medium text-slate-900 dark:text-white truncate">
+                {currentNavLabel}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              onClick={() =>
+                handleUpdateProfile({ theme: state.profile.theme === 'dark' ? 'light' : 'dark' })
+              }
+              className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+              aria-label={state.profile.theme === 'dark' ? 'Açık temaya geç' : 'Koyu temaya geç'}
+            >
+              {state.profile.theme === 'dark' ? (
+                <Sun className="w-4 h-4" />
+              ) : (
+                <Moon className="w-4 h-4" />
+              )}
+            </button>
+            <button
+              onClick={() => handleNavigate('testler')}
+              className="px-4 py-2 text-xs font-medium rounded-lg bg-blue-700 hover:bg-blue-800 text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Test Çöz
+            </button>
+          </div>
+        </header>
+
+        {/* Active Page Viewport */}
+        <main className="flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+          {activeNav === 'panel' && (
+            <StudentDashboard
+              state={state}
+              onNavigate={handleNavigate}
+              onStartPreset={handleStartPreset}
+              onToggleStudyBlock={handleToggleStudyBlock}
+            />
+          )}
+          {activeNav === 'konular' && (
+            <TopicAtlas
+              state={state}
+              onUpdateStatus={handleUpdateTopicStatus}
+              onUpdateNote={handleUpdateTopicNote}
+              onStartTopicTest={handleStartTopicTest}
+            />
+          )}
+          {activeNav === 'testler' && (
+            <TestCenter
+              state={state}
+              allQuestions={allQuestions}
+              pendingSession={pendingSession}
+              onClearPendingSession={() => setPendingSession(null)}
+              onFinishTest={handleFinishTest}
+              onUpdateWatermark={handleUpdateWatermark}
+            />
+          )}
+          {activeNav === 'denemeler' && (
+            <MockAnalytics
+              state={state}
+              onAddMock={handleAddMock}
+              onDeleteMock={handleDeleteMock}
+            />
+          )}
+          {activeNav === 'hatadefteri' && (
+            <ErrorNotebook
+              state={state}
+              allQuestions={allQuestions}
+              onUpdateEntry={handleUpdateErrorEntry}
+              onRemoveEntry={handleRemoveErrorEntry}
+            />
+          )}
+          {activeNav === 'program' && (
+            <StudyPlanner
+              state={state}
+              onAddBlock={handleAddStudyBlock}
+              onToggleBlock={handleToggleStudyBlock}
+              onDeleteBlock={handleDeleteStudyBlock}
+              onLogFocusMinutes={handleLogFocusMinutes}
+            />
+          )}
+          {activeNav === 'kullanici' && (
+            <UserPanel
+              state={state}
+              onUpdateProfile={handleUpdateProfile}
+              onAddCustomQuestion={handleAddCustomQuestion}
+              onDeleteCustomQuestion={handleDeleteCustomQuestion}
+              onImportState={(next) => setState(next)}
+              onResetState={() => setState(DEFAULT_APP_STATE)}
+            />
+          )}
+        </main>
+
+        {/* Quiet clean footer */}
+        <footer className="no-print border-t border-slate-200/80 dark:border-slate-800/80 px-4 sm:px-6 lg:px-8 py-4 mt-8">
+          <div className="max-w-[1320px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <span>© {new Date().getFullYear()} NetRota Studio · GitHub Pages uyumlu sınav hazırlık platformu</span>
+            <span>Veriler tarayıcınızda yerel olarak saklanır</span>
+          </div>
+        </footer>
+      </div>
+    </div>
+  );
 }

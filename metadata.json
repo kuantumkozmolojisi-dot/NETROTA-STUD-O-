@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "NetRota Studio",
+  "description": "YKS, LGS ve KPSS öğrencileri için büyük N damgalı test motoru, konu atlası, deneme analizi, hata defteri, haftalık program ve kullanıcı yönetim paneli.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
