@@ -37,6 +37,7 @@ import { MockAnalytics } from './components/MockAnalytics';
 import { ErrorNotebook } from './components/ErrorNotebook';
 import { StudyPlanner } from './components/StudyPlanner';
 import { UserPanel } from './components/UserPanel';
+import { useCloudSync } from './hooks/useCloudSync';
 import studentAvatar from './assets/images/netrota_student_avatar_1797769861274.jpg';
 
 const NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
@@ -51,6 +52,7 @@ const NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ cl
 
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadAppState());
+  const cloud = useCloudSync(state, setState);
   const [activeNav, setActiveNav] = useState<NavSection>('panel');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [pendingSession, setPendingSession] = useState<ActiveTestSession | null>(null);
@@ -477,6 +479,14 @@ export default function App() {
               onDeleteCustomQuestion={handleDeleteCustomQuestion}
               onImportState={(next) => setState(next)}
               onResetState={() => setState(DEFAULT_APP_STATE)}
+              cloudConfigured={cloud.configured}
+              cloudUser={cloud.user}
+              cloudStatus={cloud.status}
+              cloudBusy={cloud.busy}
+              onCloudSignIn={cloud.signIn}
+              onCloudSignUp={cloud.signUp}
+              onCloudSignOut={cloud.signOut}
+              onCloudSync={cloud.syncNow}
             />
           )}
         </main>
@@ -485,7 +495,7 @@ export default function App() {
         <footer className="no-print border-t border-slate-200/80 dark:border-slate-800/80 px-4 sm:px-6 lg:px-8 py-4 mt-8">
           <div className="max-w-[1320px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
             <span>© {new Date().getFullYear()} NetRota Studio · GitHub Pages uyumlu sınav hazırlık platformu</span>
-            <span>Veriler tarayıcınızda yerel olarak saklanır</span>
+            <span>Veriler cihazınızda saklanır; giriş yaptığınızda Supabase bulutuna eşitlenir</span>
           </div>
         </footer>
       </div>
