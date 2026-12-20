@@ -11,8 +11,8 @@ export const QUESTION_BANK: Question[] = [
     difficulty: 'Kolay',
     stem: 'İki basamaklı ab ve ba doğal sayıları için ab − ba = 54 olduğuna göre, a + b toplamının alabileceği en büyük değer kaçtır?',
     options: ['12', '13', '14', '15', '16'],
-    correctIndex: 3,
-    explanation: 'ab − ba = 9(a − b) = 54 ise a − b = 6 olur. a ve b birer rakam olduğundan en büyük değerler a = 9 ve b = 3’tür. Bu durumda a + b = 12 değil mi? Dikkat: a = 9, b = 3 için a + b = 12 eder.',
+    correctIndex: 0,
+    explanation: 'ab − ba = 9(a − b) = 54 olduğundan a − b = 6 olur. Toplamı en büyük yapmak için a = 9 ve b = 3 seçilir. Böylece a + b = 12 bulunur.',
   },
   {
     id: 'q-tyt-mat-2',
@@ -59,8 +59,8 @@ export const QUESTION_BANK: Question[] = [
     difficulty: 'Zor',
     stem: 'Bir sınıftaki öğrenciler sıralara ikişerli otururlarsa 7 öğrenci ayakta kalıyor. Üçerli otururlarsa 2 sıra boş kalıyor. Buna göre bu sınıfta kaç öğrenci vardır?',
     options: ['29', '31', '33', '35', '37'],
-    correctIndex: 1,
-    explanation: 'Sıra sayısına x diyelim. İkişerli oturuşta öğrenci sayısı 2x + 7, üçerli oturuşta 3(x − 2) olur. 2x + 7 = 3x − 6 ⇒ x = 13 sıra. Öğrenci sayısı: 2·13 + 7 = 33 olur.',
+    correctIndex: 2,
+    explanation: 'Sıra sayısına x diyelim. İkişerli oturuşta öğrenci sayısı 2x + 7, üçerli oturuşta 3(x − 2) olur. 2x + 7 = 3x − 6 ⇒ x = 13 sıra. Öğrenci sayısı 2·13 + 7 = 33 olur.',
   },
   {
     id: 'q-tyt-mat-6',
