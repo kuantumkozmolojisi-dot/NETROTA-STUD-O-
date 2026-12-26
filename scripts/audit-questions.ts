@@ -1,16 +1,19 @@
 import { QUESTION_BANK } from '../src/data/questions';
+import { EXPANDED_QUESTION_BANK } from '../src/data/expandedQuestions';
+
+const ALL_QUESTIONS = [...QUESTION_BANK, ...EXPANDED_QUESTION_BANK];
 import { SUBJECTS, TOPICS } from '../src/data/topics';
 
 const failures: string[] = [];
-if (QUESTION_BANK.length !== 50) failures.push(`Soru havuzu 50 soru olmalı; bulunan: ${QUESTION_BANK.length}.`);
+if (ALL_QUESTIONS.length < 100) failures.push(`Genişletilmiş soru havuzu en az 100 soru olmalı; bulunan: ${ALL_QUESTIONS.length}.`);
 const seenIds = new Set<string>();
 const seenStems = new Map<string, string>();
 const topicMap = new Map(TOPICS.map((topic) => [topic.id, topic] as const));
 const subjectMap = new Map(SUBJECTS.map((subject) => [subject.id, subject] as const));
 const validTracks = new Set(['YKS-TYT', 'YKS-AYT', 'LGS', 'KPSS']);
-const validSubjects = new Set(['matematik', 'turkce', 'fizik', 'kimya', 'biyoloji', 'tarih', 'cografya', 'edebiyat', 'ingilizce']);
+const validSubjects = new Set(['matematik', 'turkce', 'fizik', 'kimya', 'biyoloji', 'tarih', 'cografya', 'edebiyat', 'ingilizce', 'felsefe', 'din', 'felsefeGrubu', 'fen', 'inkilap', 'vatandaslik', 'guncelBilgiler']);
 
-for (const question of QUESTION_BANK) {
+for (const question of ALL_QUESTIONS) {
   const label = question.id || '(id yok)';
   if (!question.id || seenIds.has(question.id)) failures.push(`${label}: soru kimliği boş veya tekrar ediyor.`);
   seenIds.add(question.id);
@@ -83,7 +86,9 @@ for (const [id, expected] of expectedLiterature) {
   }
 }
 
-console.log(`Soru sayısı: ${QUESTION_BANK.length}`);
+console.log(`Başlangıç soru sayısı: ${QUESTION_BANK.length}`);
+console.log(`İlave soru sayısı: ${EXPANDED_QUESTION_BANK.length}`);
+console.log(`Toplam soru sayısı: ${ALL_QUESTIONS.length}`);
 console.log(`Kontrol edilen kimlik: ${seenIds.size}`);
 console.log(`Seçenek bazlı çözümü olan: ${QUESTION_BANK.filter((question) => question.optionExplanations?.length).length}`);
 console.log(`Bağımsız hesap / yazar-eser kontrolü: ${mathChecks.length + expectedLiterature.length}`);
