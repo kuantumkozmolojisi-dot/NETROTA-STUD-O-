@@ -566,7 +566,7 @@ export const TOPICS: Topic[] = [
   {
     id: 'tyt-cog-2', track: 'YKS-TYT', subject: 'cografya', title: 'Nüfus, Yerleşme ve İklim',
     order: 7, estimatedMinutes: 60,
-    summary: 'Nüfusun dağılışını etkileyen doğal ve beşerî faktörler, göç, yerleşme tipleri, iklim-bitki örtüsü ilişkisi ve Türkiye'de bölgesel farklılıklar.',
+    summary: 'Nüfusun dağılışını etkileyen doğal ve beşerî faktörler, göç, yerleşme tipleri, iklim-bitki örtüsü ilişkisi ve Türkiye’de bölgesel farklılıklar.',
     keyPoints: [
       'Sanayi, ulaşım ve hizmetler nüfus çekebilir.',
       'Yer şekilleri ve iklim yerleşmeyi sınırlar.',
@@ -666,7 +666,7 @@ export const TOPICS: Topic[] = [
   {
     id: 'ayt-cog1-1', track: 'YKS-AYT', subject: 'cografya', title: 'Coğrafya-1: Nüfus, Ekonomi ve Türkiye',
     order: 17, estimatedMinutes: 60,
-    summary: 'Nüfus politikaları, ekonomik sektörler, Türkiye'de sanayi ve hizmet dağılışı, bölgesel kalkınma ve ekonomik faaliyetlerin mekânsal sonuçlarını inceleme.',
+    summary: 'Nüfus politikaları, ekonomik sektörler, Türkiye’de sanayi ve hizmet dağılışı, bölgesel kalkınma ve ekonomik faaliyetlerin mekânsal sonuçlarını inceleme.',
     keyPoints: [
       'Hizmet sektörünün payındaki artış ekonomik çeşitlenme göstergesi olabilir.',
       'Ham maddeye dayalı tesisler kaynaklara yakın kurulabilir.',
@@ -797,7 +797,7 @@ export const TOPICS: Topic[] = [
   {
     id: 'kpss-cog-2', track: 'KPSS', subject: 'cografya', title: 'Genel Kültür Coğrafya: İklim ve Yerel Saat',
     order: 30, estimatedMinutes: 60,
-    summary: 'Türkiye'nin iklimi, yer şekilleri, tarım ve ekonomik coğrafyası, matematik konum ve yerel saat hesapları üzerinde uygulamalı değerlendirme.',
+    summary: 'Türkiye’nin iklimi, yer şekilleri, tarım ve ekonomik coğrafyası, matematik konum ve yerel saat hesapları üzerinde uygulamalı değerlendirme.',
     keyPoints: [
       'Karadeniz kıyılarında orografik yağış etkilidir.',
       'Bir meridyen arası yerel saat farkı 4 dakikadır.',
@@ -807,7 +807,7 @@ export const TOPICS: Topic[] = [
   {
     id: 'kpss-vat-1', track: 'KPSS', subject: 'vatandaslik', title: 'Anayasa, Temel Haklar ve Devlet Organları',
     order: 31, estimatedMinutes: 60,
-    summary: 'Anayasa'nın temel ilkeleri, yasama-yürütme-yargı, temel hak ve özgürlükler, idare ve vatandaşlık hukukunun temel kavramlarını inceleme.',
+    summary: 'Anayasa’nın temel ilkeleri, yasama-yürütme-yargı, temel hak ve özgürlükler, idare ve vatandaşlık hukukunun temel kavramlarını inceleme.',
     keyPoints: [
       'Yasama yetkisi TBMM’ye aittir ve devredilemez.',
       'Temel hakların sınırlanması anayasal şartlara ve kanuna bağlıdır.',
@@ -817,7 +817,7 @@ export const TOPICS: Topic[] = [
   {
     id: 'kpss-gun-1', track: 'KPSS', subject: 'guncelBilgiler', title: 'Güncel Bilgiler ve Uluslararası Kuruluşlar',
     order: 32, estimatedMinutes: 60,
-    summary: 'Uluslararası kuruluşların amaç ve görev alanları, Türkiye'nin üyelikleri, kültür-bilim kurumları ve güncel gelişmeleri doğrulanabilir kaynaklardan takip etme.',
+    summary: 'Uluslararası kuruluşların amaç ve görev alanları, Türkiye’nin üyelikleri, kültür-bilim kurumları ve güncel gelişmeleri doğrulanabilir kaynaklardan takip etme.',
     keyPoints: [
       'UNESCO eğitim, bilim, kültür ve iletişim alanlarında çalışır.',
       'Uluslararası kurumların merkezleri ve görevleri birbirinden ayrılmalıdır.',
