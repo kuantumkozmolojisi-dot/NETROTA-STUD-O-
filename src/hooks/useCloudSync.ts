@@ -67,6 +67,7 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
   const guestStateRef = useRef(state);
   const activeUserIdRef = useRef<string | null>(null);
   const userRef = useRef<User | null>(user);
+  const skipNextUploadRef = useRef<string | null>(null);
   stateRef.current = state;
   userRef.current = user;
 
@@ -144,30 +145,21 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
     setStatus('Hesap verileri yükleniyor; yerel ilerlemeniz korunuyor.');
 
     void (async () => {
-      const { data, error } = await supabase
-        .from('netrota_sync_documents')
-        .select('state,version')
-        .eq('user_id', user.id)
-        .maybeSingle();
-
-      if (error) throw error;
+      const remoteSnapshot = await readCloudSnapshot(user.id);
       if (!active) return;
 
       const pending = readPendingState(user.id);
-      const hasRemoteState = data?.state !== undefined && data?.state !== null;
-      const remoteState = hasRemoteState ? normalizeAppState(data.state) : null;
-
-      if (hasRemoteState && !remoteState) {
-        setHydratedUserId(user.id);
-        setStatus('Bulut kaydı doğrulanamadı; üzerine yazılmadı. Yerel yedeğinizi indirip destek için saklayın.');
-        return;
-      }
+      const hasRemoteState = remoteSnapshot !== null;
+      const remoteState = remoteSnapshot?.state ?? null;
 
       const nextState = remoteState
         ? (pending ? mergeAppStates(remoteState, pending) : remoteState)
         : mergeAppStates(guestStateRef.current, pending ?? DEFAULT_APP_STATE);
 
       if (!active) return;
+      // The explicit hydration write below owns this snapshot; suppress the
+      // state effect's duplicate write for the same render.
+      skipNextUploadRef.current = JSON.stringify(nextState);
       setState(nextState);
       setHydratedUserId(user.id);
       setWritableUserId(user.id);
@@ -176,6 +168,8 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
         await uploadSnapshot(user.id, nextState);
         if (active) setStatus('Hesap verileri eşitlendi; yerel ve bulut kayıtları güvence altında.');
       } catch (uploadError) {
+        skipNextUploadRef.current = null;
+        setNetworkTick((value) => value + 1);
         if (active) {
           setStatus('Veriler birleştirildi ve cihazda sıraya alındı. İnternet geldiğinde yeniden eşitlenecek: ' +
             (uploadError instanceof Error ? uploadError.message : 'Bağlantı hatası'));
@@ -200,6 +194,11 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
     }
 
     const snapshot = state;
+    if (skipNextUploadRef.current === JSON.stringify(snapshot)) {
+      skipNextUploadRef.current = null;
+      saveAppState(snapshot);
+      return;
+    }
     savePendingState(user.id, snapshot);
     const timer = window.setTimeout(() => {
       void uploadSnapshot(user.id, snapshot)
@@ -238,6 +237,8 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
             // device has advanced, the database archives both branches first.
             const reconciled = await syncCloudSnapshot(user.id, localSnapshot);
             if (!active) return;
+            clearPendingStateIfUnchanged(user.id, localSnapshot);
+            skipNextUploadRef.current = JSON.stringify(reconciled.state);
             setState((current) => JSON.stringify(current) === JSON.stringify(reconciled.state)
               ? current
               : reconciled.state);
@@ -356,6 +357,9 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
     setBusy(true);
     try {
       const restored = await restoreCloudVersion(currentUser.id, version);
+      savePendingState(currentUser.id, restored.state);
+      clearPendingStateIfUnchanged(currentUser.id, restored.state);
+      skipNextUploadRef.current = JSON.stringify(restored.state);
       setState(restored.state);
       saveAppState(restored.state);
       setStatus('Geçmiş sürüm yeni bir bulut sürümü olarak geri yüklendi.');
