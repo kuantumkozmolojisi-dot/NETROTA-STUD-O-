@@ -27,7 +27,7 @@ import type {
   WatermarkStyle,
 } from './types';
 import { QUESTION_BANK } from './data/questions';
-import { DEFAULT_APP_STATE, loadAppState, saveAppState } from './data/seed';
+import { DEFAULT_APP_STATE, loadAppState, saveAppState, shuffleArray } from './data/seed';
 import { SUBJECT_MAP } from './data/topics';
 import { AvatarDisplay, NetRotaMonogram } from './components/BrandMark';
 import { StudentDashboard } from './components/StudentDashboard';
@@ -115,12 +115,10 @@ export default function App() {
 
   const handleStartPreset = useCallback(
     (preset: TestPreset) => {
-      let pool = allQuestions.filter((q) => q.track === preset.track);
-      if (preset.subject !== 'karma') {
-        const subjPool = pool.filter((q) => q.subject === preset.subject);
-        if (subjPool.length > 0) pool = subjPool;
-      }
-      const chosen = pool.slice(0, preset.questionCount);
+      const pool = allQuestions.filter(
+        (q) => q.track === preset.track && (preset.subject === 'karma' || q.subject === preset.subject),
+      );
+      const chosen = shuffleArray(pool).slice(0, preset.questionCount);
       if (chosen.length === 0) return;
       setPendingSession({
         title: preset.title,
@@ -153,8 +151,8 @@ export default function App() {
         code: `NR-${SUBJECT_MAP[subject].shortLabel}-${String(Math.floor(100 + Math.random() * 899))}`,
         track,
         subject,
-        questions: pool.slice(0, 6),
-        durationMinutes: Math.max(6, pool.slice(0, 6).length * 2),
+        questions: shuffleArray(pool).slice(0, 6),
+        durationMinutes: Math.max(6, Math.min(6, pool.length) * 2),
         mode: 'alistirma',
       });
       setActiveNav('testler');
@@ -486,9 +484,12 @@ export default function App() {
               cloudConfigured={cloud.configured}
               cloudUser={cloud.user}
               cloudStatus={cloud.status}
+              cloudRecovery={cloud.passwordRecovery}
               cloudBusy={cloud.busy}
               onCloudSignIn={cloud.signIn}
               onCloudSignUp={cloud.signUp}
+              onCloudResetPassword={cloud.resetPassword}
+              onCloudUpdatePassword={cloud.updatePassword}
               onCloudSignOut={cloud.signOut}
               onCloudSync={cloud.syncNow}
             />
