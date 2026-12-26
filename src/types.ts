@@ -218,6 +218,30 @@ export interface UserProfile {
   theme: 'light' | 'dark';
 }
 
+export interface ActiveExamDefinition {
+  title: string;
+  code: string;
+  track: ExamTrack;
+  subject: SubjectId | 'karma';
+  questions: Question[];
+  durationMinutes: number;
+  mode: 'sinav' | 'alistirma';
+}
+
+export interface PersistedExamSession {
+  sessionId: string;
+  session: ActiveExamDefinition;
+  currentIndex: number;
+  answers: Record<string, number | undefined>;
+  flagged: Record<string, boolean>;
+  secondsLeft: number;
+  elapsedSeconds: number;
+  questionDurations: Record<string, number>;
+  paused: boolean;
+  deadlineAt: number | null;
+  updatedAt: string;
+}
+
 export interface AppState {
   profile: UserProfile;
   topicProgress: Record<string, TopicStatus>;
@@ -229,4 +253,5 @@ export interface AppState {
   mockExams: MockExam[];
   errorBook: ErrorEntry[];
   studyBlocks: StudyBlock[];
+  activeExamSession: PersistedExamSession | null;
 }
