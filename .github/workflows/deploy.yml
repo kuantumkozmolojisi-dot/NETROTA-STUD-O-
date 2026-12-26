@@ -2,7 +2,7 @@ name: Deploy NetRota Studio to GitHub Pages
 
 on:
   push:
-    branches: ['main']
+    branches: ['main', 'feature/netrota-exam-completion']
   workflow_dispatch:
 
 permissions:
@@ -11,11 +11,27 @@ permissions:
   id-token: write
 
 concurrency:
-  group: 'pages'
+  group: '${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}'
   cancel-in-progress: false
 
 jobs:
+  verify:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/feature/netrota-exam-completion'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: TypeScript, question audit, AI audit and production build
+        run: npm run build
+
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -43,6 +59,7 @@ jobs:
           path: ./dist
 
   deploy:
+    if: github.ref == 'refs/heads/main'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
