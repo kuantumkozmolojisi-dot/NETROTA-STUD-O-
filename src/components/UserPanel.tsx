@@ -113,8 +113,8 @@ export const UserPanel: React.FC<UserPanelProps> = ({
       showToast('Aynı veya tekrar eden seçenekler kullanılamaz.');
       return;
     }
-    if (qSourceUrl.trim() && !/^https?:\/\//i.test(qSourceUrl.trim())) {
-      showToast('Kaynak bağlantısı http:// veya https:// ile başlamalıdır.');
+    if (!qSourceUrl.trim() || !/^https?:\/\//i.test(qSourceUrl.trim())) {
+      showToast('Editör incelemesi için doğrulanabilir bir http:// veya https:// kaynak bağlantısı zorunludur.');
       return;
     }
     const duplicate = allQuestions.find((question) =>
