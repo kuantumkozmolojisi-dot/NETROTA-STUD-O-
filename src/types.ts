@@ -9,7 +9,14 @@ export type SubjectId =
   | 'tarih'
   | 'cografya'
   | 'edebiyat'
-  | 'ingilizce';
+  | 'ingilizce'
+  | 'felsefe'
+  | 'din'
+  | 'felsefeGrubu'
+  | 'fen'
+  | 'inkilap'
+  | 'vatandaslik'
+  | 'guncelBilgiler';
 
 export type Difficulty = 'Kolay' | 'Orta' | 'Zor';
 
