@@ -1,6 +1,8 @@
 name: Verify NetRota Studio
 
 on:
+  schedule:
+    - cron: '0 3 * * *'
   push:
     branches: ['**']
   pull_request:
