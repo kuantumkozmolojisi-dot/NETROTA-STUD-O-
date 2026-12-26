@@ -258,8 +258,8 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
             // submit the untouched local branch so the database archives both sides.
             // If versions match, the local snapshot is based on the current cloud version.
             const acknowledged = getLastAcknowledgedVersion(user.id);
-            const branchToSubmit = acknowledged !== null && acknowledged < cloud.version
-              ? localSnapshot
+            const branchToSubmit = acknowledged !== null && acknowledged >= cloud.version
+              ? mergeAppStates(localSnapshot, cloud.state)
               : localSnapshot;
             const reconciled = await syncCloudSnapshot(user.id, branchToSubmit);
             if (!active) return;
