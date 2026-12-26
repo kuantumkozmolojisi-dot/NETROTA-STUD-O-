@@ -33,6 +33,18 @@
   - Soru zorluğu, aynı soruya ait en az 20 puanlanabilir yeni oturum yanıtı toplandığında başarı oranından türetilen pilot bir etiketle güncellenir. Bu istatistiksel kalibrasyon/IRT çalışmasının yerine geçmez.
   - Yeni görsel sorular ve kullanıcı soruları editör kuyruğunda bekler; kaynak URL'si, kazanım ve en az iki çözüm adımı bulunmadan yayımlanamaz.
 
+## Genişletilmiş soru havuzu ve deneme simülasyonları
+
+- 73 özgün soru TYT, AYT, LGS ve KPSS havuzlarına eklendi; mevcut 50 temel soruya ve görsel soru havuzuna ek olarak uygulamanın toplam veri seti büyütüldü.
+- TYT Matematik/Fen/Sosyal; AYT Matematik/Fen/Sosyal-1/Sosyal-2; LGS ve KPSS dersleri için 7 ders kimliği ve 32 ayrıntılı konu kaydı eklendi.
+- Özel test oluşturucu sınav, ders, konu, zorluk ve soru sayısı filtrelerini birlikte uygular. Soru sayısı seçilen filtredeki onaylı havuza göre sınırlandırılır.
+- Tam deneme şablonları: TYT 120 soru / 165 dk; AYT 160 soru / 180 dk; LGS sözel 50 soru / 75 dk ve sayısal 40 soru / 80 dk; KPSS Genel Yetenek–Genel Kültür 120 soru / 130 dk.
+- KPSS şablonundaki alt ders soru sayıları çalışma dağılımıdır; ÖSYM'nin sabit alt ders kotası olarak sunulmaz. AYT 160 soruluk birleşik kitapçık şablonudur; adayın alanına göre çözmesi gereken testler değişebilir.
+- Tam deneme yalnızca her bölümün soru kotası onaylı ve özgün sorularla karşılandığında başlatılır. Havuz henüz yeterli değilse uygulama mevcut sorularla süre oranı ölçeklenmiş **kısmi havuz denemesi** sunar ve bunu tam sınav gibi göstermez.
+- Soru denetimi kimlik, konu/ders/sınav eşleşmesi, seçenek sayısı, tekrar eden kök, cevap indeksi, görsel veri yapısı, seçilmiş bağımsız hesap kontrolleri ve deneme toplamlarını tarar.
+
+**Doğrulama sınırı:** Eklenen sorular özgün çalışma materyalidir; resmî ÖSYM/MEB sorusu değildir. Otomatik denetim içerik doğruluğunun tamamını kanıtlamaz. Yayına alınan soru bankası düzenli öğretmen/alan uzmanı incelemesiyle güncellenmelidir. Tam deneme kartlarındaki bölüm bazlı havuz sayıları, eksik soru kotasını açıkça gösterir.
+
 ## Yapay zekâ özelliklerini etkinleştirme
 
 Yapay zekâ servisi supabase/functions/netrota-ai/index.ts içinde bulunur ve Supabase projesine dağıtılmıştır. Çalışması için:
@@ -78,5 +90,5 @@ Supabase Authentication ayarlarında uygulamanın yayın adresini Redirect URLs 
 - Önceden bulunan 50 sorunun özgün kaynak künyesi depoda bulunmadığından bu kayıtlar "kaynak künyesi eksik / bağımsız doğrulama bekliyor" olarak işaretlenir. Mevcut kullanımı kesmemek için eski soru havuzunda tutulurlar; kaynak ve cevap kontrolü tamamlanmış kabul edilmemelidir.
 - Editör kuyruğu şu anda uygulama içi `Koç / Eğitmen` görünümünü kullanır. Rol seçimi istemci profilinden yapıldığı için bu, sunucu tarafında güvenli bir editör yetkilendirme sistemi değildir. Çok kullanıcılı yayına geçmeden önce Supabase RLS politikaları ve sunucu tarafı rol doğrulamasıyla korunmalıdır.
 - Zorluk kalibrasyonu yeni oturumlarda kaydedilen soru bazlı cevap anahtarıyla çalışır. Eski test kayıtlarında bu bilgi bulunmadığından o kayıtlar madde bazında başarı hesabına katılmaz.
-- TYT konu/ders ağırlıkları mevcut uygulama müfredatına göre kullanılmaktadır; uygulamada Felsefe ve Din Kültürü soru havuzu bulunmadığı için mevcut dersler arasında yeniden ölçeklenir. 2027 YKS kılavuzu yayımlandığında ağırlıklar yeniden doğrulanmalıdır.
+- TYT, AYT, LGS ve KPSS için ayrı soru havuzları ve sınav şablonları eklenmiştir. Tam denemeler yalnızca bölüm kotası dolduğunda açılır; kısmi denemeler açıkça etiketlenir. 2027 ÖSYM/MEB kılavuzları yayımlandığında dağılımlar yeniden doğrulanmalıdır.
 
