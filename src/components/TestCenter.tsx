@@ -119,7 +119,20 @@ export const TestCenter: React.FC<TestCenterProps> = ({
     }
     const eligible = preset.difficulty === 'Karma' ? pool : pool.filter((q) => q.difficulty === preset.difficulty);
     const source = eligible.length >= preset.questionCount ? eligible : pool;
-    const chosen = [...source].sort(() => Math.random() - 0.5).slice(0, preset.questionCount);
+    let chosen: Question[];
+    if (preset.id === 'preset-ayt-karma') {
+      const eaSubjects: SubjectId[] = ['matematik', 'edebiyat', 'tarih', 'cografya'];
+      const subjectPicks = eaSubjects.map((subject) =>
+        [...source.filter((q) => q.subject === subject)].sort(() => Math.random() - 0.5).slice(0, 5),
+      );
+      if (subjectPicks.some((items) => items.length < 5)) {
+        setBuilderError('AYT Eşit Ağırlık denemesi için her dersten en az 5 soru bulunmalı.');
+        return;
+      }
+      chosen = subjectPicks.flat().sort(() => Math.random() - 0.5);
+    } else {
+      chosen = [...source].sort(() => Math.random() - 0.5).slice(0, preset.questionCount);
+    }
     if (chosen.length === 0) {
       setBuilderError('Bu test için uygun soru bulunamadı.');
       return;
