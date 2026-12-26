@@ -152,8 +152,33 @@ export function selectBlueprintBalancedQuestions(
       return priority(pb) - priority(pa) || declared(a) - declared(b);
     });
     const quota = quotas.get(subject) ?? 0;
-    selected.push(...performanceSorted.slice(0, quota));
-    remaining.set(subject, performanceSorted.slice(quota));
+    // Spread a subject's quota across the topic atlas before repeating a topic.
+    // No unsupported official per-topic percentages are fabricated: available topics
+    // are covered round-robin, while subject quotas follow the exam blueprint weights.
+    const topicBuckets = new Map<string, Question[]>();
+    for (const question of performanceSorted) {
+      const topicKey = question.topicId ?? question.topicLabel;
+      const topicItems = topicBuckets.get(topicKey) ?? [];
+      topicItems.push(question);
+      topicBuckets.set(topicKey, topicItems);
+    }
+    const topicQueues = [...topicBuckets.values()];
+    const subjectSelection: Question[] = [];
+    while (subjectSelection.length < quota) {
+      let progressed = false;
+      for (const topicQueue of topicQueues) {
+        const nextQuestion = topicQueue.shift();
+        if (nextQuestion) {
+          subjectSelection.push(nextQuestion);
+          progressed = true;
+          if (subjectSelection.length >= quota) break;
+        }
+      }
+      if (!progressed) break;
+    }
+    const usedIds = new Set(subjectSelection.map((question) => question.id));
+    selected.push(...subjectSelection);
+    remaining.set(subject, performanceSorted.filter((question) => !usedIds.has(question.id)));
   }
   if (selected.length < usableCount) {
     const leftovers = shuffleArray([...remaining.values()].flat());
