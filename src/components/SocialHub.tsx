@@ -515,22 +515,6 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
   };
 
   const myScore = useMemo(() => points.filter((x) => x.user_id === user?.id).reduce((sum, x) => sum + x.points, 0), [points, user?.id]);
-  const weeklyBoard = useMemo(() => {
-    const since = new Date();
-    since.setDate(since.getDate() - 7);
-    return points.filter((x) => new Date(x.created_at) >= since).reduce((acc, x) => {
-      acc.set(x.user_id, (acc.get(x.user_id) || 0) + x.points);
-      return acc;
-    }, new Map<string, number>());
-  }, [points]);
-  const monthlyBoard = useMemo(() => {
-    const since = new Date();
-    since.setDate(since.getDate() - 30);
-    return points.filter((x) => new Date(x.created_at) >= since).reduce((acc, x) => {
-      acc.set(x.user_id, (acc.get(x.user_id) || 0) + x.points);
-      return acc;
-    }, new Map<string, number>());
-  }, [points]);
   const dailyGames = myResults.filter((x) => x.created_at?.slice(0, 10) === todayKey()).length;
   const weeklyGames = myResults.filter((x) => new Date(x.created_at) >= new Date(Date.now() - 7 * 86400000)).length;
 
@@ -551,22 +535,46 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
     { id: 'events', label: 'Etkinlikler', icon: <Award className="h-4 w-4" /> },
   ];
 
-  const boardProfiles = async (entries: Map<string, number>) => {
-    if (!supabase || !entries.size) return [];
-    const ids = [...entries.keys()].sort((a, b) => (entries.get(b) || 0) - (entries.get(a) || 0)).slice(0, 10);
-    const { data } = await supabase.from('profiles').select('user_id,username,display_name').in('user_id', ids);
-    const profileMap = new Map((data || []).map((x: any) => [x.user_id, x]));
-    return ids.map((id) => ({ id, score: entries.get(id) || 0, name: profileMap.get(id)?.display_name || profileMap.get(id)?.username || 'Öğrenci', username: profileMap.get(id)?.username || '' }));
-  };
-
   const [weeklyRanks, setWeeklyRanks] = useState<any[]>([]);
   const [monthlyRanks, setMonthlyRanks] = useState<any[]>([]);
   const [boardPeriod, setBoardPeriod] = useState<'weekly' | 'monthly'>('weekly');
   useEffect(() => {
-    void boardProfiles(boardPeriod === 'weekly' ? weeklyBoard : monthlyBoard).then((rows) => setWeeklyRanks(boardPeriod === 'weekly' ? rows : weeklyRanks));
-    void boardProfiles(boardPeriod === 'monthly' ? monthlyBoard : weeklyBoard).then((rows) => setMonthlyRanks(boardPeriod === 'monthly' ? rows : monthlyRanks));
-  }, [weeklyBoard, monthlyBoard, boardPeriod]);
-
+    if (!supabase || !user) {
+      setWeeklyRanks([]);
+      setMonthlyRanks([]);
+      return;
+    }
+    let active = true;
+    void (async () => {
+      const [weeklyResult, monthlyResult] = await Promise.all([
+        supabase.rpc('netrota_get_leaderboard', { p_days: 7 }),
+        supabase.rpc('netrota_get_leaderboard', { p_days: 30 }),
+      ]);
+      if (weeklyResult.error) throw weeklyResult.error;
+      if (monthlyResult.error) throw monthlyResult.error;
+      const weeklyRows = weeklyResult.data || [];
+      const monthlyRows = monthlyResult.data || [];
+      const ids = [...new Set([...weeklyRows, ...monthlyRows].map((row: any) => row.user_id))];
+      const { data: profiles, error: profileError } = ids.length
+        ? await supabase.from('profiles').select('user_id,username,display_name').in('user_id', ids)
+        : { data: [], error: null };
+      if (profileError) throw profileError;
+      const profileMap = new Map((profiles || []).map((profile: any) => [profile.user_id, profile]));
+      const mapRows = (rows: any[]) => rows.map((row: any) => ({
+        id: row.user_id,
+        score: Number(row.total_points),
+        name: profileMap.get(row.user_id)?.display_name || profileMap.get(row.user_id)?.username || 'Öğrenci',
+        username: profileMap.get(row.user_id)?.username || '',
+      }));
+      if (active) {
+        setWeeklyRanks(mapRows(weeklyRows));
+        setMonthlyRanks(mapRows(monthlyRows));
+      }
+    })().catch((cause: unknown) => {
+      if (active) setError(cause instanceof Error ? cause.message : 'Liderlik tablosu yüklenemedi.');
+    });
+    return () => { active = false; };
+  }, [user?.id]);
   const playerDuel = (duel: Duel) => {
     const isPlayer = duel.challenger_id === user?.id || duel.opponent_id === user?.id;
     if (!isPlayer) return null;
@@ -662,7 +670,7 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
 
       {tab === 'leaderboard' && <section className="space-y-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold">Öğrenci liderlik tablosu</h2><p className="mt-1 text-sm text-slate-500">Tamamlanan mini oyunlardan kazanılan XP ile hesaplanır.</p></div><div className="flex rounded-lg border border-slate-200 p-1 dark:border-slate-700"><button onClick={() => setBoardPeriod('weekly')} className={'rounded-md px-3 py-1.5 text-xs font-semibold ' + (boardPeriod === 'weekly' ? 'bg-blue-700 text-white' : 'text-slate-500')}>Haftalık</button><button onClick={() => setBoardPeriod('monthly')} className={'rounded-md px-3 py-1.5 text-xs font-semibold ' + (boardPeriod === 'monthly' ? 'bg-blue-700 text-white' : 'text-slate-500')}>Aylık</button></div></div><div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-[#111A2E]">{(boardPeriod === 'weekly' ? weeklyRanks : monthlyRanks).map((row, i) => <div key={row.id} className="flex items-center gap-3 border-b border-slate-100 px-4 py-3 last:border-0 dark:border-slate-800"><div className={'flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ' + (i === 0 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300')}>{i === 0 ? <Crown className="h-4 w-4" /> : i + 1}</div><div className="min-w-0 flex-1"><div className="truncate text-sm font-semibold">{row.name}{row.id === user?.id ? ' (Sen)' : ''}</div><div className="text-xs text-slate-500">@{row.username}</div></div><div className="font-mono text-sm font-bold tabular-nums">{row.score} XP</div></div>)}{!(boardPeriod === 'weekly' ? weeklyRanks : monthlyRanks).length && <p className="p-6 text-center text-sm text-slate-500">Bu dönemde henüz puan yok. İlk oyunu tamamlayan sen ol.</p>}</div></section>}
 
-      {tab === 'groups' && <section className="space-y-5"><div className="grid gap-4 lg:grid-cols-2"><div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#111A2E]"><h2 className="font-semibold">Çalışma grubu oluştur</h2><input value={groupTitle} onChange={(e) => setGroupTitle(e.target.value)} placeholder="Grup adı" className="mt-3 w-full rounded-lg border border-slate-200 bg-transparent px-3 py-2 text-sm dark:border-slate-700" /><textarea value={groupDescription} onChange={(e) => setGroupDescription(e.target.value)} placeholder="Hedef, ders ve çalışma düzeni" rows={3} className="mt-2 w-full rounded-lg border border-slate-200 bg-transparent px-3 py-2 text-sm dark:border-slate-700" /><button onClick={() => void createGroup()} disabled={busy || !user} className="mt-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Grup oluştur</button></div><div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#111A2E]"><h2 className="font-semibold">Çalışma grupları</h2><p className="mt-1 text-sm text-slate-500">Açık gruplara katıl, ortak çalışma sohbetinde hedeflerini paylaş.</p><div className="mt-3 space-y-2">{groups.map((group) => <div key={group.id} className="rounded-lg border border-slate-100 p-3 dark:border-slate-800"><div className="font-semibold text-sm">{group.title}</div><p className="mt-1 text-xs text-slate-500">{group.description || 'Açıklama eklenmemiş.'}</p><div className="mt-2 flex flex-wrap gap-2"><button onClick={() => void joinGroup(group.id)} disabled={busy || !user} className="rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-semibold text-blue-700 dark:border-blue-900 dark:text-blue-300">Gruba katıl</button><button onClick={() => setSelectedGroup(group.id)} className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold dark:bg-slate-800">Sohbeti aç</button><span className="self-center font-mono text-[10px] text-slate-400">Kod: {group.invite_code}</span></div></div>)}{!groups.length && <p className="text-sm text-slate-500">Henüz açık grup yok.</p>}</div></div></div>
+      {tab === 'groups' && <section className="space-y-5"><div className="grid gap-4 lg:grid-cols-2"><div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#111A2E]"><h2 className="font-semibold">Çalışma grubu oluştur</h2><input value={groupTitle} onChange={(e) => setGroupTitle(e.target.value)} placeholder="Grup adı" className="mt-3 w-full rounded-lg border border-slate-200 bg-transparent px-3 py-2 text-sm dark:border-slate-700" /><textarea value={groupDescription} onChange={(e) => setGroupDescription(e.target.value)} placeholder="Hedef, ders ve çalışma düzeni" rows={3} className="mt-2 w-full rounded-lg border border-slate-200 bg-transparent px-3 py-2 text-sm dark:border-slate-700" /><button onClick={() => void createGroup()} disabled={busy || !user} className="mt-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Grup oluştur</button></div><div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#111A2E]"><h2 className="font-semibold">Çalışma grupları</h2><p className="mt-1 text-sm text-slate-500">Açık gruplara katıl, ortak çalışma sohbetinde hedeflerini paylaş.</p><div className="mt-3 space-y-2">{groups.map((group) => <div key={group.id} className="rounded-lg border border-slate-100 p-3 dark:border-slate-800"><div className="font-semibold text-sm">{group.title}</div><p className="mt-1 text-xs text-slate-500">{group.description || 'Açıklama eklenmemiş.'}</p><div className="mt-2 flex flex-wrap gap-2"><button onClick={() => void joinGroup(group.id)} disabled={busy || !user} className="rounded-lg border border-blue-200 px-3 py-1.5 text-xs font-semibold text-blue-700 dark:border-blue-900 dark:text-blue-300">Gruba katıl</button><button onClick={() => void joinGroup(group.id)} disabled={busy || !user} className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold dark:bg-slate-800">Katıl ve sohbeti aç</button><span className="self-center font-mono text-[10px] text-slate-400">Kod: {group.invite_code}</span></div></div>)}{!groups.length && <p className="text-sm text-slate-500">Henüz açık grup yok.</p>}</div></div></div>
         {selectedGroup && <div className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-[#111A2E]"><div className="mb-3 flex items-center justify-between"><h2 className="font-semibold">Grup çalışma akışı</h2><button onClick={() => setSelectedGroup('')} className="text-xs text-slate-500">Kapat</button></div><div className="max-h-72 space-y-2 overflow-y-auto rounded-lg bg-slate-50 p-3 dark:bg-slate-900">{groupMessages.map((message) => <div key={message.id} className="rounded-lg bg-white p-3 text-sm dark:bg-slate-800"><div className="mb-1 text-xs font-semibold text-blue-700 dark:text-blue-300">{message.author_name}</div>{message.content}</div>)}{!groupMessages.length && <p className="text-sm text-slate-500">Henüz mesaj yok. İlk çalışma notunu paylaş.</p>}</div><div className="mt-3 flex gap-2"><input value={groupMessage} onChange={(e) => setGroupMessage(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && void sendGroupMessage()} placeholder="Çalışma mesajı..." className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-transparent px-3 py-2 text-sm dark:border-slate-700" /><button onClick={() => void sendGroupMessage()} disabled={busy} className="rounded-lg bg-blue-700 px-3 py-2 text-white"><Send className="h-4 w-4" /></button></div></div>}
       </section>}
 
