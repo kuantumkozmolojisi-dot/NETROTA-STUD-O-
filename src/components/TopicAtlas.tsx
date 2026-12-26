@@ -15,6 +15,7 @@ import {
 import type { AppState, CompletedTest, ExamTrack, Question, SubjectId, Topic, TopicStatus } from '../types';
 import { EXAM_TRACK_INFO, SUBJECT_MAP, SUBJECTS, TOPICS } from '../data/topics';
 import { calcNet } from '../data/seed';
+import { localDateKey } from '../learning/engine';
 
 interface TopicAtlasProps {
   state: AppState;
@@ -102,7 +103,7 @@ export const TopicAtlas: React.FC<TopicAtlasProps> = ({
       code: `MINI-${readerTopic.subject.toUpperCase()}-${Date.now().toString().slice(-5)}`,
       track: readerTopic.track,
       subject: readerTopic.subject,
-      date: new Date().toISOString().slice(0, 10),
+      date: localDateKey(),
       durationSeconds: Math.max(1, Math.round((Date.now() - miniStartedAt) / 1000)),
       totalQuestions: miniQuestions.length,
       correct,
