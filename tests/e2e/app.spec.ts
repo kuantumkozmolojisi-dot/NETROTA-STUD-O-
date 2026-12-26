@@ -67,7 +67,7 @@ test('backup export produces a versioned JSON file and can be restored', async (
   expect(backup.schemaVersion).toBe(1);
 
   await page.locator('input[type="file"][accept="application/json"]').setInputFiles(downloadPath as string);
-  await expect(page.getByText('Yedek dosyası başarıyla yüklendi.')).toBeVisible();
+  await expect(page.getByText('Yedek dosyası başarıyla doğrulandı ve yüklendi.')).toBeVisible();
 });
 
 test('real Supabase login and manual cloud sync (requires a dedicated test account)', async ({ page }) => {
