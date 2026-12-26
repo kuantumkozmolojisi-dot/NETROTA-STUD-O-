@@ -48,6 +48,29 @@ export const QuestionVisualView: React.FC<QuestionVisualViewProps> = ({ visual }
     );
   }
 
+  if (visual.kind === 'contour') {
+    return (
+      <figure className="rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-900/60 p-3 sm:p-4 space-y-2">
+        <figcaption className="text-sm font-semibold text-slate-800 dark:text-slate-100">{visual.title}</figcaption>
+        {visual.caption && <p className="text-xs text-slate-500 dark:text-slate-400">{visual.caption}</p>}
+        <svg viewBox="0 0 100 66" role="img" aria-label={visual.title} className="w-full max-h-64">
+          {visual.sites.map((site, index) => {
+            const centerX = index === 0 ? 27 : 73;
+            const centerY = 34;
+            return <g key={site.label}>
+              {[1, 2, 3, 4].map((level) => (
+                <ellipse key={level} cx={centerX} cy={centerY} rx={site.spacing * level * 0.52} ry={site.spacing * level * 0.27} fill="none" stroke="#64748b" strokeWidth="0.75" />
+              ))}
+              <circle cx={centerX} cy={centerY} r="1.6" fill="#1d4ed8" />
+              <text x={centerX} y="7" textAnchor="middle" fontSize="5" fontWeight="700" fill="currentColor">{site.label}</text>
+            </g>;
+          })}
+          <text x="50" y="63" textAnchor="middle" fontSize="3.5" fill="currentColor">Eş yükselti aralığı: {visual.elevationInterval} m</text>
+        </svg>
+      </figure>
+    );
+  }
+
   if (visual.kind === 'bar') {
     const maxValue = Math.max(1, ...visual.values);
     const width = 620;
@@ -75,7 +98,6 @@ export const QuestionVisualView: React.FC<QuestionVisualViewProps> = ({ visual }
     );
   }
 
-  const numericLabels = visual.labels.map((label) => Number(label));
   const allValues = visual.series.flatMap((series) => series.values);
   const minValue = Math.min(0, ...allValues);
   const maxValue = Math.max(1, ...allValues);
