@@ -241,7 +241,6 @@ export default function App() {
         return {
           ...prev,
           completedTests: [...prev.completedTests, result],
-          activeExamSession: null,
           errorBook: Array.from(existingMap.values()),
           reviewProgress: nextReviewProgress,
           profile: {
