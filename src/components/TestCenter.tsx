@@ -34,6 +34,7 @@ import { localDateKey } from '../learning/engine';
 import { getCalibratedDifficulty, getReinforcementQuestions, personalizedQuestionHint, prepareBalancedQuestionSet, selectBlueprintBalancedQuestions } from '../data/question-quality';
 import { QuestionMetadata, QuestionVisualView } from './QuestionVisual';
 import { NetRotaCornerSeal, NetRotaWatermark } from './NetRotaWatermark';
+import { isQuestionPublishable } from '../data/question-integrity';
 
 export interface ActiveTestSession {
   title: string;
@@ -97,7 +98,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
   const [finishedResult, setFinishedResult] = useState<CompletedTest | null>(null);
   const [builderError, setBuilderError] = useState('');
   const customPool = useMemo(() => allQuestions.filter((question) =>
-    question.reviewStatus === 'approved' &&
+    isQuestionPublishable(question) &&
     !question.isCustom &&
     question.track === customTrack &&
     (customSubject === 'karma' || question.subject === customSubject) &&
@@ -168,7 +169,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
   };
 
   const handleStartPreset = (preset: TestPreset) => {
-    const pool = allQuestions.filter((q) => q.reviewStatus === 'approved' && !q.isCustom && q.track === preset.track && (preset.subject === 'karma' || q.subject === preset.subject));
+    const pool = allQuestions.filter((q) => isQuestionPublishable(q) && !q.isCustom && q.track === preset.track && (preset.subject === 'karma' || q.subject === preset.subject));
     if (pool.length < preset.questionCount) {
       setBuilderError(`${preset.title}: ${pool.length}/${preset.questionCount} onaylı soru var. Eksik soruyla tam test başlatılmadı.`);
       return;
@@ -1037,7 +1038,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
             Test Merkezi
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Tüm testlerde büyük N NetRota damgası · {allQuestions.filter((question) => question.reviewStatus === 'approved').length} onaylı soru · {allQuestions.filter((question) => question.reviewStatus === 'pending').length} editör kontrolünde · Yazdırılabilir kitapçık desteği
+            Tüm testlerde büyük N NetRota damgası · {allQuestions.filter((question) => isQuestionPublishable(question)).length} akademik doğrulaması tamamlanmış soru · {allQuestions.filter((question) => question.reviewStatus === 'pending').length} editör kontrolünde · Yazdırılabilir kitapçık desteği
           </p>
         </div>
         <NetRotaCornerSeal code="DAMGALI" compact />
@@ -1227,7 +1228,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
                     {preset.questionCount} soru · {preset.durationMinutes} dk
                   </span>
                   <button
-                    disabled={allQuestions.filter((q) => q.reviewStatus === 'approved' && !q.isCustom && q.track === preset.track && (preset.subject === 'karma' || q.subject === preset.subject)).length < preset.questionCount}
+                    disabled={allQuestions.filter((q) => isQuestionPublishable(q) && !q.isCustom && q.track === preset.track && (preset.subject === 'karma' || q.subject === preset.subject)).length < preset.questionCount}
                     onClick={() => handleStartPreset(preset)}
                     className="px-3.5 py-1.5 text-xs font-medium rounded-lg bg-slate-900 dark:bg-blue-600 text-white hover:bg-blue-700 dark:hover:bg-blue-500 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                   >
@@ -1235,7 +1236,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
                   </button>
                 </div>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                  Havuz: {allQuestions.filter((q) => q.reviewStatus === 'approved' && !q.isCustom && q.track === preset.track && (preset.subject === 'karma' || q.subject === preset.subject)).length}/{preset.questionCount} onaylı soru
+                  Havuz: {allQuestions.filter((q) => isQuestionPublishable(q) && !q.isCustom && q.track === preset.track && (preset.subject === 'karma' || q.subject === preset.subject)).length}/{preset.questionCount} onaylı soru
                 </p>
               </div>
             </div>
