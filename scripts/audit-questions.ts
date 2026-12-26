@@ -63,18 +63,19 @@ for (const question of ALL_QUESTIONS) {
   if (question.reviewStatus === 'pending' && (!question.source?.url || !question.explanationSteps || question.explanationSteps.length < 2)) {
     failures.push(`${label}: editör kuyruğu için kaynak URL'si ve en az iki çözüm adımı gerekli.`);
   }
-  if (question.visual?.kind === 'table') {
-    if (!question.visual.columns.length || question.visual.rows.some((row) => row.length !== question.visual?.columns.length)) {
+  const visual = question.visual;
+  if (visual?.kind === 'table') {
+    if (!visual.columns.length || visual.rows.some((row) => row.length !== visual.columns.length)) {
       failures.push(`${label}: tablo sütun/satır yapısı tutarsız.`);
     }
-  } else if (question.visual?.kind === 'line') {
-    if (question.visual.series.some((series) => series.values.length !== question.visual?.labels.length)) {
+  } else if (visual?.kind === 'line') {
+    if (visual.series.some((series) => series.values.length !== visual.labels.length)) {
       failures.push(`${label}: çizgi grafik veri sayısı etiket sayısıyla uyuşmuyor.`);
     }
-  } else if (question.visual?.kind === 'bar') {
-    if (question.visual.values.length !== question.visual.labels.length) failures.push(`${label}: sütun grafik veri sayısı etiket sayısıyla uyuşmuyor.`);
-  } else if (question.visual?.kind === 'map') {
-    if (question.visual.markers.some((point) => point.x < 0 || point.x > 100 || point.y < 0 || point.y > 100)) {
+  } else if (visual?.kind === 'bar') {
+    if (visual.values.length !== visual.labels.length) failures.push(`${label}: sütun grafik veri sayısı etiket sayısıyla uyuşmuyor.`);
+  } else if (visual?.kind === 'map') {
+    if (visual.markers.some((point) => point.x < 0 || point.x > 100 || point.y < 0 || point.y > 100)) {
       failures.push(`${label}: harita işaretçisi görünür alanın dışında.`);
     }
   }
