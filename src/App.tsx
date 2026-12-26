@@ -57,7 +57,7 @@ const NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ cl
 const NAV_SECTIONS: NavSection[] = ['panel', 'konular', 'testler', 'denemeler', 'hatadefteri', 'program', 'yazareser', 'kullanici'];
 
 function sectionFromHash(): NavSection {
-  const candidate = window.location.hash.replace(/^#\\/?/, '') as NavSection;
+  const candidate = window.location.hash.replace(/^#\/?/, '') as NavSection;
   return NAV_SECTIONS.includes(candidate) ? candidate : 'panel';
 }
 
