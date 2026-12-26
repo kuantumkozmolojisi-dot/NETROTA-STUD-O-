@@ -66,6 +66,8 @@ function readBaseVersion(userId: string): number | null {
 
 function writeBaseVersion(userId: string, version: number): void {
   try {
+    const current = readBaseVersion(userId);
+    if (current !== null && current > version) return;
     window.localStorage.setItem(baseVersionKey(userId), String(version));
   } catch {
     // The server version still protects writes when browser storage is unavailable.
