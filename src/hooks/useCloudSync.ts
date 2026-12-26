@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { User } from '@supabase/supabase-js';
 import type { AppState } from '../types';
-import { saveAppState } from '../data/seed';
+import { DEFAULT_APP_STATE, saveAppState } from '../data/seed';
+import { createInitialReview } from '../learning/engine';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
 function isAppState(value: unknown): value is AppState {
@@ -89,8 +90,31 @@ export function useCloudSync(
       if (!active) return;
 
       if (data?.app_state && isAppState(data.app_state)) {
-        saveAppState(data.app_state);
-        setState(data.app_state);
+        const cloudState = data.app_state as AppState;
+        const errorBook = Array.isArray(cloudState.errorBook) ? cloudState.errorBook : [];
+        const reviewProgress = { ...(cloudState.reviewProgress ?? {}) };
+        // Migrate older cloud backups just like local device backups.
+        errorBook.filter((entry) => !entry.resolved).forEach((entry) => {
+          if (!reviewProgress[entry.questionId]) {
+            reviewProgress[entry.questionId] = createInitialReview(entry.questionId);
+          }
+        });
+        const normalizedState: AppState = {
+          ...DEFAULT_APP_STATE,
+          ...cloudState,
+          profile: { ...DEFAULT_APP_STATE.profile, ...(cloudState.profile ?? {}) },
+          topicProgress: { ...DEFAULT_APP_STATE.topicProgress, ...(cloudState.topicProgress ?? {}) },
+          topicNotes: { ...DEFAULT_APP_STATE.topicNotes, ...(cloudState.topicNotes ?? {}) },
+          reviewProgress,
+          questionReviews: { ...DEFAULT_APP_STATE.questionReviews, ...(cloudState.questionReviews ?? {}) },
+          customQuestions: Array.isArray(cloudState.customQuestions) ? cloudState.customQuestions : [],
+          completedTests: Array.isArray(cloudState.completedTests) ? cloudState.completedTests : [],
+          mockExams: Array.isArray(cloudState.mockExams) ? cloudState.mockExams : [],
+          errorBook,
+          studyBlocks: Array.isArray(cloudState.studyBlocks) ? cloudState.studyBlocks : [],
+        };
+        saveAppState(normalizedState);
+        setState(normalizedState);
         setStatus('Bulut yedeğiniz yüklendi.');
       } else {
         const { error: saveError } = await supabase
