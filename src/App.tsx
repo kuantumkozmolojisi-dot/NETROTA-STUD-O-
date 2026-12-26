@@ -29,6 +29,7 @@ import type {
 } from './types';
 import { QUESTION_BANK } from './data/questions';
 import { DEFAULT_APP_STATE, loadAppState } from './data/seed';
+import { recordStudyActivity } from './data/metrics';
 import { SUBJECT_MAP } from './data/topics';
 import { AvatarDisplay, NetRotaMonogram } from './components/BrandMark';
 import { StudentDashboard } from './components/StudentDashboard';
@@ -53,10 +54,17 @@ const NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ cl
   { id: 'kullanici', label: 'Kullanıcı Paneli', icon: UserCog },
 ];
 
+const NAV_SECTIONS: NavSection[] = ['panel', 'konular', 'testler', 'denemeler', 'hatadefteri', 'program', 'yazareser', 'kullanici'];
+
+function sectionFromHash(): NavSection {
+  const candidate = window.location.hash.replace(/^#\\/?/, '') as NavSection;
+  return NAV_SECTIONS.includes(candidate) ? candidate : 'panel';
+}
+
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadAppState());
   const cloud = useCloudSync(state, setState);
-  const [activeNav, setActiveNav] = useState<NavSection>('panel');
+  const [activeNav, setActiveNav] = useState<NavSection>(() => sectionFromHash());
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [pendingSession, setPendingSession] = useState<ActiveTestSession | null>(null);
 
@@ -83,6 +91,8 @@ export default function App() {
   const handleNavigate = useCallback((section: NavSection) => {
     setActiveNav(section);
     setMobileMenuOpen(false);
+    const nextHash = `#/${section}`;
+    if (window.location.hash !== nextHash) window.location.hash = nextHash;
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
@@ -191,27 +201,19 @@ export default function App() {
           });
         });
 
-        const todayLabel = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'][new Date().getDay()];
-        const updatedHistory = prev.profile.weeklySolvedHistory.map((item) =>
-          item.day === todayLabel
-            ? {
-                ...item,
-                solved: item.solved + result.totalQuestions,
-                minutes: item.minutes + Math.max(1, Math.round(result.durationSeconds / 60)),
-              }
-            : item,
+        const studiedMinutes = Math.max(1, Math.round(result.durationSeconds / 60));
+        const profile = recordStudyActivity(
+          prev.profile,
+          result.correct + result.wrong,
+          studiedMinutes,
+          now,
         );
 
         return {
           ...prev,
           completedTests: [...prev.completedTests, result],
           errorBook: Array.from(existingMap.values()),
-          profile: {
-            ...prev.profile,
-            totalStudyMinutes:
-              prev.profile.totalStudyMinutes + Math.max(1, Math.round(result.durationSeconds / 60)),
-            weeklySolvedHistory: updatedHistory,
-          },
+          profile,
         };
       });
     },
@@ -267,10 +269,11 @@ export default function App() {
   }, []);
 
   const handleLogFocusMinutes = useCallback((minutes: number) => {
-    setState((prev) => {
-      const day = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'][new Date().getDay()] as (typeof prev.profile.weeklySolvedHistory)[number]['day'];
-      return { ...prev, profile: { ...prev.profile, totalStudyMinutes: prev.profile.totalStudyMinutes + minutes, weeklySolvedHistory: prev.profile.weeklySolvedHistory.map((item) => item.day === day ? { ...item, minutes: item.minutes + minutes } : item) } };
-    });
+    if (!Number.isFinite(minutes) || minutes <= 0) return;
+    setState((prev) => ({
+      ...prev,
+      profile: recordStudyActivity(prev.profile, 0, minutes, new Date()),
+    }));
   }, []);
 
   const handleAddCustomQuestion = useCallback((q: Question) => {
@@ -498,6 +501,7 @@ export default function App() {
               onCloudSignIn={cloud.signIn}
               onCloudSignUp={cloud.signUp}
               onCloudSignOut={cloud.signOut}
+              onCloudPasswordReset={cloud.resetPassword}
               onCloudSync={cloud.syncNow}
             />
           )}
