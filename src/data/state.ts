@@ -26,7 +26,7 @@ function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every(isString);
 }
 
-function isOptionalArray<T>(value: unknown, validate: (item: unknown) => item is T): boolean {
+function isOptionalArray(value: unknown, validate: (item: unknown) => boolean): boolean {
   return value === undefined || (Array.isArray(value) && value.every(validate));
 }
 
