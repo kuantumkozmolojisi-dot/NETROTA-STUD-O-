@@ -6,3 +6,8 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Browser test artifacts and local Vercel state
+playwright-report/
+test-results/
+.vercel/
