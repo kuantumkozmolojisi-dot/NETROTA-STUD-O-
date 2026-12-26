@@ -118,12 +118,14 @@ export function useCloudSync(
   useEffect(() => {
     saveAppState(state);
     if (!supabase || !user || !ready) return;
+    const client = supabase;
+    const userId = user.id;
 
     const timer = window.setTimeout(() => {
-      void supabase
+      void client
         .from('netrota_studio_state')
         .upsert(
-          { user_id: user.id, app_state: state, updated_at: new Date().toISOString() },
+          { user_id: userId, app_state: state, updated_at: new Date().toISOString() },
           { onConflict: 'user_id' },
         )
         .then(({ error }) => {
