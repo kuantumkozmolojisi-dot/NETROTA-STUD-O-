@@ -1,9 +1,12 @@
 import { QUESTION_BANK } from '../src/data/questions';
+import { SUBJECTS, TOPICS } from '../src/data/topics';
 
 const failures: string[] = [];
 if (QUESTION_BANK.length !== 50) failures.push(`Soru havuzu 50 soru olmalı; bulunan: ${QUESTION_BANK.length}.`);
 const seenIds = new Set<string>();
 const seenStems = new Map<string, string>();
+const topicMap = new Map(TOPICS.map((topic) => [topic.id, topic]));
+const subjectMap = new Map(SUBJECTS.map((subject) => [subject.id, subject]));
 const validTracks = new Set(['YKS-TYT', 'YKS-AYT', 'LGS', 'KPSS']);
 const validSubjects = new Set(['matematik', 'turkce', 'fizik', 'kimya', 'biyoloji', 'tarih', 'cografya', 'edebiyat', 'ingilizce']);
 
@@ -14,6 +17,13 @@ for (const question of QUESTION_BANK) {
 
   if (!validTracks.has(question.track)) failures.push(`${label}: geçersiz sınav türü.`);
   if (!validSubjects.has(question.subject)) failures.push(`${label}: geçersiz ders.`);
+  const subjectMeta = subjectMap.get(question.subject);
+  if (subjectMeta && !subjectMeta.tracks.includes(question.track)) failures.push(`${label}: ders bu sınav türünde tanımlı değil.`);
+  if (question.topicId) {
+    const topic = topicMap.get(question.topicId);
+    if (!topic) failures.push(`${label}: konu kimliği topics.ts içinde bulunamadı.`);
+    else if (topic.track !== question.track || topic.subject !== question.subject) failures.push(`${label}: konu kimliği sınav/ders ile uyuşmuyor.`);
+  }
   if (!question.topicLabel?.trim()) failures.push(`${label}: konu etiketi eksik.`);
   if (!question.stem?.trim()) failures.push(`${label}: soru kökü boş.`);
   if (!question.explanation?.trim()) failures.push(`${label}: çözüm açıklaması boş.`);
