@@ -9,7 +9,7 @@ function mergeRows<T extends object>(local: T[], remote: T[], key: keyof T): T[]
     merged.set(id, row);
   }
   for (const row of local) {
-    const id = String(row[key] ?? JSON.stringify(row));
+    const id = String((row as Row)[String(key)] ?? JSON.stringify(row));
     const previous = merged.get(id);
     merged.set(id, previous ? { ...previous, ...row } : row);
   }
