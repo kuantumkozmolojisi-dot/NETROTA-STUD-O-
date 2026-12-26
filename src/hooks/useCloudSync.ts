@@ -5,6 +5,7 @@ import type { AppState } from '../types';
 import { DEFAULT_APP_STATE, saveAppState } from '../data/seed';
 import { mergeAppStates, normalizeAppState } from '../data/state';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { readCloudSnapshot, syncCloudSnapshot } from '../lib/cloudSyncProtocol';
 
 const PENDING_SYNC_PREFIX = 'netrota_studio_pending_sync_v1:';
 
@@ -72,11 +73,7 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
   const uploadSnapshot = useCallback(async (userId: string, snapshot: AppState) => {
     if (!supabase) throw new Error('Supabase yapılandırılmamış.');
     savePendingState(userId, snapshot);
-    const { error } = await supabase.from('netrota_studio_state').upsert(
-      { user_id: userId, app_state: snapshot, updated_at: new Date().toISOString() },
-      { onConflict: 'user_id' },
-    );
-    if (error) throw error;
+    await syncCloudSnapshot(userId, snapshot);
     clearPendingStateIfUnchanged(userId, snapshot);
   }, []);
 
@@ -148,8 +145,8 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
 
     void (async () => {
       const { data, error } = await supabase
-        .from('netrota_studio_state')
-        .select('app_state')
+        .from('netrota_sync_documents')
+        .select('state,version')
         .eq('user_id', user.id)
         .maybeSingle();
 
@@ -157,8 +154,8 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
       if (!active) return;
 
       const pending = readPendingState(user.id);
-      const hasRemoteState = data?.app_state !== undefined && data?.app_state !== null;
-      const remoteState = hasRemoteState ? normalizeAppState(data.app_state) : null;
+      const hasRemoteState = data?.state !== undefined && data?.state !== null;
+      const remoteState = hasRemoteState ? normalizeAppState(data.state) : null;
 
       if (hasRemoteState && !remoteState) {
         setHydratedUserId(user.id);
@@ -221,6 +218,34 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
     window.addEventListener('online', retryWhenOnline);
     return () => window.removeEventListener('online', retryWhenOnline);
   }, []);
+
+  // Realtime invalidations keep open devices close to the newest account version.
+  // Fetch the canonical row instead of trusting an out-of-order websocket payload.
+  useEffect(() => {
+    if (!supabase || !user?.id || hydratedUserId !== user.id) return;
+    let active = true;
+    const channel = supabase
+      .channel('netrota-sync-' + user.id)
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'netrota_sync_documents', filter: 'user_id=eq.' + user.id },
+        () => {
+          void readCloudSnapshot(user.id).then((cloud) => {
+            if (!active || !cloud) return;
+            setState((current) => mergeAppStates(current, cloud.state));
+            setStatus('Diğer cihazdaki değişiklikler alındı; yerel kayıtlar korunarak birleştirildi.');
+          }).catch((error: unknown) => {
+            if (active) setStatus('Canlı eşitleme geçici olarak beklemede; cihazdaki veriler korundu. ' +
+              (error instanceof Error ? error.message : 'Bağlantı hatası'));
+          });
+        },
+      )
+      .subscribe();
+    return () => {
+      active = false;
+      void supabase?.removeChannel(channel);
+    };
+  }, [user?.id, hydratedUserId, setState]);
 
   const signIn = useCallback(async (email: string, password: string) => {
     if (!supabase) throw new Error('Supabase yapılandırılmamış.');
