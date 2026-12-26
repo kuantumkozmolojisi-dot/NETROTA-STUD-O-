@@ -27,6 +27,8 @@ import type {
   WatermarkStyle,
 } from './types';
 import { QUESTION_BANK } from './data/questions';
+import { ADVANCED_QUESTIONS } from './data/advanced-questions';
+import { enrichQuestion, findNearDuplicate, prepareBalancedQuestionSet, selectBlueprintBalancedQuestions } from './data/question-quality';
 import { DEFAULT_APP_STATE, loadAppState, saveAppState, shuffleArray } from './data/seed';
 import { SUBJECT_MAP } from './data/topics';
 import { AvatarDisplay, NetRotaMonogram } from './components/BrandMark';
@@ -73,8 +75,11 @@ export default function App() {
   }, [state]);
 
   const allQuestions = useMemo(
-    () => [...QUESTION_BANK, ...state.customQuestions],
-    [state.customQuestions],
+    () => [...QUESTION_BANK, ...ADVANCED_QUESTIONS, ...state.customQuestions].map((question) => ({
+      ...enrichQuestion(question),
+      reviewStatus: state.questionReviews?.[question.id] ?? question.reviewStatus ?? (question.isCustom ? 'pending' : 'approved'),
+    })),
+    [state.customQuestions, state.questionReviews],
   );
 
   const openErrorCount = useMemo(
@@ -116,9 +121,11 @@ export default function App() {
   const handleStartPreset = useCallback(
     (preset: TestPreset) => {
       const pool = allQuestions.filter(
-        (q) => q.track === preset.track && (preset.subject === 'karma' || q.subject === preset.subject),
+        (q) => q.reviewStatus === 'approved' && q.track === preset.track && (preset.subject === 'karma' || q.subject === preset.subject),
       );
-      const chosen = shuffleArray(pool).slice(0, preset.questionCount);
+      const chosen = prepareBalancedQuestionSet(
+        selectBlueprintBalancedQuestions(pool, preset.questionCount, state.completedTests),
+      );
       if (chosen.length === 0) return;
       setPendingSession({
         title: preset.title,
@@ -132,17 +139,17 @@ export default function App() {
       setActiveNav('testler');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [allQuestions],
+    [allQuestions, state.completedTests],
   );
 
   const handleStartTopicTest = useCallback(
     (track: ExamTrack, subject: SubjectId, topicId: string, topicTitle: string) => {
       const topicPool = allQuestions.filter(
-        (q) => q.track === track && q.subject === subject && q.topicId === topicId,
+        (q) => q.reviewStatus === 'approved' && q.track === track && q.subject === subject && q.topicId === topicId,
       );
       const pool = topicPool.length > 0
         ? topicPool
-        : allQuestions.filter((q) => q.track === track && q.subject === subject);
+        : allQuestions.filter((q) => q.reviewStatus === 'approved' && q.track === track && q.subject === subject);
       if (pool.length === 0) return;
       setPendingSession({
         title: topicPool.length > 0
@@ -151,14 +158,14 @@ export default function App() {
         code: `NR-${SUBJECT_MAP[subject].shortLabel}-${String(Math.floor(100 + Math.random() * 899))}`,
         track,
         subject,
-        questions: shuffleArray(pool).slice(0, 6),
+        questions: prepareBalancedQuestionSet(selectBlueprintBalancedQuestions(pool, 6, state.completedTests)),
         durationMinutes: Math.max(6, Math.min(6, pool.length) * 2),
         mode: 'alistirma',
       });
       setActiveNav('testler');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [allQuestions],
+    [allQuestions, state.completedTests],
   );
 
   const handleFinishTest = useCallback(
@@ -265,13 +272,41 @@ export default function App() {
   }, []);
 
   const handleAddCustomQuestion = useCallback((q: Question) => {
-    setState((prev) => ({ ...prev, customQuestions: [...prev.customQuestions, q] }));
-  }, []);
+    const duplicate = findNearDuplicate(q, allQuestions);
+    if (duplicate) {
+      window.alert('Bu soru, soru havuzundaki “' + duplicate.topicLabel + '” etiketli bir soruya çok benziyor. Tekrarı önlemek için eklenmedi.');
+      return;
+    }
+    setState((prev) => ({ ...prev, customQuestions: [...prev.customQuestions, { ...q, reviewStatus: 'pending' }] }));
+  }, [allQuestions]);
 
   const handleDeleteCustomQuestion = useCallback((id: string) => {
     setState((prev) => ({
       ...prev,
       customQuestions: prev.customQuestions.filter((q) => q.id !== id),
+      questionReviews: Object.fromEntries(Object.entries(prev.questionReviews ?? {}).filter(([questionId]) => questionId !== id)),
+    }));
+  }, []);
+
+  const handleReviewQuestion = useCallback((id: string, status: 'approved' | 'rejected') => {
+    const reviewedAt = new Date().toISOString();
+    setState((prev) => ({
+      ...prev,
+      customQuestions: prev.customQuestions.map((question) => question.id === id
+        ? {
+            ...question,
+            reviewStatus: status,
+            reviewedBy: prev.profile.fullName || 'Koç / Eğitmen',
+            reviewedAt,
+            verification: status === 'approved'
+              ? { status: 'author-checked', note: 'İçerik koç/eğitmen onayından geçti; kaynak künyesi uygulama kaydında saklanıyor.', checkedAt: reviewedAt.slice(0, 10) }
+              : question.verification,
+          }
+        : question),
+      questionReviews: {
+        ...(prev.questionReviews ?? {}),
+        [id]: status,
+      },
     }));
   }, []);
 
@@ -476,9 +511,11 @@ export default function App() {
           {activeNav === 'kullanici' && (
             <UserPanel
               state={state}
+              allQuestions={allQuestions}
               onUpdateProfile={handleUpdateProfile}
               onAddCustomQuestion={handleAddCustomQuestion}
               onDeleteCustomQuestion={handleDeleteCustomQuestion}
+              onReviewQuestion={handleReviewQuestion}
               onImportState={(next) => setState(next)}
               onResetState={() => setState(DEFAULT_APP_STATE)}
               cloudConfigured={cloud.configured}
