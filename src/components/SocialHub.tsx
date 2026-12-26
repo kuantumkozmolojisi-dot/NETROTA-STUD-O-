@@ -200,22 +200,23 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
   const [gameSaving, setGameSaving] = useState(false);
 
   const loadSocial = useCallback(async () => {
-    if (!supabase || !user) return;
+    const client = supabase;
+    if (!client || !user) return;
     const uid = user.id;
     const [
       profileRes, requestRes, duelRes, roomRes, groupRes, postRes,
       xpRes, badgeRes, resultRes, checkinRes,
     ] = await Promise.all([
-      supabase.from('profiles').select('user_id,username,display_name,bio').eq('user_id', uid).maybeSingle(),
-      supabase.from('netrota_friend_requests').select('*').or('requester_id.eq.' + uid + ',recipient_id.eq.' + uid).order('created_at', { ascending: false }),
-      supabase.from('netrota_duels').select('*').or('challenger_id.eq.' + uid + ',opponent_id.eq.' + uid).order('created_at', { ascending: false }).limit(30),
-      supabase.from('netrota_competition_rooms').select('*').in('status', ['waiting', 'running']).order('created_at', { ascending: false }).limit(30),
-      supabase.from('netrota_study_groups').select('*').eq('is_public', true).order('created_at', { ascending: false }).limit(30),
-      supabase.from('community_posts').select('id,author_id,content,like_count,comment_count,created_at').eq('status', 'published').order('created_at', { ascending: false }).limit(30),
-      supabase.rpc('netrota_get_my_total_xp'),
-      supabase.from('netrota_user_badges').select('badge_key').eq('user_id', uid),
-      supabase.from('netrota_game_results').select('game_type,correct_count,total_count,points,created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(100),
-      supabase.from('netrota_event_checkins').select('event_key,period_key').eq('user_id', uid),
+      client.from('profiles').select('user_id,username,display_name,bio').eq('user_id', uid).maybeSingle(),
+      client.from('netrota_friend_requests').select('*').or('requester_id.eq.' + uid + ',recipient_id.eq.' + uid).order('created_at', { ascending: false }),
+      client.from('netrota_duels').select('*').or('challenger_id.eq.' + uid + ',opponent_id.eq.' + uid).order('created_at', { ascending: false }).limit(30),
+      client.from('netrota_competition_rooms').select('*').in('status', ['waiting', 'running']).order('created_at', { ascending: false }).limit(30),
+      client.from('netrota_study_groups').select('*').eq('is_public', true).order('created_at', { ascending: false }).limit(30),
+      client.from('community_posts').select('id,author_id,content,like_count,comment_count,created_at').eq('status', 'published').order('created_at', { ascending: false }).limit(30),
+      client.rpc('netrota_get_my_total_xp'),
+      client.from('netrota_user_badges').select('badge_key').eq('user_id', uid),
+      client.from('netrota_game_results').select('game_type,correct_count,total_count,points,created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(100),
+      client.from('netrota_event_checkins').select('event_key,period_key').eq('user_id', uid),
     ]);
     if (profileRes.data) {
       setMyProfile(profileRes.data as PublicProfile);
@@ -234,21 +235,21 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
     const requestRows = requestRes.data || [];
     const friendIds = requestRows.filter((x: any) => x.status === 'accepted').map((x: any) => x.requester_id === uid ? x.recipient_id : x.requester_id);
     if (friendIds.length) {
-      const { data } = await supabase.from('profiles').select('user_id,username,display_name,bio').in('user_id', [...new Set(friendIds)]);
+      const { data } = await client.from('profiles').select('user_id,username,display_name,bio').in('user_id', [...new Set(friendIds)]);
       setFriends((data || []) as PublicProfile[]);
     } else setFriends([]);
 
     const duelIds = (duelRes.data || []).map((x: any) => x.id);
     if (duelIds.length) {
-      const { data } = await supabase.from('netrota_duel_answers').select('duel_id,user_id,question_index,is_correct').in('duel_id', duelIds);
+      const { data } = await client.from('netrota_duel_answers').select('duel_id,user_id,question_index,is_correct').in('duel_id', duelIds);
       setDuelAnswers(data || []);
     } else setDuelAnswers([]);
 
     const roomIds = (roomRes.data || []).map((x: any) => x.id);
     if (roomIds.length) {
       const [{ data: members }, { data: answers }] = await Promise.all([
-        supabase.from('netrota_room_members').select('room_id,user_id,score,answered_count').in('room_id', roomIds),
-        supabase.from('netrota_room_answers').select('room_id,user_id,question_index,is_correct').in('room_id', roomIds),
+        client.from('netrota_room_members').select('room_id,user_id,score,answered_count').in('room_id', roomIds),
+        client.from('netrota_room_answers').select('room_id,user_id,question_index,is_correct').in('room_id', roomIds),
       ]);
       setRoomMembers(members || []);
       setRoomAnswers(answers || []);
@@ -260,14 +261,14 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
     const postIds = (postRes.data || []).map((x: any) => x.id);
     if (postIds.length) {
       const [{ data: authorRows }, { data: commentRows }] = await Promise.all([
-        supabase.from('profiles').select('user_id,display_name,username').in('user_id', [...new Set((postRes.data || []).map((x: any) => x.author_id))]),
-        supabase.from('community_comments').select('id,post_id,author_id,content,created_at').in('post_id', postIds).order('created_at', { ascending: true }),
+        client.from('profiles').select('user_id,display_name,username').in('user_id', [...new Set((postRes.data || []).map((x: any) => x.author_id))]),
+        client.from('community_comments').select('id,post_id,author_id,content,created_at').in('post_id', postIds).order('created_at', { ascending: true }),
       ]);
       const names = new Map((authorRows || []).map((x: any) => [x.user_id, x.display_name || x.username]));
       setPosts((postRes.data || []).map((x: any) => ({ ...x, author_name: names.get(x.author_id) || 'Öğrenci' })));
       const commentAuthorIds = [...new Set((commentRows || []).map((x: any) => x.author_id))];
       const { data: commentAuthors } = commentAuthorIds.length
-        ? await supabase.from('profiles').select('user_id,display_name,username').in('user_id', commentAuthorIds)
+        ? await client.from('profiles').select('user_id,display_name,username').in('user_id', commentAuthorIds)
         : { data: [] };
       const commentNames = new Map((commentAuthors || []).map((x: any) => [x.user_id, x.display_name || x.username]));
       const mapped: Record<string, any[]> = {};
@@ -281,10 +282,10 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
     }
 
     if (selectedGroup) {
-      const { data } = await supabase.from('netrota_study_group_messages').select('id,user_id,content,created_at').eq('group_id', selectedGroup).order('created_at', { ascending: true }).limit(60);
+      const { data } = await client.from('netrota_study_group_messages').select('id,user_id,content,created_at').eq('group_id', selectedGroup).order('created_at', { ascending: true }).limit(60);
       const ids = [...new Set((data || []).map((x: any) => x.user_id))];
       const { data: messageAuthors } = ids.length
-        ? await supabase.from('profiles').select('user_id,display_name,username').in('user_id', ids)
+        ? await client.from('profiles').select('user_id,display_name,username').in('user_id', ids)
         : { data: [] };
       const messageNames = new Map((messageAuthors || []).map((x: any) => [x.user_id, x.display_name || x.username]));
       setGroupMessages((data || []).map((x: any) => ({ ...x, author_name: messageNames.get(x.user_id) || 'Öğrenci' })));
