@@ -562,7 +562,7 @@ export const QUESTION_BANK: Question[] = [
     optionExplanations: ['%35 sabah satılan orandır; gün sonunda kalan oran değildir.','%40, adım adım hesaplanan 104 sandviçlik kalan miktarın 240 içindeki oranı değildir.','Doğru. 104 sandviç kalır; 104/240 × 100 = %43⅓.','%45, iki satışın oranlarını toplarken taban miktarını karıştıran bir sonuçtur.','%50, toplam satışın 120 olduğu varsayımına dayanır; gerçek toplam satış 136’dır.']
   },
   {
-    id: 'q-ayt-edb-3', track: 'YKS-AYT', subject: 'edebiyat', topicId: 'ayt-edb-1', topicLabel: 'Servetifünun Romanı', difficulty: 'Orta',
+    id: 'q-ayt-edb-3', track: 'YKS-AYT', subject: 'edebiyat', topicId: 'ayt-edb-2', topicLabel: 'Servetifünun Romanı', difficulty: 'Orta',
     passage: 'Bir roman yazarı; Mai ve Siyah’ta sanatçı hayalleri ile hayatın gerçekleri arasındaki çatışmayı, Aşk-ı Memnu’da yasak ilişki çevresinde gelişen aile dramını, Kırık Hayatlar’da ise aydın çevrelerin çözülüşünü işler.',
     stem: 'Bu üç romanın ortak yazarı aşağıdakilerden hangisidir?',
     options: ['Namık Kemal','Recaizade Mahmut Ekrem','Halit Ziya Uşaklıgil','Yakup Kadri Karaosmanoğlu','Reşat Nuri Güntekin'], correctIndex: 2,
@@ -570,7 +570,7 @@ export const QUESTION_BANK: Question[] = [
     optionExplanations: ['Namık Kemal, İntibah ve Cezmi gibi eserleriyle tanınır; verilen üç romanın yazarı değildir.','Recaizade Mahmut Ekrem’in Araba Sevdası romanı önemlidir; listedeki üç eser ona ait değildir.','Doğru. Üç roman da Halit Ziya Uşaklıgil tarafından yazılmıştır.','Yakup Kadri’nin Yaban, Kiralık Konak ve Ankara gibi romanları vardır.','Reşat Nuri’nin Çalıkuşu ve Yaprak Dökümü gibi eserleri bulunur.']
   },
   {
-    id: 'q-ayt-edb-4', track: 'YKS-AYT', subject: 'edebiyat', topicId: 'ayt-edb-1', topicLabel: 'Millî Edebiyat Romanı', difficulty: 'Orta',
+    id: 'q-ayt-edb-4', track: 'YKS-AYT', subject: 'edebiyat', topicId: 'ayt-edb-3', topicLabel: 'Millî Edebiyat Romanı', difficulty: 'Orta',
     passage: 'Bir yazar, Kiralık Konak’ta kuşaklar arasındaki değer çatışmasını; Yaban’da aydın ile köylü arasındaki uzaklığı; Ankara’da ise Cumhuriyet’in farklı dönemlerdeki toplumsal dönüşümünü ele alır.',
     stem: 'Parçada sözü edilen yazar aşağıdakilerden hangisidir?',
     options: ['Refik Halit Karay','Yakup Kadri Karaosmanoğlu','Halide Edip Adıvar','Reşat Nuri Güntekin','Peyami Safa'], correctIndex: 1,
@@ -578,7 +578,7 @@ export const QUESTION_BANK: Question[] = [
     optionExplanations: ['Refik Halit Karay, Memleket Hikâyeleri ve Gurbet Hikâyeleri ile tanınır.','Doğru. Parçada sayılan üç roman da Yakup Kadri Karaosmanoğlu’na aittir.','Halide Edip’in Ateşten Gömlek ve Sinekli Bakkal gibi romanları vardır.','Reşat Nuri; Çalıkuşu, Yaprak Dökümü ve Acımak ile tanınır.','Peyami Safa’nın Dokuzuncu Hariciye Koğuşu ve Fatih-Harbiye gibi eserleri bulunur.']
   },
   {
-    id: 'q-ayt-edb-5', track: 'YKS-AYT', subject: 'edebiyat', topicId: 'ayt-edb-1', topicLabel: 'İslamiyet Etkisindeki İlk Eserler', difficulty: 'Orta',
+    id: 'q-ayt-edb-5', track: 'YKS-AYT', subject: 'edebiyat', topicId: 'ayt-edb-4', topicLabel: 'İslamiyet Etkisindeki İlk Eserler', difficulty: 'Orta',
     passage: 'Türk edebiyatının İslamiyet etkisindeki ilk ürünlerinden olan bu eser, hükümdara devlet yönetimi ve ahlak konusunda öğütler verir. Mesnevi nazım biçimiyle yazılmış, aruz ölçüsü kullanılmıştır.',
     stem: 'Özellikleri verilen eserin yazarı aşağıdakilerden hangisidir?',
     options: ['Kaşgarlı Mahmut','Edip Ahmet Yükneki','Ahmet Yesevi','Yusuf Has Hacip','Ali Şir Nevai'], correctIndex: 3,
@@ -586,7 +586,7 @@ export const QUESTION_BANK: Question[] = [
     optionExplanations: ['Kaşgarlı Mahmut, Türkçenin söz varlığını tanıtan Divânu Lügâti’t-Türk’ü yazmıştır.','Edip Ahmet Yükneki’nin eseri Atabetü’l-Hakayık’tır.','Ahmet Yesevi, hikmetleriyle tanınır; Divan-ı Hikmet ona atfedilir.','Doğru. Kutadgu Bilig’in yazarı Yusuf Has Hacip’tir.','Ali Şir Nevai, Çağatay Türkçesi ve Muhakemetü’l-Lügateyn ile ilişkilidir.']
   },
   {
-    id: 'q-ayt-edb-6', track: 'YKS-AYT', subject: 'edebiyat', topicId: 'ayt-edb-1', topicLabel: 'Cumhuriyet Dönemi Romanı', difficulty: 'Orta',
+    id: 'q-ayt-edb-6', track: 'YKS-AYT', subject: 'edebiyat', topicId: 'ayt-edb-3', topicLabel: 'Cumhuriyet Dönemi Romanı', difficulty: 'Orta',
     passage: 'Çalıkuşu’nda Feride’nin Anadolu’daki öğretmenlik deneyimini, Yaprak Dökümü’nde bir ailenin toplumsal değişim karşısında çözülüşünü, Dudaktan Kalbe’de ise aşk ve hayal kırıklığını anlatan roman yazarı...',
     stem: 'Aşağıdakilerden hangisidir?',
     options: ['Halit Ziya Uşaklıgil','Yakup Kadri Karaosmanoğlu','Reşat Nuri Güntekin','Peyami Safa','Memduh Şevket Esendal'], correctIndex: 2,
