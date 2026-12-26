@@ -54,7 +54,9 @@ create policy netrota_sync_conflicts_owner_read on public.netrota_sync_conflicts
 revoke all on public.netrota_sync_documents, public.netrota_sync_history, public.netrota_sync_conflicts from anon, authenticated;
 grant select on public.netrota_sync_documents, public.netrota_sync_history, public.netrota_sync_conflicts to authenticated;
 
-create or replace function public.netrota_sync_apply(
+create schema if not exists private;
+
+create or replace function private.netrota_sync_apply_internal(
   p_operation_id uuid,
   p_base_version bigint,
   p_state jsonb,
@@ -71,7 +73,7 @@ declare
   v_existing public.netrota_sync_history%rowtype;
 begin
   if v_user is null then raise exception 'Giriş gerekli.'; end if;
-  if p_operation_id is null or p_base_version < 0 or jsonb_typeof(p_state) <> 'object' then
+  if p_operation_id is null or p_base_version is null or p_base_version < 0 or p_state is null or jsonb_typeof(p_state) <> 'object' then
     raise exception 'Senkronizasyon isteği geçersiz.';
   end if;
   if coalesce(length(p_device_id), 0) > 120 then raise exception 'Cihaz kimliği çok uzun.'; end if;
@@ -112,12 +114,73 @@ begin
 
   insert into public.netrota_sync_history(user_id,version,operation_id,device_id,state)
     values (v_user,v_next_version,p_operation_id,coalesce(nullif(p_device_id,''),'unknown'),p_state);
+  update public.netrota_sync_conflicts
+    set resolved_at = now(), resolution_version = v_next_version
+    where user_id = v_user and resolved_at is null;
 
   return jsonb_build_object('status','applied','version',v_next_version,'state',p_state);
 end;
 $$;
+revoke all on function private.netrota_sync_apply_internal(uuid,bigint,jsonb,text) from public, anon;
+grant usage on schema private to authenticated;
+grant execute on function private.netrota_sync_apply_internal(uuid,bigint,jsonb,text) to authenticated;
+
+-- PostgREST exposes this invoker wrapper; privileged writes stay in the unexposed private schema.
+create or replace function public.netrota_sync_apply(
+  p_operation_id uuid,
+  p_base_version bigint,
+  p_state jsonb,
+  p_device_id text default 'unknown'
+) returns jsonb
+language sql
+security invoker
+set search_path = public, pg_temp
+as $
+  select private.netrota_sync_apply_internal(p_operation_id,p_base_version,p_state,p_device_id);
+$;
 revoke all on function public.netrota_sync_apply(uuid,bigint,jsonb,text) from public, anon;
 grant execute on function public.netrota_sync_apply(uuid,bigint,jsonb,text) to authenticated;
+
+-- RPC reads avoid depending on whether the project's Data API exposes new tables directly.
+create or replace function public.netrota_sync_get()
+returns jsonb
+language sql
+security invoker
+set search_path = public, pg_temp
+as $
+  select jsonb_build_object('state',state,'version',version,'updated_at',updated_at)
+  from public.netrota_sync_documents where user_id = (select auth.uid());
+$;
+create or replace function public.netrota_sync_get_version(p_version bigint)
+returns jsonb
+language sql
+security invoker
+set search_path = public, pg_temp
+as $
+  select jsonb_build_object('state',state,'version',version,'created_at',created_at,'device_id',device_id)
+  from public.netrota_sync_history
+  where user_id = (select auth.uid()) and version = p_version;
+$;
+create or replace function public.netrota_sync_history()
+returns jsonb
+language sql
+security invoker
+set search_path = public, pg_temp
+as $
+  select coalesce(jsonb_agg(jsonb_build_object(
+    'version',version,'created_at',created_at,'device_id',device_id
+  ) order by version desc),'[]'::jsonb)
+  from (
+    select version,created_at,device_id from public.netrota_sync_history
+    where user_id = (select auth.uid()) order by version desc limit 25
+  ) h;
+$;
+revoke all on function public.netrota_sync_get() from public, anon;
+revoke all on function public.netrota_sync_get_version(bigint) from public, anon;
+revoke all on function public.netrota_sync_history() from public, anon;
+grant execute on function public.netrota_sync_get() to authenticated;
+grant execute on function public.netrota_sync_get_version(bigint) to authenticated;
+grant execute on function public.netrota_sync_history() to authenticated;
 
 -- Preserve existing single-row cloud backups when this migration is first applied.
 do $$
