@@ -1,4 +1,5 @@
 import type { ExamTrack, Question, SubjectId } from '../types';
+import { isQuestionPublishable } from './question-integrity';
 
 export interface ExamBlueprintSection {
   id: string;
