@@ -6,6 +6,7 @@ Run only after the application has been rolled back to a version that no longer 
 
 ```sql
 drop function if exists public.netrota_save_studio_state(bigint, jsonb, uuid, text, uuid);
+drop function if exists private.netrota_save_studio_state(bigint, jsonb, uuid, text, uuid);
 drop table if exists public.netrota_user_relationships;
 drop table if exists public.netrota_sync_conflicts;
 drop table if exists public.netrota_studio_state_revisions;
@@ -18,3 +19,6 @@ alter table public.profiles
 ```
 
 The profile column-level UPDATE restriction is intentionally retained during rollback because reverting it would restore a privilege-escalation vulnerability.
+
+
+The social write-column lockdown is intentionally retained: the client can only accept/decline a duel and friend request through the approved status columns; room creation, room start, scoring, and answer writes remain server RPC operations. Re-granting broad table writes is not part of the rollback.
