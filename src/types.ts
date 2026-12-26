@@ -255,4 +255,5 @@ export interface AppState {
   studyBlocks: StudyBlock[];
   activeExamSession: PersistedExamSession | null;
   activeExamSessionClearedAt: string | null;
+  completedExamSessionIds: string[];
 }
