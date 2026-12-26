@@ -2,6 +2,8 @@ import type { AppState } from '../types';
 import { mergeAppStates, normalizeAppState } from '../data/state';
 import { supabase } from './supabase';
 
+export interface CloudHistoryItem { version: number; created_at: string; device_id: string; }
+
 export interface CloudSnapshot {
   state: AppState;
   version: number;
@@ -52,6 +54,7 @@ export async function readCloudSnapshot(userId: string): Promise<CloudSnapshot |
 export async function syncCloudSnapshot(
   userId: string,
   initialState: AppState,
+  preferLocal = false,
 ): Promise<CloudSnapshot> {
   if (!supabase) throw new Error('Supabase yapılandırılmamış.');
   const operationId = newOperationId();
@@ -61,7 +64,7 @@ export async function syncCloudSnapshot(
   for (let attempt = 0; attempt < 6; attempt += 1) {
     const current = await readCloudSnapshot(userId);
     const baseVersion = current?.version ?? 0;
-    if (current) candidate = mergeAppStates(candidate, current.state);
+    if (current) candidate = preferLocal ? mergeAppStates(current.state, candidate) : mergeAppStates(candidate, current.state);
 
     const { data, error } = await supabase.rpc('netrota_sync_apply', {
       p_operation_id: operationId,
@@ -87,9 +90,41 @@ export async function syncCloudSnapshot(
       throw new Error('Bulut eşitleme sonucu anlaşılamadı; yerel yedek korundu.');
     }
     const latest = normalizeAppState(result.state);
-    if (latest) candidate = mergeAppStates(candidate, latest);
+    if (latest) candidate = preferLocal ? mergeAppStates(latest, candidate) : mergeAppStates(candidate, latest);
     // A missing document is version zero; retry creates it atomically.
   }
 
   throw new Error('Eş zamanlı değişiklikler sürüyor. Veriler cihazda korundu; biraz sonra yeniden deneyin.');
+}
+
+
+export async function readCloudHistory(userId: string): Promise<CloudHistoryItem[]> {
+  if (!supabase) throw new Error('Supabase yapılandırılmamış.');
+  const { data, error } = await supabase
+    .from('netrota_sync_history')
+    .select('version,created_at,device_id')
+    .eq('user_id', userId)
+    .order('version', { ascending: false })
+    .limit(25);
+  if (error) throw error;
+  return (data ?? []).map((row) => ({
+    version: Number(row.version),
+    created_at: row.created_at,
+    device_id: row.device_id,
+  }));
+}
+
+export async function restoreCloudVersion(userId: string, version: number): Promise<CloudSnapshot> {
+  if (!supabase) throw new Error('Supabase yapılandırılmamış.');
+  const { data, error } = await supabase
+    .from('netrota_sync_history')
+    .select('state')
+    .eq('user_id', userId)
+    .eq('version', version)
+    .maybeSingle();
+  if (error) throw error;
+  const historicalState = normalizeAppState(data?.state);
+  if (!historicalState) throw new Error('Seçilen geçmiş sürüm bulunamadı veya doğrulanamadı.');
+  // Restoring is a new versioned operation; old history is never rewritten.
+  return syncCloudSnapshot(userId, historicalState, true);
 }
