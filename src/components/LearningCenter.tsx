@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import type { AppState, Question, ReviewRating, SubjectId } from '../types';
 import { SUBJECT_MAP, TOPICS } from '../data/topics';
+import { localDateKey } from '../learning/engine';
 import { NetTrendLineChart } from './Charts';
 
 interface LearningCenterProps {
@@ -126,7 +127,7 @@ export const LearningCenter: React.FC<LearningCenterProps> = ({
     [trackMetrics],
   );
 
-  const todayKey = new Date().toLocaleDateString('en-CA');
+  const todayKey = localDateKey();
   const reviewCards = useMemo(() => Object.values(state.reviewProgress ?? {})
     .map((progress) => ({ progress, question: questionsById.get(progress.questionId) }))
     .filter((item): item is { progress: NonNullable<typeof item.progress>; question: Question } => Boolean(item.question))
@@ -178,8 +179,9 @@ export const LearningCenter: React.FC<LearningCenterProps> = ({
     const start = dateStart(days - 1);
     const previousStart = dateStart((days * 2) - 1);
     const previousEnd = dateStart(days);
-    const current = aggregateRows.filter((row) => dateValue(row.date) >= start);
-    const previous = aggregateRows.filter((row) => dateValue(row.date) >= previousStart && dateValue(row.date) < previousEnd);
+    const trackRows = aggregateRows.filter((row) => row.track === state.profile.targetExam);
+    const current = trackRows.filter((row) => dateValue(row.date) >= start);
+    const previous = trackRows.filter((row) => dateValue(row.date) >= previousStart && dateValue(row.date) < previousEnd);
     return {
       count: current.length,
       averageNet: average(current.map((row) => row.net)),
