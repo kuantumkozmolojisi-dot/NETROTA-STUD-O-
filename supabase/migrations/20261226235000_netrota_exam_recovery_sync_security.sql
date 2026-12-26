@@ -197,7 +197,9 @@ create policy netrota_relationship_student_response
   with check (student_id = (select auth.uid()) and status in ('active', 'rejected'));
 
 revoke all on public.netrota_user_relationships from anon, authenticated;
-grant select, insert, update on public.netrota_user_relationships to authenticated;
+grant select on public.netrota_user_relationships to authenticated;
+grant insert (student_id, related_user_id, relationship_role, status) on public.netrota_user_relationships to authenticated;
+grant update (status, updated_at, accepted_at) on public.netrota_user_relationships to authenticated;
 
 comment on table public.netrota_studio_state_revisions is 'Append-only versioned snapshots used for sync recovery.';
 comment on table public.netrota_sync_conflicts is 'Preserves both local and remote snapshots when optimistic sync detects a stale device.';
