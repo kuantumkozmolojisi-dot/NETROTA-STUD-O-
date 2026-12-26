@@ -212,6 +212,8 @@ export default function App() {
         mode: 'alistirma',
       });
       setActiveNav('testler');
+      const nextHash = '#/testler';
+      if (window.location.hash !== nextHash) window.location.hash = nextHash;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     [allQuestions],
