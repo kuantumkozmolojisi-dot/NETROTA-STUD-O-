@@ -125,11 +125,13 @@ export const LearningCenter: React.FC<LearningCenterProps> = ({
         const question = questionsById.get(questionId);
         if (!question) return;
         const topic = question.topicId ? topicsById.get(question.topicId)?.title : question.topicLabel;
-        const outcomes = question.learningOutcomes?.length ? question.learningOutcomes : [question.topicLabel];
+        const outcomes = question.learningOutcomes ?? [];
+        if (!outcomes.length) return;
         const answer = test.answers[questionId];
         const duration = test.questionDurations?.[questionId];
+        const topicKey = question.topicId ?? topic ?? question.topicLabel;
         [...new Set(outcomes)].forEach((outcome) => {
-          const key = `${question.track}:${question.subject}:${outcome}`;
+          const key = `${question.track}:${question.subject}:${topicKey}:${outcome}`;
           const current = metrics.get(key) ?? {
             outcome, topic: topic ?? question.topicLabel, subject: question.subject,
             correct: 0, wrong: 0, blank: 0, seconds: 0, timeSamples: 0,
@@ -535,7 +537,7 @@ export const LearningCenter: React.FC<LearningCenterProps> = ({
                   <tr><th className="px-4 py-3 font-medium">Kazanım</th><th className="px-3 py-3 font-medium">Konu</th><th className="px-3 py-3 font-medium">Ders</th><th className="px-3 py-3 text-right font-medium">D / Y / B</th><th className="px-3 py-3 text-right font-medium">Başarı</th><th className="px-4 py-3 text-right font-medium">Ort. süre</th></tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                  {outcomeMetrics.map((metric) => <tr key={`${metric.subject}-${metric.outcome}`}>
+                  {outcomeMetrics.map((metric) => <tr key={`${metric.subject}-${metric.topic}-${metric.outcome}`}>
                     <td className="px-4 py-3 font-medium text-slate-800 dark:text-slate-200">{metric.outcome}</td>
                     <td className="px-3 py-3 text-slate-500">{metric.topic}</td>
                     <td className="px-3 py-3 text-slate-500">{SUBJECT_MAP[metric.subject].label}</td>
