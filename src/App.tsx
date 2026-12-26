@@ -185,7 +185,7 @@ export default function App() {
         durationMinutes: preset.durationMinutes,
         mode: 'sinav',
       });
-      setActiveNav('testler');
+      navigateToSection('testler');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     [allQuestions, state.completedTests],
@@ -211,7 +211,7 @@ export default function App() {
         durationMinutes: Math.max(6, Math.min(6, pool.length) * 2),
         mode: 'alistirma',
       });
-      setActiveNav('testler');
+      navigateToSection('testler');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     [allQuestions, state.completedTests],
