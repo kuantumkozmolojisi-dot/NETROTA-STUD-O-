@@ -212,13 +212,14 @@ export const ADVANCED_QUESTIONS: Question[] = [
     difficulty: 'Zor',
     stem: 'Aşağıdaki şematik izohips kesitinde X ve Y noktaları çevresindeki eğrilerin yatay uzaklıkları karşılaştırılmıştır. Aynı yükselti aralığı kullanıldığına göre hangi noktada yamaç eğimi daha fazladır?',
     visual: {
-      kind: 'map',
-      title: 'Şematik izohips görünümü',
-      caption: 'Eğriler arasındaki yükselti farkı eşittir. X ve Y çevresindeki yatay aralıkları karşılaştırın.',
-      markers: [
-        { label: 'X', x: 31, y: 35, note: 'Sık eğriler' },
-        { label: 'Y', x: 73, y: 35, note: 'Seyrek eğriler' },
+      kind: 'contour',
+      title: 'Şematik izohips kesiti',
+      caption: 'X çevresindeki eğriler daha yakın, Y çevresindekiler daha aralıklıdır. Şema ölçekli değildir.',
+      sites: [
+        { label: 'X', spacing: 7 },
+        { label: 'Y', spacing: 15 },
       ],
+      elevationInterval: 100,
     },
     options: ['X noktasında', 'Y noktasında', 'İki noktada eşittir', 'Yalnız yükselti değeri bilinirse belirlenir', 'Harita ölçeği bilinmeden hiçbir karşılaştırma yapılamaz'],
     correctIndex: 0,
