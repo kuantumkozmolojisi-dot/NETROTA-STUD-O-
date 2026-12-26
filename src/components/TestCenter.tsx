@@ -97,6 +97,9 @@ export const TestCenter: React.FC<TestCenterProps> = ({
   const [paused, setPaused] = useState(false);
   const [finishedResult, setFinishedResult] = useState<CompletedTest | null>(null);
   const [builderError, setBuilderError] = useState('');
+  const storageKey = `netrota:active-exam:v1:${encodeURIComponent(profile.email || profile.fullName || 'guest')}`;
+  const [persistenceReady, setPersistenceReady] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<'saved' | 'error'>('saved');
   const customPool = useMemo(() => allQuestions.filter((question) =>
     isQuestionPublishable(question) &&
     !question.isCustom &&
@@ -167,6 +170,77 @@ export const TestCenter: React.FC<TestCenterProps> = ({
     if (document.fullscreenElement) void document.exitFullscreen().catch(() => undefined);
     setBuilderError('');
   };
+
+  // Restore an unfinished exam before allowing autosave to write anything.
+  useEffect(() => {
+    if (persistenceReady) return;
+    try {
+      if (!pendingSession) {
+        const raw = window.localStorage.getItem(storageKey);
+        if (raw) {
+          const saved = JSON.parse(raw) as {
+            version?: number; session?: ActiveTestSession; currentIndex?: number;
+            answers?: Record<string, number | undefined>; flagged?: Record<string, boolean>;
+            secondsLeft?: number; elapsedSeconds?: number; questionDurations?: Record<string, number>;
+            savedAt?: number;
+          };
+          const session = saved.session;
+          const valid = saved.version === 1 && session && Array.isArray(session.questions) &&
+            session.questions.length > 0 && session.questions.every((q) =>
+              q && typeof q.id === 'string' && Array.isArray(q.options) &&
+              Number.isInteger(q.correctIndex) && q.correctIndex >= 0 && q.correctIndex < q.options.length
+            );
+          if (valid) {
+            setActiveSession(session);
+            setCurrentIndex(Math.max(0, Math.min(session.questions.length - 1, Number(saved.currentIndex) || 0)));
+            setAnswers(saved.answers && typeof saved.answers === 'object' ? saved.answers : {});
+            setFlagged(saved.flagged && typeof saved.flagged === 'object' ? saved.flagged : {});
+            setSecondsLeft(Math.max(0, Number(saved.secondsLeft) || 0));
+            setElapsedSeconds(Math.max(0, Number(saved.elapsedSeconds) || 0));
+            setQuestionDurations(saved.questionDurations && typeof saved.questionDurations === 'object' ? saved.questionDurations : {});
+            setPaused(false);
+            setFinishedResult(null);
+            setBuilderError('Önceki sınavınız kurtarıldı. Kaldığınız sorudan devam edebilirsiniz.');
+          } else {
+            window.localStorage.removeItem(storageKey);
+          }
+        }
+      }
+    } catch (error) {
+      console.error('Sınav kaydı kurtarılamadı:', error);
+      setSaveStatus('error');
+    } finally {
+      setPersistenceReady(true);
+    }
+  }, [storageKey, pendingSession]);
+
+  // Persist every meaningful exam-state change synchronously via localStorage.
+  useEffect(() => {
+    if (!persistenceReady) return;
+    try {
+      if (!activeSession || finishedResult) {
+        window.localStorage.removeItem(storageKey);
+        setSaveStatus('saved');
+        return;
+      }
+      const snapshot = {
+        version: 1,
+        session: activeSession,
+        currentIndex,
+        answers,
+        flagged,
+        secondsLeft,
+        elapsedSeconds,
+        questionDurations,
+        savedAt: Date.now(),
+      };
+      window.localStorage.setItem(storageKey, JSON.stringify(snapshot));
+      setSaveStatus('saved');
+    } catch (error) {
+      console.error('Sınav otomatik kaydedilemedi:', error);
+      setSaveStatus('error');
+    }
+  }, [persistenceReady, storageKey, activeSession, currentIndex, answers, flagged, secondsLeft, elapsedSeconds, questionDurations, finishedResult]);
 
   const handleStartPreset = (preset: TestPreset) => {
     const pool = allQuestions.filter((q) => isQuestionPublishable(q) && !q.isCustom && q.track === preset.track && (preset.subject === 'karma' || q.subject === preset.subject));
@@ -395,6 +469,27 @@ export const TestCenter: React.FC<TestCenterProps> = ({
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
   }, [activeSession, finishedResult, currentIndex, showPrintPreview, readingMode]);
+
+  // Flush the latest snapshot when the browser backgrounds or closes the page.
+  useEffect(() => {
+    const flush = () => {
+      if (!persistenceReady || !activeSession || finishedResult) return;
+      try {
+        window.localStorage.setItem(storageKey, JSON.stringify({
+          version: 1, session: activeSession, currentIndex, answers, flagged,
+          secondsLeft, elapsedSeconds, questionDurations, savedAt: Date.now(),
+        }));
+      } catch (error) {
+        console.error('Sınav kapanış kaydı başarısız:', error);
+      }
+    };
+    window.addEventListener('pagehide', flush);
+    window.addEventListener('visibilitychange', flush);
+    return () => {
+      window.removeEventListener('pagehide', flush);
+      window.removeEventListener('visibilitychange', flush);
+    };
+  }, [persistenceReady, storageKey, activeSession, currentIndex, answers, flagged, secondsLeft, elapsedSeconds, questionDurations, finishedResult]);
 
   const filteredPresets = useMemo(
     () => (filterTrack === 'all' ? TEST_PRESETS : TEST_PRESETS.filter((p) => p.track === filterTrack)),
@@ -685,6 +780,9 @@ export const TestCenter: React.FC<TestCenterProps> = ({
               <Clock className="w-4 h-4 text-blue-700 dark:text-blue-400" />
               {formatTimer(activeSession.mode === 'sinav' ? secondsLeft : elapsedSeconds)}
             </div>
+            <span role="status" aria-live="polite" className={`text-[10px] font-medium ${saveStatus === 'error' ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+              {saveStatus === 'error' ? 'Kayıt başarısız' : 'Otomatik kaydediliyor'}
+            </span>
             <button
               onClick={() => setPaused((p) => !p)}
               className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
