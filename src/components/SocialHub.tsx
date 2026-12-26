@@ -10,7 +10,7 @@ type GameType = 'yazar-eser' | 'kronoloji' | 'kavram' | 'harita';
 type Tab = 'games' | 'friends' | 'duels' | 'rooms' | 'leaderboard' | 'groups' | 'community' | 'events';
 type SocialUser = { id: string; email?: string | null };
 type PublicProfile = { user_id: string; username: string; display_name: string; bio?: string | null };
-type GameQuestion = { prompt: string; options: string[]; correctIndex: number; explanation: string; map?: boolean };
+type GameQuestion = { prompt: string; options: string[]; correctIndex?: number; explanation: string; map?: boolean };
 type FriendRequest = { id: string; requester_id: string; recipient_id: string; status: string; created_at: string };
 type Duel = { id: string; challenger_id: string; opponent_id: string; status: string; question_set: GameQuestion[]; challenger_score: number; opponent_score: number; winner_id?: string | null; created_at: string };
 type Room = { id: string; invite_code: string; title: string; host_id: string; max_players: number; status: string; question_set: GameQuestion[]; created_at: string };
@@ -339,9 +339,11 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
 
   const startDuel = (opponentId: string) => runAction(async () => {
     if (!supabase || !user) throw new Error('Düello başlatmak için giriş yapın.');
-    const { error: insertError } = await supabase.from('netrota_duels').insert({
-      challenger_id: user.id, opponent_id: opponentId, status: 'pending',
-      question_set: buildQuestions('yazar-eser', 5),
+    const questions = buildQuestions('yazar-eser', 5);
+    const { error: insertError } = await supabase.rpc('netrota_create_duel', {
+      p_opponent_id: opponentId,
+      p_question_set: questions.map(({ correctIndex: _answer, ...question }) => question),
+      p_answer_keys: questions.map((question) => question.correctIndex),
     });
     if (insertError) throw insertError;
     setTab('duels');
@@ -359,13 +361,13 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
   const createRoom = () => runAction(async () => {
     if (!supabase || !user) throw new Error('Yarışma odası açmak için giriş yapın.');
     if (roomTitle.trim().length < 3) throw new Error('Oda adı en az 3 karakter olmalı.');
-    const { data, error: insertError } = await supabase.from('netrota_competition_rooms').insert({
-      invite_code: inviteCode(), title: roomTitle.trim(), host_id: user.id,
-      max_players: 8, status: 'waiting', question_set: buildQuestions('kavram', 5),
-    }).select('id').single();
+    const questions = buildQuestions('kavram', 5);
+    const { error: insertError } = await supabase.rpc('netrota_create_room', {
+      p_title: roomTitle.trim(), p_invite_code: inviteCode(), p_max_players: 8,
+      p_question_set: questions.map(({ correctIndex: _answer, ...question }) => question),
+      p_answer_keys: questions.map((question) => question.correctIndex),
+    });
     if (insertError) throw insertError;
-    const { error: memberError } = await supabase.from('netrota_room_members').insert({ room_id: data.id, user_id: user.id });
-    if (memberError) throw memberError;
     setRoomTitle('');
     setNotice('Oda kuruldu. Davet kodunu arkadaşlarınla paylaş.');
   });
@@ -498,7 +500,7 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
 
   const nextGameQuestion = () => {
     if (gameChoice === null) return;
-    const correct = gameCorrect + (gameChoice === gameQuestions[gameIndex].correctIndex ? 1 : 0);
+    const correct = gameCorrect + (gameChoice === (gameQuestions[gameIndex].correctIndex ?? -1) ? 1 : 0);
     if (gameIndex + 1 >= gameQuestions.length) {
       void finishGame(correct);
     } else {
