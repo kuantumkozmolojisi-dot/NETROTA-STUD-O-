@@ -9,6 +9,7 @@ import type {
   StudyBlock,
   SubjectId,
   TopicStatus,
+  UserProfile,
 } from '../types';
 import { normalizeWeeklyHistory } from './metrics';
 
