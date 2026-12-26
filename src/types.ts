@@ -62,6 +62,7 @@ export interface Question {
   options: string[];
   correctIndex: number;
   explanation: string;
+  optionExplanations?: string[];
   isCustom?: boolean;
 }
 
