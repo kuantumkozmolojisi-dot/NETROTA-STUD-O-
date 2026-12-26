@@ -13,7 +13,7 @@ export function normalizeWeeklyHistory(
 ): UserProfile['weeklySolvedHistory'] {
   const byDate = new Map<string, UserProfile['weeklySolvedHistory'][number]>();
   for (const item of history) {
-    if (typeof item.date === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(item.date)) {
+    if (typeof item.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.date)) {
       byDate.set(item.date, item);
     }
   }
