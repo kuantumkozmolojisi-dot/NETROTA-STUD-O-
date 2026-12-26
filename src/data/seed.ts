@@ -30,6 +30,7 @@ export const DEFAULT_APP_STATE: AppState = {
   topicProgress: {},
   topicNotes: {},
   customQuestions: [],
+  questionReviews: {},
   completedTests: [],
   mockExams: [],
   errorBook: [],
@@ -59,6 +60,9 @@ export function loadAppState(): AppState {
         ...(parsed.topicNotes ?? {}),
       },
       customQuestions: Array.isArray(parsed.customQuestions) ? parsed.customQuestions : [],
+      questionReviews: parsed.questionReviews && typeof parsed.questionReviews === 'object' && !Array.isArray(parsed.questionReviews)
+        ? parsed.questionReviews
+        : DEFAULT_APP_STATE.questionReviews,
       completedTests: Array.isArray(parsed.completedTests) ? parsed.completedTests : DEFAULT_APP_STATE.completedTests,
       mockExams: Array.isArray(parsed.mockExams) ? parsed.mockExams : DEFAULT_APP_STATE.mockExams,
       errorBook: Array.isArray(parsed.errorBook) ? parsed.errorBook : DEFAULT_APP_STATE.errorBook,
