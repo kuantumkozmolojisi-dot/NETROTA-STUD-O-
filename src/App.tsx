@@ -188,7 +188,7 @@ export default function App() {
       navigateToSection('testler');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [allQuestions, state.completedTests],
+    [allQuestions, navigateToSection, state.completedTests],
   );
 
   const handleStartTopicTest = useCallback(
@@ -214,7 +214,7 @@ export default function App() {
       navigateToSection('testler');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [allQuestions, state.completedTests],
+    [allQuestions, navigateToSection, state.completedTests],
   );
 
   const handleFinishTest = useCallback(

@@ -1,11 +1,13 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, X } from 'lucide-react';
-import type { ExamTrack, NavSection, Question } from '../types';
+import type { Difficulty, ExamTrack, NavSection, Question, SubjectId } from '../types';
 import { TEST_PRESETS } from '../data/questions';
-import { SUBJECT_MAP, TOPICS } from '../data/topics';
+import { SUBJECT_MAP, SUBJECTS, TOPICS } from '../data/topics';
 
 type SearchKind = 'all' | 'modules' | 'topics' | 'questions' | 'tests';
 type SearchTrack = 'all' | ExamTrack;
+type SearchSubject = 'all' | SubjectId;
+type SearchDifficulty = 'all' | Difficulty;
 
 interface SearchResult {
   id: string;
@@ -53,6 +55,41 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({
   const [query, setQuery] = useState('');
   const [kind, setKind] = useState<SearchKind>('all');
   const [track, setTrack] = useState<SearchTrack>('all');
+  const [subject, setSubject] = useState<SearchSubject>('all');
+  const [difficulty, setDifficulty] = useState<SearchDifficulty>('all');
+  const dialogRef = useRef<HTMLElement | null>(null);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const previousActiveElement = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+    searchInputRef.current?.focus();
+
+    const keepFocusInsideDialog = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab') return;
+      const focusable = dialogRef.current?.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      );
+      if (!focusable?.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', keepFocusInsideDialog);
+    return () => {
+      document.removeEventListener('keydown', keepFocusInsideDialog);
+      previousActiveElement?.focus();
+    };
+  }, [open]);
 
   const results = useMemo(() => {
     const termParts = normalize(query).trim().split(/\s+/).filter(Boolean);
@@ -61,6 +98,8 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({
       return termParts.every((part) => normalized.includes(part));
     };
     const trackMatches = (value?: ExamTrack) => track === 'all' || !value || value === track;
+    const subjectMatches = (value?: SubjectId | 'karma') => subject === 'all' || !value || value === 'karma' || value === subject;
+    const difficultyMatches = (value?: Difficulty | 'Karma') => difficulty === 'all' || !value || value === 'Karma' || value === difficulty;
     const found: SearchResult[] = [];
 
     if (kind === 'all' || kind === 'modules') {
@@ -74,7 +113,7 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({
     if (kind === 'all' || kind === 'topics') {
       TOPICS.forEach((topic) => {
         const detail = SUBJECT_MAP[topic.subject].label + ' · ' + topic.track;
-        if (trackMatches(topic.track) && matches(topic.title + ' ' + topic.summary + ' ' + detail)) {
+        if (trackMatches(topic.track) && subjectMatches(topic.subject) && matches(topic.title + ' ' + topic.summary + ' ' + detail)) {
           found.push({ id: topic.id, title: topic.title, detail, kind: 'Konu', section: 'konular', track: topic.track });
         }
       });
@@ -85,7 +124,7 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({
         if (question.reviewStatus === 'rejected') return;
         const detail = SUBJECT_MAP[question.subject].label + ' · ' + question.topicLabel + ' · ' + question.track + ' · ' + question.difficulty;
         const searchable = question.stem + ' ' + (question.passage ?? '') + ' ' + question.explanation + ' ' + question.topicLabel + ' ' + detail;
-        if (trackMatches(question.track) && matches(searchable)) {
+        if (trackMatches(question.track) && subjectMatches(question.subject) && difficultyMatches(question.difficulty) && matches(searchable)) {
           found.push({ id: question.id, title: question.stem, detail, kind: 'Soru', section: 'testler', track: question.track });
         }
       });
@@ -94,14 +133,14 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({
     if (kind === 'all' || kind === 'tests') {
       TEST_PRESETS.forEach((preset) => {
         const detail = preset.track + ' · ' + preset.questionCount + ' soru · ' + preset.difficulty;
-        if (trackMatches(preset.track) && matches(preset.title + ' ' + preset.subtitle + ' ' + preset.code + ' ' + detail)) {
+        if (trackMatches(preset.track) && subjectMatches(preset.subject) && difficultyMatches(preset.difficulty) && matches(preset.title + ' ' + preset.subtitle + ' ' + preset.code + ' ' + detail)) {
           found.push({ id: preset.id, title: preset.title, detail, kind: 'Test', section: 'testler', track: preset.track });
         }
       });
     }
 
     return found.slice(0, 36);
-  }, [allQuestions, kind, query, track]);
+  }, [allQuestions, difficulty, kind, query, subject, track]);
 
   if (!open) return null;
 
@@ -117,6 +156,7 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({
       role="presentation"
     >
       <section
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="global-search-title"
@@ -144,7 +184,7 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({
             <input
               id="netrota-global-search"
               type="search"
-              autoFocus
+              ref={searchInputRef}
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Örn. paragraf, fotosentez, net analizi..."
@@ -153,7 +193,7 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({
             <kbd className="hidden rounded border border-slate-200 bg-white px-1.5 py-1 text-[10px] text-slate-500 dark:border-slate-700 dark:bg-slate-800 sm:inline">ESC</kbd>
           </div>
 
-          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
             <div>
               <label htmlFor="netrota-search-kind" className="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">İçerik türü</label>
               <select id="netrota-search-kind" value={kind} onChange={(event) => setKind(event.target.value as SearchKind)} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
@@ -169,6 +209,22 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({
               <select id="netrota-search-track" value={track} onChange={(event) => setTrack(event.target.value as SearchTrack)} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
                 <option value="all">Tüm sınavlar</option>
                 {TRACKS.map((item) => <option key={item} value={item}>{item}</option>)}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="netrota-search-subject" className="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Ders</label>
+              <select id="netrota-search-subject" value={subject} onChange={(event) => setSubject(event.target.value as SearchSubject)} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+                <option value="all">Tüm dersler</option>
+                {SUBJECTS.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
+              </select>
+            </div>
+            <div>
+              <label htmlFor="netrota-search-difficulty" className="mb-1 block text-[11px] font-semibold text-slate-500 dark:text-slate-400">Zorluk</label>
+              <select id="netrota-search-difficulty" value={difficulty} onChange={(event) => setDifficulty(event.target.value as SearchDifficulty)} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+                <option value="all">Tüm seviyeler</option>
+                <option value="Kolay">Kolay</option>
+                <option value="Orta">Orta</option>
+                <option value="Zor">Zor</option>
               </select>
             </div>
           </div>
@@ -200,7 +256,7 @@ export const GlobalSearch: React.FC<GlobalSearchProps> = ({
           )}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 px-4 py-3 text-[10px] text-slate-500 dark:border-slate-800 dark:text-slate-400">
-          <span>{results.length} sonuç gösteriliyor</span>
+          <span role="status" aria-live="polite">{results.length} sonuç gösteriliyor</span>
           <span>Ctrl+K / ⌘K ile her yerden açılır</span>
         </div>
       </section>
