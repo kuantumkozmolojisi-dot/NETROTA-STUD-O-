@@ -312,13 +312,10 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
     const currentUser = user;
     if (!client || !currentUser) return;
     void (async () => {
-      const fallback = 'nr' + currentUser.id.replace(/-/g, '').slice(0, 10);
-      await client.from('profiles').upsert({
-        user_id: currentUser.id,
-        username: fallback,
-        display_name: displayName || 'Öğrenci',
-        is_public: true,
-      }, { onConflict: 'user_id', ignoreDuplicates: true });
+      const { error } = await client.from('profiles')
+        .update({ display_name: displayName || 'Öğrenci', is_public: true })
+        .eq('user_id', currentUser.id);
+      if (error) console.warn('Profil bilgisi güncellenemedi:', error.message);
     })();
   }, [user?.id]);
 
