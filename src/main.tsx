@@ -1,5 +1,16 @@
-import {createRoot} from 'react-dom/client';
+import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 
 createRoot(document.getElementById('root')!).render(<App />);
+
+// Install the app shell only in production builds. The worker caches same-origin
+// application assets; authenticated Supabase requests are deliberately not cached.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    const base = import.meta.env.BASE_URL;
+    void navigator.serviceWorker.register(`${base}sw.js`, { scope: base }).catch(() => {
+      // The app remains usable in the browser if worker registration is blocked.
+    });
+  });
+}

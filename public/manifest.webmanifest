@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "NetRota Studio — Sınav Hazırlık Platformu",
+  "short_name": "NetRota",
+  "description": "YKS, LGS ve KPSS öğrencileri için çevrimdışı da çalışabilen sınav hazırlık platformu.",
+  "lang": "tr-TR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f7f9",
+  "theme_color": "#123b8a",
+  "categories": ["education", "productivity"],
+  "icons": [{ "src": "./pwa-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
