@@ -10,7 +10,7 @@ type GameType = 'yazar-eser' | 'kronoloji' | 'kavram' | 'harita';
 type Tab = 'games' | 'friends' | 'duels' | 'rooms' | 'leaderboard' | 'groups' | 'community' | 'events';
 type SocialUser = { id: string; email?: string | null };
 type PublicProfile = { user_id: string; username: string; display_name: string; bio?: string | null };
-type GameQuestion = { prompt: string; options: string[]; correctIndex?: number; explanation: string; map?: boolean };
+type GameQuestion = { prompt: string; options: string[]; correctIndex?: number; correctOrder?: string[]; explanation: string; map?: boolean };
 type FriendRequest = { id: string; requester_id: string; recipient_id: string; status: string; created_at: string };
 type Duel = { id: string; challenger_id: string; opponent_id: string; status: string; question_set: GameQuestion[]; challenger_score: number; opponent_score: number; winner_id?: string | null; created_at: string };
 type Room = { id: string; invite_code: string; title: string; host_id: string; max_players: number; status: string; question_set: GameQuestion[]; created_at: string };
@@ -30,12 +30,32 @@ const WRITERS = [
   ['Samipaşazade Sezai', 'Sergüzeşt'], ['Recaizade Mahmut Ekrem', 'Araba Sevdası'],
   ['Halit Ziya Uşaklıgil', 'Mai ve Siyah'], ['Refik Halit Karay', 'Memleket Hikâyeleri'],
   ['Cenap Şahabettin', 'Elhân-ı Şitâ'], ['Ahmet Mithat Efendi', 'Felâtun Bey ile Râkım Efendi'],
+  ['Abdülhak Hâmid Tarhan', 'Makber'], ['Şemsettin Sami', 'Taaşşuk-ı Talat ve Fitnat'],
+  ['Nabizade Nâzım', 'Karabibik'], ['Tevfik Fikret', 'Rübab-ı Şikeste'],
+  ['Mehmet Âkif Ersoy', 'Safahat'], ['Yahya Kemal Beyatlı', 'Kendi Gök Kubbemiz'],
+  ['Faruk Nafiz Çamlıbel', 'Han Duvarları'], ['Orhan Veli Kanık', 'Garip'],
+  ['Attilâ İlhan', 'Ben Sana Mecburum'], ['Cahit Sıtkı Tarancı', 'Otuz Beş Yaş'],
+  ['Necip Fazıl Kısakürek', 'Çile'], ['Nâzım Hikmet', 'Memleketimden İnsan Manzaraları'],
+  ['Behçet Necatigil', 'Kapalı Çarşı'], ['Sezai Karakoç', 'Mona Rosa'],
+  ['Tarık Buğra', 'Küçük Ağa'], ['Kemal Tahir', 'Devlet Ana'],
+  ['Fakir Baykurt', 'Yılanların Öcü'], ['Rıfat Ilgaz', 'Hababam Sınıfı'],
+  ['Oğuz Atay', 'Tutunamayanlar'], ['Haldun Taner', 'Keşanlı Ali Destanı'],
+  ['Aziz Nesin', 'Zübük'], ['Füruzan', 'Parasız Yatılı'],
+  ['Adalet Ağaoğlu', 'Ölmeye Yatmak'], ['Tomris Uyar', 'Dizboyu Papatyalar'],
+  ['Orhan Pamuk', 'Cevdet Bey ve Oğulları'], ['Mustafa Kutlu', 'Uzun Hikâye'],
+  ['Mustafa Necati Sepetçioğlu', 'Kilit'], ['Pınar Kür', 'Yarın Yarın'],
 ];
 const HISTORICAL = [
   ['Malazgirt Savaşı', 1071], ['Miryokefalon Savaşı', 1176], ['Kösedağ Savaşı', 1243],
   ['İstanbul’un Fethi', 1453], ['Çaldıran Savaşı', 1514], ['Preveze Deniz Savaşı', 1538],
-  ['Karlofça Antlaşması', 1699], ['Tanzimat Fermanı', 1839], ['Islahat Fermanı', 1856],
-  ['I. Meşrutiyet', 1876], ['II. Meşrutiyet', 1908], ['Türkiye Cumhuriyeti’nin ilanı', 1923],
+  ['Karlofça Antlaşması', 1699], ['Küçük Kaynarca Antlaşması', 1774], ['Sened-i İttifak', 1808],
+  ['Tanzimat Fermanı', 1839], ['Islahat Fermanı', 1856],
+  ['I. Meşrutiyet', 1876], ['II. Meşrutiyet', 1908], ['Trablusgarp Savaşı', 1911],
+  ['I. Balkan Savaşı', 1912], ['Osmanlı Devleti’nin I. Dünya Savaşı’na katılması', 1914],
+  ['Çanakkale Savaşları', 1915], ['Mondros Ateşkes Antlaşması', 1918],
+  ['Amasya Genelgesi', 1919], ['TBMM’nin açılması', 1920], ['Sakarya Meydan Muharebesi', 1921],
+  ['Mudanya Ateşkes Antlaşması', 1922], ['Türkiye Cumhuriyeti’nin ilanı', 1923],
+  ['Halifeliğin kaldırılması', 1924], ['Türk Medeni Kanunu’nun kabulü', 1926],
 ] as const;
 const CONCEPTS = [
   ['Teşbih', 'Aralarında ilgi bulunan iki varlıktan zayıf olanı güçlü olana benzetme sanatı.'],
@@ -48,12 +68,29 @@ const CONCEPTS = [
   ['Mecazımürsel', 'Benzetme amacı olmadan bir sözün ilgili başka bir söz yerine kullanılması.'],
   ['Aliterasyon', 'Ünsüz seslerin tekrarıyla ahenk oluşturma.'],
   ['Asonans', 'Ünlü seslerin tekrarıyla ahenk oluşturma.'],
+  ['Mübalağa', 'Bir durumu olduğundan çok büyük veya küçük göstererek anlatma.'],
+  ['Teşhis', 'İnsan dışındaki varlıklara insana özgü özellikler yükleme.'],
+  ['İntak', 'İnsan dışındaki varlıkları konuşturma.'],
+  ['Tenasüp', 'Anlamca ilgili sözcükleri bir arada kullanma.'],
+  ['Telmih', 'Herkesçe bilinen bir olaya, kişiye veya esere gönderme yapma.'],
+  ['Tecahülüarif', 'Bilinen bir gerçeği bilmiyormuş gibi görünerek anlatma.'],
+  ['Leffüneşr', 'Birden çok kavramı söyledikten sonra bunlarla ilgili özellikleri sıralama.'],
+  ['Cinas', 'Yazılış veya söylenişleri aynı, anlamları farklı sözcükleri kullanma.'],
+  ['Seci', 'Düzyazıda cümle veya söz gruplarını uyaklı biçimde bitirme.'],
+  ['İstifham', 'Cevap beklemeden soru yoluyla anlatımı güçlendirme.'],
+  ['Nida', 'Seslenme sözleriyle duyguyu belirginleştirme.'],
+  ['Tariz', 'Bir sözü tersini kastederek ince biçimde iğneleme.'],
+  ['Rücu', 'Söylenen sözden dönüyormuş gibi yaparak anlatımı güçlendirme.'],
 ];
 const MAP_POINTS: MapPoint[] = [
   { name: 'İstanbul', x: 14, y: 37 }, { name: 'İzmir', x: 14, y: 67 },
   { name: 'Ankara', x: 48, y: 48 }, { name: 'Antalya', x: 34, y: 84 },
   { name: 'Samsun', x: 63, y: 34 }, { name: 'Trabzon', x: 82, y: 33 },
   { name: 'Diyarbakır', x: 82, y: 64 }, { name: 'Erzurum', x: 83, y: 45 },
+  { name: 'Edirne', x: 7, y: 31 }, { name: 'Bursa', x: 20, y: 48 },
+  { name: 'Konya', x: 42, y: 62 }, { name: 'Adana', x: 53, y: 76 },
+  { name: 'Gaziantep', x: 65, y: 75 }, { name: 'Van', x: 94, y: 62 },
+  { name: 'Kars', x: 94, y: 39 }, { name: 'Mersin', x: 42, y: 80 },
 ];
 
 const shuffle = <T,>(items: T[]): T[] => [...items].sort(() => Math.random() - 0.5);
@@ -79,9 +116,14 @@ function buildQuestions(type: GameType, count = 5): GameQuestion[] {
   if (type === 'kronoloji') {
     return Array.from({ length: count }, () => {
       const events = shuffle([...HISTORICAL]).slice(0, 4);
-      const earliest = [...events].sort((a, b) => a[1] - b[1])[0];
+      const ordered = [...events].sort((a, b) => a[1] - b[1]);
       const options = events.map((x) => x[0]);
-      return { prompt: 'Aşağıdaki gelişmelerden hangisi kronolojik olarak daha önce gerçekleşmiştir?', options, correctIndex: options.indexOf(earliest[0]), explanation: earliest[0] + ' (' + earliest[1] + ')' };
+      return {
+        prompt: 'Bu dört gelişmeyi en eskiden en yeniye doğru sıralayın.',
+        options,
+        correctOrder: ordered.map((x) => x[0]),
+        explanation: ordered.map((x) => x[0] + ' (' + x[1] + ')').join(' → '),
+      };
     });
   }
   if (type === 'kavram') {
@@ -150,6 +192,8 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
   const [gameIndex, setGameIndex] = useState(0);
   const [gameChoice, setGameChoice] = useState<number | null>(null);
   const [gameCorrect, setGameCorrect] = useState(0);
+  const [gameOrderChoices, setGameOrderChoices] = useState<string[]>([]);
+  const [gameOrderResult, setGameOrderResult] = useState<boolean | null>(null);
   const [gameFinished, setGameFinished] = useState(false);
   const [gameSaving, setGameSaving] = useState(false);
 
@@ -473,10 +517,13 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
   });
 
   const startGame = (type: GameType) => {
+    const questions = buildQuestions(type);
     setActiveGame(type);
-    setGameQuestions(buildQuestions(type));
+    setGameQuestions(questions);
     setGameIndex(0);
     setGameChoice(null);
+    setGameOrderChoices(type === 'kronoloji' ? (questions[0]?.options ?? []) : []);
+    setGameOrderResult(null);
     setGameCorrect(0);
     setGameFinished(false);
   };
@@ -500,15 +547,32 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
     setGameSaving(false);
   };
 
+  const moveGameOrderChoice = (index: number, direction: -1 | 1) => {
+    setGameOrderChoices((current) => {
+      const target = index + direction;
+      if (target < 0 || target >= current.length) return current;
+      const next = [...current];
+      [next[index], next[target]] = [next[target], next[index]];
+      return next;
+    });
+  };
+
   const nextGameQuestion = () => {
-    if (gameChoice === null) return;
-    const correct = gameCorrect + (gameChoice === (gameQuestions[gameIndex].correctIndex ?? -1) ? 1 : 0);
+    const question = gameQuestions[gameIndex];
+    if (activeGame === 'kronoloji' ? gameOrderResult === null : gameChoice === null) return;
+    const answeredCorrectly = activeGame === 'kronoloji'
+      ? gameOrderResult === true
+      : gameChoice === (question.correctIndex ?? -1);
+    const correct = gameCorrect + (answeredCorrectly ? 1 : 0);
     if (gameIndex + 1 >= gameQuestions.length) {
       void finishGame(correct);
     } else {
+      const nextIndex = gameIndex + 1;
       setGameCorrect(correct);
-      setGameIndex((x) => x + 1);
+      setGameIndex(nextIndex);
       setGameChoice(null);
+      setGameOrderChoices(activeGame === 'kronoloji' ? gameQuestions[nextIndex].options : []);
+      setGameOrderResult(null);
     }
   };
 
@@ -641,10 +705,11 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
             <section className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-5 sm:p-7 dark:border-slate-800 dark:bg-[#111A2E]">
               <div className="mb-5 flex items-center justify-between gap-3"><div><div className="text-xs font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-300">{GAME_META[activeGame].title}</div><h2 className="mt-1 text-xl font-bold">{gameFinished ? 'Oyun tamamlandı' : 'Soru ' + (gameIndex + 1) + ' / ' + gameQuestions.length}</h2></div><button onClick={() => { setActiveGame(null); setGameFinished(false); }} className="rounded-lg border border-slate-200 px-3 py-2 text-xs dark:border-slate-700">Oyunlardan çık</button></div>
               {!gameFinished && currentGame && <><div className="mb-5 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div className="h-full rounded-full bg-blue-600 transition-all" style={{ width: ((gameIndex + 1) / gameQuestions.length * 100) + '%' }} /></div><p className="mb-4 text-base font-semibold leading-7">{currentGame.prompt}</p>
-                {activeGame === 'harita' ? <div className="mx-auto max-w-xl"><div className="relative aspect-[1.35/1] overflow-hidden rounded-xl border border-sky-200 bg-sky-50 dark:border-sky-950 dark:bg-slate-900"><svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" aria-label="Şematik Türkiye haritası"><polygon points="4,39 11,29 20,25 29,30 38,26 48,34 60,30 69,24 78,29 86,25 96,34 93,44 86,49 88,58 80,67 68,65 60,72 51,68 42,78 31,73 25,83 17,75 21,65 13,59 6,52 3,45" fill="#bfdbfe" stroke="#2563eb" strokeWidth="1.3" /></svg>{MAP_POINTS.map((point, i) => <button key={point.name} onClick={() => setGameChoice(i)} disabled={gameChoice !== null} title={point.name} aria-label={point.name} className={'absolute z-10 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 text-[10px] font-bold shadow ' + (gameChoice === i ? (i === currentGame.correctIndex ? 'border-emerald-700 bg-emerald-600 text-white' : 'border-rose-700 bg-rose-600 text-white') : 'border-white bg-blue-700 text-white hover:scale-110')} style={{ left: point.x + '%', top: point.y + '%' }}>{String.fromCharCode(65 + i)}</button>)}</div><div className="mt-2 text-xs text-slate-500">Şematik yerleşim gösterimidir; işaretler şehirlerin yaklaşık konumlarını temsil eder.</div></div>
+                {activeGame === 'kronoloji' ? <div className="mx-auto max-w-xl"><p className="mb-3 text-sm text-slate-500">Okları kullanarak olayları en eskiden en yeniye sırala.</p><div className="space-y-2">{gameOrderChoices.map((event, i) => <div key={event} className="flex items-center gap-3 rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-700"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-blue-50 text-xs font-bold text-blue-700 dark:bg-blue-950/40 dark:text-blue-300">{i + 1}</span><span className="min-w-0 flex-1 text-sm">{event}</span><div className="flex gap-1"><button onClick={() => moveGameOrderChoice(i, -1)} disabled={i === 0 || gameOrderResult !== null} aria-label="Yukarı taşı" className="rounded-md border border-slate-200 px-2 py-1 text-sm disabled:opacity-30 dark:border-slate-700">↑</button><button onClick={() => moveGameOrderChoice(i, 1)} disabled={i === gameOrderChoices.length - 1 || gameOrderResult !== null} aria-label="Aşağı taşı" className="rounded-md border border-slate-200 px-2 py-1 text-sm disabled:opacity-30 dark:border-slate-700">↓</button></div></div>)}</div><button onClick={() => setGameOrderResult(gameOrderChoices.every((event, i) => event === currentGame.correctOrder?.[i]))} disabled={gameOrderResult !== null} className="mt-3 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Sıralamayı kontrol et</button>{gameOrderResult !== null && <div className={'mt-3 rounded-lg p-3 text-sm ' + (gameOrderResult ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200' : 'bg-rose-50 text-rose-800 dark:bg-rose-950/30 dark:text-rose-200')}><strong>{gameOrderResult ? 'Doğru sıralama.' : 'Sıralama doğru değil.'}</strong> {currentGame.explanation}</div>}</div>
+                : activeGame === 'harita' ? <div className="mx-auto max-w-xl"><div className="relative aspect-[1.35/1] overflow-hidden rounded-xl border border-sky-200 bg-sky-50 dark:border-sky-950 dark:bg-slate-900"><svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full" aria-label="Şematik Türkiye haritası"><polygon points="4,39 11,29 20,25 29,30 38,26 48,34 60,30 69,24 78,29 86,25 96,34 93,44 86,49 88,58 80,67 68,65 60,72 51,68 42,78 31,73 25,83 17,75 21,65 13,59 6,52 3,45" fill="#bfdbfe" stroke="#2563eb" strokeWidth="1.3" /></svg>{MAP_POINTS.map((point, i) => <button key={point.name} onClick={() => setGameChoice(i)} disabled={gameChoice !== null} title={point.name} aria-label={point.name} className={'absolute z-10 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 text-[10px] font-bold shadow ' + (gameChoice === i ? (i === currentGame.correctIndex ? 'border-emerald-700 bg-emerald-600 text-white' : 'border-rose-700 bg-rose-600 text-white') : 'border-white bg-blue-700 text-white hover:scale-110')} style={{ left: point.x + '%', top: point.y + '%' }}>{String.fromCharCode(65 + i)}</button>)}</div><div className="mt-2 text-xs text-slate-500">Şematik yerleşim gösterimidir; işaretler şehirlerin yaklaşık konumlarını temsil eder.</div></div>
                 : <div className="grid gap-2 sm:grid-cols-2">{currentGame.options.map((option, i) => <button key={option} onClick={() => setGameChoice(i)} disabled={gameChoice !== null} className={'rounded-xl border px-4 py-3 text-left text-sm transition ' + (gameChoice === i ? (i === currentGame.correctIndex ? 'border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/30 dark:text-emerald-100' : 'border-rose-500 bg-rose-50 text-rose-900 dark:bg-rose-950/30 dark:text-rose-100') : 'border-slate-200 hover:border-blue-400 dark:border-slate-700')}>{option}</button>)}</div>}
                 {gameChoice !== null && <div className={'mt-4 rounded-lg p-3 text-sm ' + (gameChoice === currentGame.correctIndex ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200' : 'bg-rose-50 text-rose-800 dark:bg-rose-950/30 dark:text-rose-200')}><strong>{gameChoice === currentGame.correctIndex ? 'Doğru cevap.' : 'Bu kez olmadı.'}</strong> {currentGame.explanation}</div>}
-                <div className="mt-5 flex justify-end"><button onClick={nextGameQuestion} disabled={gameChoice === null || gameSaving} className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-40">{gameIndex + 1 === gameQuestions.length ? 'Sonuçları tamamla' : 'Sonraki soru'} <ChevronRight className="h-4 w-4" /></button></div>
+                <div className="mt-5 flex justify-end"><button onClick={nextGameQuestion} disabled={(activeGame === 'kronoloji' ? gameOrderResult === null : gameChoice === null) || gameSaving} className="inline-flex items-center gap-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-40">{gameIndex + 1 === gameQuestions.length ? 'Sonuçları tamamla' : 'Sonraki soru'} <ChevronRight className="h-4 w-4" /></button></div>
               </>}
               {gameFinished && <div className="py-8 text-center"><div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"><Trophy className="h-8 w-8" /></div><div className="mt-4 text-3xl font-bold tabular-nums">{gameCorrect}/{gameQuestions.length}</div><p className="mt-1 text-sm text-slate-500">Doğru cevap</p><div className="mt-5 flex justify-center gap-3"><button onClick={() => activeGame && startGame(activeGame)} className="rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white">Yeniden oyna</button><button onClick={() => setActiveGame(null)} className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm dark:border-slate-700">Oyunlara dön</button></div></div>}
             </section>
