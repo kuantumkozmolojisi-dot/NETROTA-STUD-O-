@@ -242,4 +242,197 @@ export const TOPIC_LESSONS: Record<string, TopicLessonSection[]> = {
       "body": "Türkiye'de maden, enerji, tarım ve sanayi faaliyetlerinin dağılışı jeolojik yapı, iklim, yer şekilleri, su kaynakları ve ulaşım koşullarıyla ilişkilidir. Bor yatakları önemli rezerv alanları oluşturur; linyit, taş kömürü, petrol ve doğal gazın çıkarım alanları farklıdır. Bir ekonomik faaliyetin dağılışını tek bir etkene bağlamayın. Harita sorularında lejantı, ölçeği ve gösterilen veri türünü okuyup dağılışı nedenleriyle eşleştirin."
     }
   ]
+,
+  "tyt-mat-4": [
+    {
+      "heading": "Üçgenlerde açı-kenar ilişkileri ve benzerlik",
+      "body": "Üçgende iç açılar toplamı 180 derecedir; dış açı kendisine komşu olmayan iki iç açının toplamına eşittir. Büyük açının karşısında büyük kenar bulunur. Dik üçgende Pisagor bağıntısı uygulanır. Benzer üçgenlerde karşılıklı açılar eşit, karşılıklı kenarların oranı sabittir. Soruda önce eş açıları işaretleyin, sonra karşılıklı kenarları doğru eşleştirip oran kurun."
+    }
+  ],
+  "tyt-mat-5": [
+    {
+      "heading": "Veri analizi, grafik ve olasılık",
+      "body": "Tablo ve grafik sorularında önce başlık, eksen, birim ve ölçeği okuyun; ardından yalnızca sorulan değişkeni karşılaştırın. Aritmetik ortalama toplamın veri sayısına bölünmesiyle, açıklık en büyük değer ile en küçük değerin farkıyla bulunur. Eş olasılıklı durumlarda olasılık, istenen durum sayısının tüm olası durumlara oranıdır. Yüzdelerle verilen verileri gerçek sayıya dönüştürmeden kıyaslamayın."
+    }
+  ],
+  "tyt-fiz-3": [
+    {
+      "heading": "İş, enerji, basınç ve kaldırma kuvveti",
+      "body": "Bir kuvvetin yaptığı iş, kuvvetin hareket doğrultusundaki bileşeni ile yer değiştirmenin çarpımıdır. Net iş cismin kinetik enerji değişimine eşittir. Sürtünmesiz sistemlerde mekanik enerji korunur; sürtünme varsa mekanik enerjinin bir bölümü ısıya dönüşür. Katı basıncı kuvvetle doğru, temas alanıyla ters orantılıdır. Durgun sıvı basıncı derinlik, yoğunluk ve yerçekimine bağlıdır; kabın biçimine bağlı değildir."
+    }
+  ],
+  "tyt-kim-3": [
+    {
+      "heading": "Karışımlar ve ayırma yöntemleri",
+      "body": "Karışımlar homojen veya heterojen olabilir. Ayırma yöntemi bileşenlerin fiziksel özellik farkına göre seçilir: süzme tanecik boyutu, damıtma kaynama noktası, ayırma hunisi yoğunluk ve çözünmezlik farkından yararlanır. Tuzlu sudan saf su elde etmek için su buharlaştırılıp yoğunlaştırılır. Asit-baz sorularında pH ölçeğini ve sıcaklık koşulunu dikkate alın; 25 derecede pH 7'nin altı asidik, üstü baziktir."
+    }
+  ],
+  "tyt-biy-2": [
+    {
+      "heading": "Mitoz, mayoz ve kalıtımın temelleri",
+      "body": "Mitoz, büyüme ve doku onarımında görev alır; oluşan hücrelerin kromozom sayısı ana hücreyle aynıdır. Mayoz, üreme ana hücrelerinde kromozom sayısını yarıya indirir ve parça değişimi ile bağımsız dağılım sayesinde genetik çeşitliliği artırır. Mitoz ve mayozu karşılaştırırken bölünme sayısı, oluşan hücre sayısı, kromozom sayısı ve kalıtsal benzerlik ölçütlerini ayrı ayrı değerlendirin."
+    }
+  ],
+  "tyt-tar-2": [
+    {
+      "heading": "Osmanlı kurumları ve Millî Mücadele süreci",
+      "body": "Osmanlı tımar sistemi, taşrada vergi gelirlerinin hizmet karşılığı tahsis edilmesini ve asker yetiştirilmesini birlikte sağlar. Merkez ve taşra teşkilatındaki görevleri birbirine karıştırmamak gerekir. Millî Mücadele'de bölgesel direniş cemiyetleri kongrelerle ortak hedef etrafında birleşmiş, TBMM'nin açılması ulusal egemenliği kurumsallaştırmıştır. Tarih sorularında olayları yalnızca ezberlemeyin; neden, amaç ve sonuç ilişkisini kurun."
+    }
+  ],
+  "tyt-cog-2": [
+    {
+      "heading": "Nüfus, göç ve yerleşme coğrafyası",
+      "body": "Nüfus dağılışında iklim, yükselti, su kaynakları ve yer şekilleri gibi doğal faktörlerin yanında sanayi, ulaşım, ticaret ve hizmetler gibi beşerî faktörler etkilidir. Göç, nüfusun yaş ve cinsiyet yapısını, iş gücünü ve kentleşmeyi değiştirir. Yerleşme sorularında doğal koşulların yerleşmeyi sınırladığı alanlarla ekonomik çekim merkezlerini ayırın. İklim-bitki örtüsü ilişkisini değerlendirirken sıcaklık ve yağışın mevsim içindeki dağılışına bakın."
+    }
+  ],
+  "tyt-fel-1": [
+    {
+      "heading": "Felsefenin temel alanları ve akıl yürütme",
+      "body": "Felsefe; varlık, bilgi, ahlak, sanat, siyaset ve din gibi alanlarda temel kavramları ve gerekçeleri sorgular. Rasyonalizm aklı, empirizm deneyimi bilginin kaynağı olarak öne çıkarır. Ahlak felsefesinde faydacılık eylemleri sonuçları ve sağladığı yarar üzerinden değerlendirir. Bir görüşü tanırken yalnızca anahtar kelimeye değil, savunduğu bilgi ölçütüne ve argümanın mantıksal yapısına odaklanın."
+    }
+  ],
+  "tyt-din-1": [
+    {
+      "heading": "İnanç, ibadet ve ahlaki sorumluluk",
+      "body": "Tevhit, Allah'ın birliğini ve eşsizliğini ifade eder. İbadetler yalnızca biçimsel uygulamalar değildir; bireyin sorumluluk, sabır, paylaşma ve dayanışma bilincini de güçlendirir. Kul hakkı, başkasının maddi veya manevi hakkını gözetmeyi gerektirir. Dinî metin ve örnek olay sorularında kavramı bağlamıyla birlikte okuyun; niyet, davranış ve sonuç arasındaki ilişkiyi ayırt edin."
+    }
+  ],
+  "ayt-mat-3": [
+    {
+      "heading": "Belirli integral ve alan yorumu",
+      "body": "Belirsiz integral türev alma işleminin tersidir ve bir fonksiyon ailesini verir. Belirli integral, üst sınırda bulunan ilkel fonksiyon değeri ile alt sınırdaki değerin farkıdır. Eğrinin x ekseninin altında kalan bölümü integralde negatif katkı yapar; geometrik alan isteniyorsa işaret dikkate alınarak mutlak değerli alanlar toplanır. İntegral sorularında sınırları, fonksiyonun işaretini ve istenenin net alan mı geometrik alan mı olduğunu belirleyin."
+    }
+  ],
+  "ayt-mat-4": [
+    {
+      "heading": "Trigonometri ve analitik geometri",
+      "body": "Birim çember, trigonometrik oranların işaretini ve temel değerlerini belirlemek için kullanılır. Sinüs ve kosinüs arasında sin²x + cos²x = 1 özdeşliği vardır. Analitik geometride iki nokta arasındaki uzaklık Pisagor bağıntısıyla, doğru eğimi ise koordinat farklarının oranıyla bulunur. Soruda açı bölgesini ve koordinat işaretlerini kontrol edin; özdeşliği kullanmadan önce açının hangi aralıkta olduğunu belirleyin."
+    }
+  ],
+  "ayt-fiz-1": [
+    {
+      "heading": "Elektrik, manyetizma ve dalgalar",
+      "body": "Elektrik alan, pozitif deneme yüküne etki eden kuvvetin yönüyle tanımlanır; potansiyel ise birim yük başına elektriksel potansiyel enerjidir. Manyetik akı değişimi elektromanyetik indüksiyon oluşturur ve Lenz yasası indüklenen etkinin değişime karşı koyduğunu söyler. Dalgalarda hız, frekans ile dalga boyunun çarpımına eşittir. Vektörel alanlarda yön, skaler büyüklüklerde işaret ve referans noktası ayrımını koruyun."
+    }
+  ],
+  "ayt-kim-1": [
+    {
+      "heading": "Kimyasal denge ve elektrokimya",
+      "body": "Denge hâlindeki bir sistemde ileri ve geri tepkimelerin hızları eşittir; derişimler sabit kalır, ancak tepkime durmaz. Le Châtelier ilkesine göre sistem dış etkiyi azaltacak yönde tepki verir. Gaz tepkimelerinde basınç artışı, gaz mol sayısının az olduğu tarafı destekler. Galvanik hücrede yükseltgenme anotta, indirgenme katotta gerçekleşir ve elektronlar dış devrede anottan katoda akar."
+    }
+  ],
+  "ayt-biy-1": [
+    {
+      "heading": "Genetik, fotosentez ve popülasyon dinamikleri",
+      "body": "Monohibrit çaprazlamalarda alel ayrılmasını Punnett karesiyle gösterin; Aa x Aa çaprazlamasında genotip oranı 1:2:1, çekinik fenotip olasılığı tam baskınlıkta dörtte birdir. Fotosentezin ışığa bağımlı evresinde su parçalanır ve oksijen açığa çıkar; karbon bağlanması Calvin döngüsünde gerçekleşir. Popülasyon büyümesi kaynaklarla sınırlanır; taşıma kapasitesi ortamın sürdürülebilir biçimde destekleyebileceği birey sayısını ifade eder."
+    }
+  ],
+  "ayt-tar1-1": [
+    {
+      "heading": "Osmanlı modernleşmesi ve ulusal egemenlik",
+      "body": "Tanzimat Fermanı can, mal ve namus güvenliği ile vergilendirme ve askerlikte düzenleme vaatleri içerir. Islahat ve meşrutiyet hareketleri devletin yönetim ve hukuk yapısını dönüştürme arayışlarıdır. Millî Mücadele döneminde Misakımillî, bağımsızlık ve ulusal sınırlar konusundaki temel hedefleri ortaya koymuştur. Belgeleri değerlendirirken ilan edildiği koşulları, hedeflediği kesimleri ve uygulamadaki sonuçlarını birlikte ele alın."
+    }
+  ],
+  "ayt-tar2-1": [
+    {
+      "heading": "20. yüzyıl dünya tarihi ve Türk dış politikası",
+      "body": "Soğuk Savaş, iki kutuplu güç dengesi ve ideolojik rekabet çevresinde şekillenmiştir. NATO kolektif savunma ilkesine dayalı bir ittifaktır; uluslararası kuruluşların amaçları ve üyelik koşulları birbirinden farklıdır. Türkiye'nin dış politikasında güvenlik, bölgesel istikrar ve çok taraflı diplomasi başlıkları öne çıkar. Güncel tarih sorularında olayın tarihini, taraflarını ve uluslararası sonuçlarını aynı zaman çizelgesinde değerlendirin."
+    }
+  ],
+  "ayt-cog1-1": [
+    {
+      "heading": "Nüfus politikaları ve ekonomik faaliyetler",
+      "body": "Nüfus politikaları doğum, ölüm, göç ve yaş yapısındaki değişimlere göre şekillenir. Ekonomik faaliyetlerin dağılışında ham madde, enerji, iş gücü, pazar ve ulaşım maliyetleri birlikte etkilidir. Sanayi tesisleri ham maddeye veya pazara yakınlık gibi farklı avantajları gözetebilir. Bölgesel kalkınma sorularında yalnızca üretim miktarını değil, istihdamı, erişilebilirliği ve çevresel etkileri de karşılaştırın."
+    }
+  ],
+  "ayt-cog2-1": [
+    {
+      "heading": "Çevre sorunları ve sürdürülebilir kaynak yönetimi",
+      "body": "Orman kaybı toprağın bitki örtüsüyle korunmasını azaltır; erozyon, yüzey akışı ve taşkın riskini artırabilir. Barajlar su yönetimine katkı sağlarken sediment birikimi ve ekosistem değişimi gibi sonuçlar da doğurabilir. Sürdürülebilirlik, doğal kaynakların bugünkü ihtiyaçları karşılarken gelecek kuşakların olanaklarını tüketmemesidir. Çevre sorunlarını neden, etki ve çözüm ölçekleriyle inceleyin."
+    }
+  ],
+  "ayt-fel-1": [
+    {
+      "heading": "Psikoloji, sosyoloji ve mantık ilişkisi",
+      "body": "Psikoloji bireyin davranış ve zihinsel süreçlerini, sosyoloji toplumsal ilişkileri ve kurumları inceler; mantık ise doğru akıl yürütmenin biçimsel koşullarını araştırır. Olumlu pekiştirme bir davranışın ardından ödüllendirici uyaran sunarak davranışın tekrarlanma olasılığını artırır. Tümdengelim genel bir öncülden özel sonuca ilerler. Sorularda disiplinin incelediği düzeyi ve kullanılan yöntemi ayırt edin."
+    }
+  ],
+  "ayt-din-1": [
+    {
+      "heading": "Kur'an yorumunda bağlam ve düşünce gelenekleri",
+      "body": "Dinî metinleri yorumlarken ayetin dil özellikleri, iniş bağlamı, metnin bütünü ve temel kaynaklarla ilişkisi dikkate alınır. Farklı yorumlar bilgi birikimi, yöntem, tarihsel koşullar ve önceliklerdeki farklılıklardan kaynaklanabilir. Bir kavramı tek cümlelik tanıma indirgemek yerine metindeki işleviyle değerlendirin. Yorum sorularında bağlamdan koparılan ifadelerle metnin genel ilkeleri arasında tutarlılık arayın."
+    }
+  ],
+  "lgs-tr-2": [
+    {
+      "heading": "Paragraf çıkarımı ve sözel mantık",
+      "body": "Paragraf sorularında doğru çıkarım, metinde açıkça verilen bilgilerden veya bunların zorunlu mantıksal sonuçlarından oluşur. Kişisel bilgi ve varsayım eklemek çeldiricilere yöneltebilir. Sözel mantıkta önce kesin koşulları, sonra olasılıklı ilişkileri tabloya aktarın; bir yerleştirme yapıldığında diğer koşulları yeniden kontrol edin. Ana düşünceyi bulurken tek bir örneğe değil, paragrafın tamamına dayanın."
+    }
+  ],
+  "lgs-mat-2": [
+    {
+      "heading": "Cebirsel ifadeler ve doğrusal ilişkiler",
+      "body": "Cebirsel ifadelerde benzer terimler aynı değişken ve üs yapısına sahip olan terimlerdir; katsayıları toplanıp çıkarılabilir. Günlük yaşam problemlerinde bilinmeyeni tanımlayın, verilen ilişkileri denklem veya eşitsizliğe dönüştürün. Sabit hızda alınan yol zamanla doğru orantılıdır. Tablo ve grafiklerde ölçek, başlangıç değeri ve birimleri kontrol ederek doğrusal artış ile sabit değişimi ayırt edin."
+    }
+  ],
+  "lgs-fen-1": [
+    {
+      "heading": "DNA, basınç, kuvvet ve elektrik",
+      "body": "DNA'da adenin timinle, guanin sitozinle eşleşir; genler kalıtsal özelliklerle ilgili DNA bölümleridir. Katı basıncı uygulanan kuvvet arttığında artar, temas alanı büyüdüğünde azalır. Mevsimler Dünya'nın eksen eğikliği ve Güneş çevresindeki dolanımıyla oluşur. Seri elektrik devresinde tek bir elemanın devreden çıkarılması akım yolunu keser. Deney sorularında bağımsız, bağımlı ve kontrol edilen değişkenleri ayırın."
+    }
+  ],
+  "lgs-ink-1": [
+    {
+      "heading": "Millî Mücadele ve Atatürk inkılapları",
+      "body": "Sivas Kongresi, bölgesel direniş örgütlerini ulusal bir yapı altında birleştirmiştir. TBMM'nin açılması egemenliğin millete ait olduğu ilkesini temsil eder. Lozan Antlaşması yeni Türk devletinin bağımsızlığını uluslararası alanda tanıtan temel belgedir. Tevhid-i Tedrisat Kanunu eğitim kurumlarını ortak bir sistem altında toplamayı amaçlamıştır. İnkılap sorularında hedeflenen toplumsal dönüşümü ve uygulamanın sonucunu ilişkilendirin."
+    }
+  ],
+  "lgs-din-1": [
+    {
+      "heading": "Kader, irade ve toplumsal dayanışma",
+      "body": "Kader ve kaza kavramları Allah'ın bilgisi ve yaratmasıyla ilişkilendirilir; insan ise kendi iradesiyle tercih ettiği davranışlardan sorumludur. Zekât ve sadaka paylaşma, yardımlaşma ve toplumsal dayanışmayı güçlendirir. Sorumluluk sorularında insanın seçme gücü, bilgi ve imkân koşullarını birlikte değerlendirin. Dinî kavramları günlük yaşam örnekleriyle eşleştirirken kavramın temel anlamını koruyun."
+    }
+  ],
+  "lgs-ing-2": [
+    {
+      "heading": "Invitations, preferences and short dialogues",
+      "body": "Would you like to...? and Do you want to...? are common invitation forms. Accepting responses include I'd love to and That sounds great; polite refusals often use I'd love to, but followed by a reason. Read the whole dialogue before selecting an option: the response must match the speaker's intention, tense and positive or negative meaning. Pay attention to time expressions and whether the speaker is asking, inviting or making a suggestion."
+    }
+  ],
+  "kpss-tur-1": [
+    {
+      "heading": "Paragraf, anlam ve anlatım bütünlüğü",
+      "body": "Paragrafın ana düşüncesi, metnin tamamını kapsayan temel yargıdır; yardımcı düşünceler bu yargıyı açıklar veya örnekler. Cümlede anlam sorularında neden, amaç, koşul, karşılaştırma ve varsayım ilişkilerini ayırt edin. Anlatım bütünlüğü sorularında zamirlerin gönderimini, bağlaçları ve konu akışını izleyin. Seçeneklerde metinde bulunmayan genellemeler veya kapsamı gereksiz daraltan ifadeler çeldirici olabilir."
+    }
+  ],
+  "kpss-mat-1": [
+    {
+      "heading": "Oran, yüzde ve problem çözme",
+      "body": "Oran, aynı türden iki çokluğun bölümüyle karşılaştırılmasını sağlar; orantıda iki oranın eşitliği söz konusudur. Yüzde değişimlerde başlangıç değerini 100 birim kabul etmek işlemleri kolaylaştırır. Ardışık yüzde artış ve azalışları tek bir yüzde gibi doğrudan toplamayın; her değişimi yeni değer üzerinden uygulayın. Problemi çözerken bilinmeyeni tanımlayın, birimleri eşitleyin ve sonucu verilen koşullarla kontrol edin."
+    }
+  ],
+  "kpss-tar-2": [
+    {
+      "heading": "Türk-İslam devletleri ve Osmanlı kurumları",
+      "body": "İkta sistemi, belirli kamu hizmetleri karşılığında devlet gelirlerinin görevlilere tahsis edilmesine dayanır. Osmanlı merkez teşkilatında Divan-ı Hümayun farklı yönetim işlerinin görüşüldüğü organdır; kazasker, defterdar ve nişancının görevleri farklıdır. Kurumların adlarını ezberlemek kadar hangi ihtiyacı karşıladıklarını ve zaman içinde nasıl değiştiklerini bilmek de önemlidir. Karşılaştırma sorularında dönem ve yönetim yapısını esas alın."
+    }
+  ],
+  "kpss-cog-2": [
+    {
+      "heading": "Türkiye'nin fiziki ve ekonomik coğrafyası",
+      "body": "Türkiye'de iklim, yer şekilleri, yükselti ve denize uzaklık tarım ürünlerinin dağılışını etkiler. Karadeniz kıyılarında dağların kıyıya paralel uzanması orografik yağışı artırabilir. Yerel saat hesaplarında her meridyen arasında dört dakika fark bulunur; doğuya gidildikçe yerel saat ileridir. Harita sorularında yön, ölçek, lejant ve koordinat bilgisini birlikte kullanın."
+    }
+  ],
+  "kpss-vat-1": [
+    {
+      "heading": "Anayasa, temel haklar ve kuvvetler ayrılığı",
+      "body": "Yasama yetkisi TBMM'ye aittir ve devredilemez. Temel hak ve özgürlükler ancak Anayasa'da belirtilen sebeplerle ve kanunla sınırlanabilir; sınırlama demokratik toplum düzeninin gereklerine ve ölçülülük ilkesine uygun olmalıdır. Kuvvetler ayrılığı, yasama, yürütme ve yargı görevlerinin farklı organlarca yerine getirilmesini öngörür. Sorularda yetkiyi, organı ve hukuki sınırı birbirinden ayırın."
+    }
+  ],
+  "kpss-gun-1": [
+    {
+      "heading": "Uluslararası kuruluşlar ve güncel bilgiyi doğrulama",
+      "body": "Uluslararası kuruluşları amaç, faaliyet alanı, üyelik ve merkez bilgileriyle karşılaştırın. UNESCO eğitim, bilim ve kültür alanlarında çalışır; NATO kolektif savunma, Birleşmiş Milletler ise uluslararası barış ve iş birliği amaçları taşır. Güncel bilgi soruları zamanla değişebileceğinden yayımlanmadan önce resmî kurum kaynakları ve erişim tarihiyle doğrulanmalıdır. Tarihi hızla değişebilecek görev, üyelik ve etkinlik bilgilerini ezberlemek yerine kaynak kontrolü yapın."
+    }
+  ]
 };
