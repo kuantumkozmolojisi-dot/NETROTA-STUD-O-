@@ -152,8 +152,9 @@ export interface UserProfile {
   examDate: string;
   usePhotoAvatar: boolean;
   streakDays: number;
+  lastStudyDate: string;
   totalStudyMinutes: number;
-  weeklySolvedHistory: { day: DayOfWeek; solved: number; minutes: number }[];
+  weeklySolvedHistory: { date?: string; day: DayOfWeek; solved: number; minutes: number }[];
   watermarkStyle: WatermarkStyle;
   watermarkOpacity: number;
   showCornerSeal: boolean;
