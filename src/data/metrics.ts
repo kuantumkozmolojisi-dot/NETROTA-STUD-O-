@@ -11,11 +11,12 @@ export function normalizeWeeklyHistory(
   history: UserProfile['weeklySolvedHistory'] = [],
   anchor: Date = new Date(),
 ): UserProfile['weeklySolvedHistory'] {
-  const byDate = new Map(
-    history
-      .filter((item) => typeof item.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.date))
-      .map((item) => [item.date as string, item]),
-  );
+  const byDate = new Map<string, UserProfile['weeklySolvedHistory'][number]>();
+  for (const item of history) {
+    if (typeof item.date === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(item.date)) {
+      byDate.set(item.date, item);
+    }
+  }
 
   return Array.from({ length: 7 }, (_, index) => {
     const date = new Date(anchor.getFullYear(), anchor.getMonth(), anchor.getDate() - 6 + index);
