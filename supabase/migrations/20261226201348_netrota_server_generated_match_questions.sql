@@ -1,3 +1,7 @@
+-- Remove older client-supplied question/answer overloads. New matches are server-generated.
+drop function if exists public.netrota_create_duel(uuid,jsonb,jsonb);
+drop function if exists public.netrota_create_room(text,text,integer,jsonb,jsonb);
+
 create table if not exists private.netrota_match_question_bank (
   id bigserial primary key,
   game_type text not null check (game_type in ('yazar-eser','kavram')),
