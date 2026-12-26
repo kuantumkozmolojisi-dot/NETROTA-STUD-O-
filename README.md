@@ -84,7 +84,7 @@ NetRota Studio, mevcut **NETROTA** Supabase projesine bağlanacak şekilde yapı
 - Bağımsız kayıt dizileri kimlikleri üzerinden birleştirilir; aynı kayıt alanlarındaki çakışmalarda yerel sürüm tercih edilse de iki özgün anlık görüntü kurtarma geçmişinde tutulur.
 - Aktif sınav; soru seti, cevaplar, işaretler, soru konumu, kalan süre ve soru süreleriyle birlikte yerel kontrol noktası olarak saklanır ve oturum açıldığında buluta eşitlenir.
 - Sınav tamamlandığında oturum kimliği için tombstone tutulur; eski bir cihazın tamamlanmış sınavı yeniden canlandırması engellenir.
-- `netrota_studio_state`, sürüm geçmişi, çakışma ve ilişki tablolarında RLS etkindir. Kullanıcı rolü istemci profilinden yükseltilemez; ebeveyn/koç rolleri yalnızca sunucu tarafında atanır.
+- `netrota_studio_state`, sürüm geçmişi, çakışma ve ilişki tablolarında RLS etkindir. Kullanıcı rolü istemci profilinden yükseltilemez; `netrota_admin_set_user_role` yalnızca mevcut admin/moderatör oturumundan rol atar (admin/moderatör atamasını yalnızca admin yapabilir).
 - Ebeveyn/koç ilişki kayıtları iki taraflı onay için hazırlanmıştır. Şu an öğrenci uygulama durumuna çapraz okuma izni verilmez; kapsamı belirlenmiş veli/koç görünümü ayrıca uygulanmalıdır.
 - Başka bir Supabase projesi kullanmak için `VITE_SUPABASE_URL` ve `VITE_SUPABASE_PUBLISHABLE_KEY` ortam değişkenlerini tanımlayın.
 
