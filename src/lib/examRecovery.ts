@@ -27,3 +27,19 @@ export function isRecoverableExamSession(value: unknown): value is PersistedExam
     typeof candidate.updatedAt === 'string',
   );
 }
+
+export function checkpointFingerprint(snapshot: PersistedExamSession): string {
+  const sortEntries = (value: Record<string, unknown>) =>
+    Object.entries(value).sort(([left], [right]) => left.localeCompare(right));
+  return JSON.stringify({
+    sessionId: snapshot.sessionId,
+    currentIndex: snapshot.currentIndex,
+    answers: sortEntries(snapshot.answers),
+    flagged: sortEntries(snapshot.flagged),
+    secondsLeft: snapshot.secondsLeft,
+    elapsedSeconds: snapshot.elapsedSeconds,
+    questionDurations: sortEntries(snapshot.questionDurations),
+    paused: snapshot.paused,
+    deadlineAt: snapshot.deadlineAt,
+  });
+}
