@@ -96,7 +96,7 @@ export interface BackupValidationResult {
 }
 
 /** Validates and migrates legacy backups without trusting imported publication/review flags. */
-export function validateAndMigrateBackup(input: unknown, current: AppState): BackupValidationResult {
+export function validateAndMigrateBackup(input: unknown, current: AppState, reservedIds: Set<string> = new Set()): BackupValidationResult {
   const issues: IntegrityIssue[] = [];
   if (!isRecord(input)) return { ok: false, issues: [{ path: 'backup', message: 'Yedek dosyası JSON nesnesi olmalı.' }] };
   if (!isRecord(input.profile) || !isRecord(input.topicProgress)) {
@@ -113,7 +113,7 @@ export function validateAndMigrateBackup(input: unknown, current: AppState): Bac
     const itemIssues = validateQuestionStructure(item, `customQuestions[${index}]`);
     issues.push(...itemIssues);
     if (isRecord(item) && typeof item.id === 'string') {
-      if (ids.has(item.id)) issues.push({ path: `customQuestions[${index}].id`, message: `Yinelenen soru kimliği: ${item.id}.` });
+      if (ids.has(item.id) || reservedIds.has(item.id)) issues.push({ path: `customQuestions[${index}].id`, message: `Soru kimliği yineleniyor veya yerleşik soru kimliğiyle çakışıyor: ${item.id}.` });
       ids.add(item.id);
     }
   });
