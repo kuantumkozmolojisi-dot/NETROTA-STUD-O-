@@ -6,7 +6,7 @@ import { SUBJECTS, TOPICS } from '../src/data/topics';
 import { TOPIC_LESSONS } from '../src/data/topic-lessons';
 import { enrichQuestion } from '../src/data/question-quality';
 
-const ALL_QUESTIONS = [...QUESTION_BANK, ...ADVANCED_QUESTIONS].map(enrichQuestion);
+const ALL_QUESTIONS = [...QUESTION_BANK, ...ADVANCED_QUESTIONS, ...EXPANDED_QUESTION_BANK].map(enrichQuestion);
 const failures: string[] = [];
 if (QUESTION_BANK.length < 50) failures.push(`Temel soru havuzu beklenenden az; bulunan: ${QUESTION_BANK.length}.`);
 const seenIds = new Set<string>();
