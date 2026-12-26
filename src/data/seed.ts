@@ -1,4 +1,6 @@
 import type { AppState } from '../types';
+import { normalizeWeeklyHistory } from './metrics';
+import { isAppState, isValidQuestion } from './state';
 
 export const DEFAULT_APP_STATE: AppState = {
   profile: {
@@ -13,15 +15,8 @@ export const DEFAULT_APP_STATE: AppState = {
     usePhotoAvatar: true,
     streakDays: 0,
     totalStudyMinutes: 0,
-    weeklySolvedHistory: [
-      { day: 'Pzt', solved: 0, minutes: 0 },
-      { day: 'Sal', solved: 0, minutes: 0 },
-      { day: 'Çar', solved: 0, minutes: 0 },
-      { day: 'Per', solved: 0, minutes: 0 },
-      { day: 'Cum', solved: 0, minutes: 0 },
-      { day: 'Cmt', solved: 0, minutes: 0 },
-      { day: 'Paz', solved: 0, minutes: 0 },
-    ],
+    lastStudyDate: '',
+    weeklySolvedHistory: normalizeWeeklyHistory(),
     watermarkStyle: 'tiled-pattern',
     watermarkOpacity: 0.09,
     showCornerSeal: true,
@@ -42,28 +37,33 @@ export function loadAppState(): AppState {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_APP_STATE;
-    const parsed = JSON.parse(raw) as Partial<AppState>;
-    return {
+
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return DEFAULT_APP_STATE;
+    const saved = parsed as Partial<AppState>;
+
+    const candidate = {
       ...DEFAULT_APP_STATE,
-      ...parsed,
+      ...saved,
       profile: {
         ...DEFAULT_APP_STATE.profile,
-        ...(parsed.profile ?? {}),
+        ...(saved.profile ?? {}),
+        lastStudyDate: saved.profile?.lastStudyDate ?? '',
+        // Legacy weekday-only data cannot be assigned to a real date safely.
+        weeklySolvedHistory: normalizeWeeklyHistory(saved.profile?.weeklySolvedHistory ?? []),
       },
-      topicProgress: {
-        ...DEFAULT_APP_STATE.topicProgress,
-        ...(parsed.topicProgress ?? {}),
-      },
-      topicNotes: {
-        ...DEFAULT_APP_STATE.topicNotes,
-        ...(parsed.topicNotes ?? {}),
-      },
-      customQuestions: Array.isArray(parsed.customQuestions) ? parsed.customQuestions : [],
-      completedTests: Array.isArray(parsed.completedTests) ? parsed.completedTests : DEFAULT_APP_STATE.completedTests,
-      mockExams: Array.isArray(parsed.mockExams) ? parsed.mockExams : DEFAULT_APP_STATE.mockExams,
-      errorBook: Array.isArray(parsed.errorBook) ? parsed.errorBook : DEFAULT_APP_STATE.errorBook,
-      studyBlocks: Array.isArray(parsed.studyBlocks) ? parsed.studyBlocks : DEFAULT_APP_STATE.studyBlocks,
+      topicProgress: { ...DEFAULT_APP_STATE.topicProgress, ...(saved.topicProgress ?? {}) },
+      topicNotes: { ...DEFAULT_APP_STATE.topicNotes, ...(saved.topicNotes ?? {}) },
+      customQuestions: Array.isArray(saved.customQuestions)
+        ? saved.customQuestions.filter(isValidQuestion)
+        : [],
+      completedTests: Array.isArray(saved.completedTests) ? saved.completedTests : [],
+      mockExams: Array.isArray(saved.mockExams) ? saved.mockExams : [],
+      errorBook: Array.isArray(saved.errorBook) ? saved.errorBook : [],
+      studyBlocks: Array.isArray(saved.studyBlocks) ? saved.studyBlocks : [],
     };
+
+    return isAppState(candidate) ? candidate : DEFAULT_APP_STATE;
   } catch {
     return DEFAULT_APP_STATE;
   }
