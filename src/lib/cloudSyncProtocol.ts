@@ -64,6 +64,10 @@ function readBaseVersion(userId: string): number | null {
   }
 }
 
+export function getLastAcknowledgedVersion(userId: string): number | null {
+  return readBaseVersion(userId);
+}
+
 function writeBaseVersion(userId: string, version: number): void {
   try {
     const current = readBaseVersion(userId);
