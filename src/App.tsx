@@ -20,6 +20,7 @@ import type {
   CompletedTest,
   ExamTrack,
   MockExam,
+  PersistedExamSession,
   NavSection,
   Question,
   ReviewRating,
@@ -70,6 +71,10 @@ export default function App() {
   const [activeNav, setActiveNav] = useState<NavSection>('panel');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [pendingSession, setPendingSession] = useState<ActiveTestSession | null>(null);
+
+  const handlePersistExamSession = useCallback((session: PersistedExamSession | null) => {
+    setState((prev) => ({ ...prev, activeExamSession: session }));
+  }, []);
 
   // Sync theme to <html>
   useEffect(() => {
@@ -229,6 +234,7 @@ export default function App() {
         return {
           ...prev,
           completedTests: [...prev.completedTests, result],
+          activeExamSession: null,
           errorBook: Array.from(existingMap.values()),
           reviewProgress: nextReviewProgress,
           profile: {
@@ -551,6 +557,8 @@ export default function App() {
               allQuestions={allQuestions}
               pendingSession={pendingSession}
               onClearPendingSession={() => setPendingSession(null)}
+              onPersistSession={handlePersistExamSession}
+              sessionStorageKey={`netrota_active_exam_v1:${cloud.user?.id ?? 'guest'}`}
               onFinishTest={handleFinishTest}
               onUpdateWatermark={handleUpdateWatermark}
             />
