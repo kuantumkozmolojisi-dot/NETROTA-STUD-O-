@@ -111,6 +111,7 @@ export default function App() {
   const handleStartPreset = useCallback(
     (preset: TestPreset) => {
       let pool = allQuestions.filter((q) => q.track === preset.track);
+      if (preset.id === 'preset-tyt-fen') pool = pool.filter((q) => ['fizik', 'kimya', 'biyoloji'].includes(q.subject));
       if (preset.subject !== 'karma') {
         const subjPool = pool.filter((q) => q.subject === preset.subject);
         if (subjPool.length > 0) pool = subjPool;
