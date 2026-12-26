@@ -15,7 +15,23 @@ export default defineConfig({
   },
   projects: [
     { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'android-chromium-emulation', use: { ...devices['Pixel 7'] } },
+    { name: 'android-pixel7-emulated', use: { ...devices['Pixel 7'] } },
+    {
+      name: 'android-compact-360-emulated',
+      use: {
+        ...devices['Pixel 7'],
+        viewport: { width: 360, height: 800 },
+        deviceScaleFactor: 2.75,
+      },
+    },
+    {
+      name: 'android-large-412-emulated',
+      use: {
+        ...devices['Pixel 7'],
+        viewport: { width: 412, height: 915 },
+        deviceScaleFactor: 3,
+      },
+    },
   ],
   webServer: {
     command: 'npm run dev -- --host 127.0.0.1',
