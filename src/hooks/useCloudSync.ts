@@ -238,10 +238,10 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
             const reconciled = await syncCloudSnapshot(user.id, localSnapshot);
             if (!active) return;
             clearPendingStateIfUnchanged(user.id, localSnapshot);
-            skipNextUploadRef.current = JSON.stringify(reconciled.state);
-            setState((current) => JSON.stringify(current) === JSON.stringify(reconciled.state)
-              ? current
-              : reconciled.state);
+            if (JSON.stringify(stateRef.current) !== JSON.stringify(reconciled.state)) {
+              skipNextUploadRef.current = JSON.stringify(reconciled.state);
+              setState(reconciled.state);
+            }
             setStatus('Diğer cihazdaki değişiklikler çakışma denetimiyle birleştirildi; geçmiş korunuyor.');
           }).catch((error: unknown) => {
             if (active) setStatus('Canlı eşitleme geçici olarak beklemede; cihazdaki veriler korundu. ' +
