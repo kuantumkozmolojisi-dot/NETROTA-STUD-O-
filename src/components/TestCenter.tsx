@@ -44,6 +44,72 @@ export interface ActiveTestSession {
   mode: 'sinav' | 'alistirma';
 }
 
+const ACTIVE_TEST_STORAGE_KEY = 'netrota_active_test_session_v1';
+
+interface StoredActiveExam {
+  version: 1;
+  session: ActiveTestSession;
+  currentIndex: number;
+  answers: Record<string, number | undefined>;
+  flagged: Record<string, boolean>;
+  secondsLeft: number;
+  elapsedSeconds: number;
+  questionDurations: Record<string, number>;
+}
+
+function loadStoredActiveExam(): StoredActiveExam | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(ACTIVE_TEST_STORAGE_KEY);
+    if (!raw) return null;
+    const value = JSON.parse(raw) as Partial<StoredActiveExam>;
+    const session = value.session;
+    const validQuestions = Array.isArray(session?.questions) &&
+      session.questions.length > 0 &&
+      session.questions.every((question) =>
+        Boolean(question && typeof question.id === 'string' &&
+          Array.isArray(question.options) &&
+          Number.isInteger(question.correctIndex) &&
+          question.correctIndex >= 0 &&
+          question.correctIndex < question.options.length),
+      );
+    const validIndex = Number.isInteger(value.currentIndex) &&
+      (value.currentIndex as number) >= 0 &&
+      (value.currentIndex as number) < (session?.questions.length ?? 0);
+    const validAnswers = Boolean(value.answers) && typeof value.answers === 'object' && !Array.isArray(value.answers) &&
+      Object.values(value.answers ?? {}).every((answer) => answer === undefined || Number.isInteger(answer));
+    const validFlags = Boolean(value.flagged) && typeof value.flagged === 'object' && !Array.isArray(value.flagged) &&
+      Object.values(value.flagged ?? {}).every((flag) => typeof flag === 'boolean');
+    const validDurations = Boolean(value.questionDurations) && typeof value.questionDurations === 'object' && !Array.isArray(value.questionDurations);
+    if (
+      value.version !== 1 ||
+      !session ||
+      typeof session.title !== 'string' ||
+      typeof session.code !== 'string' ||
+      !validQuestions ||
+      !validIndex ||
+      !validAnswers ||
+      !validFlags ||
+      !validDurations ||
+      !Number.isFinite(value.secondsLeft) ||
+      (value.secondsLeft as number) < 0 ||
+      !Number.isFinite(value.elapsedSeconds) ||
+      (value.elapsedSeconds as number) < 0
+    ) {
+      window.localStorage.removeItem(ACTIVE_TEST_STORAGE_KEY);
+      return null;
+    }
+    return value as StoredActiveExam;
+  } catch {
+    try {
+      window.localStorage.removeItem(ACTIVE_TEST_STORAGE_KEY);
+    } catch {
+      // Storage may be disabled by the browser; the test can still run in memory.
+    }
+    return null;
+  }
+}
+
 interface TestCenterProps {
   state: AppState;
   allQuestions: Question[];
@@ -83,17 +149,43 @@ export const TestCenter: React.FC<TestCenterProps> = ({
   const [readingMode, setReadingMode] = useState(false);
   const [readingTextSize, setReadingTextSize] = useState(19);
 
-  // Active exam state
-  const [activeSession, setActiveSession] = useState<ActiveTestSession | null>(null);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [answers, setAnswers] = useState<Record<string, number | undefined>>({});
-  const [flagged, setFlagged] = useState<Record<string, boolean>>({});
-  const [secondsLeft, setSecondsLeft] = useState(0);
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
-  const [questionDurations, setQuestionDurations] = useState<Record<string, number>>({});
-  const [paused, setPaused] = useState(false);
+  // Restore active exam data before rendering so reloads cannot discard answers.
+  const [restoredExam] = useState(() => loadStoredActiveExam());
+  const [activeSession, setActiveSession] = useState<ActiveTestSession | null>(restoredExam?.session ?? null);
+  const [currentIndex, setCurrentIndex] = useState(restoredExam?.currentIndex ?? 0);
+  const [answers, setAnswers] = useState<Record<string, number | undefined>>(restoredExam?.answers ?? {});
+  const [flagged, setFlagged] = useState<Record<string, boolean>>(restoredExam?.flagged ?? {});
+  const [secondsLeft, setSecondsLeft] = useState(restoredExam?.secondsLeft ?? 0);
+  const [elapsedSeconds, setElapsedSeconds] = useState(restoredExam?.elapsedSeconds ?? 0);
+  const [questionDurations, setQuestionDurations] = useState<Record<string, number>>(restoredExam?.questionDurations ?? {});
+  const [paused, setPaused] = useState(Boolean(restoredExam));
+  const [showRestoreNotice, setShowRestoreNotice] = useState(Boolean(restoredExam));
   const [finishedResult, setFinishedResult] = useState<CompletedTest | null>(null);
   const [builderError, setBuilderError] = useState('');
+
+  // Persist the active question, answers and timer at every meaningful change.
+  // Reload restoration is paused so the timer never runs while the student is away.
+  useEffect(() => {
+    try {
+      if (!activeSession || finishedResult) {
+        window.localStorage.removeItem(ACTIVE_TEST_STORAGE_KEY);
+        return;
+      }
+      const snapshot: StoredActiveExam = {
+        version: 1,
+        session: activeSession,
+        currentIndex,
+        answers,
+        flagged,
+        secondsLeft,
+        elapsedSeconds,
+        questionDurations,
+      };
+      window.localStorage.setItem(ACTIVE_TEST_STORAGE_KEY, JSON.stringify(snapshot));
+    } catch {
+      setBuilderError('Sınav oturumu bu cihazda saklanamadı. Tarayıcı depolama alanını kontrol edin.');
+    }
+  }, [activeSession, currentIndex, answers, flagged, secondsLeft, elapsedSeconds, questionDurations, finishedResult]);
 
   // Launch externally triggered session (from Dashboard / Topic Atlas)
   useEffect(() => {
@@ -112,6 +204,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
     setElapsedSeconds(0);
     setQuestionDurations({});
     setPaused(false);
+    setShowRestoreNotice(false);
     setFinishedResult(null);
     setShowPrintPreview(false);
     setReadingMode(false);
@@ -595,7 +688,10 @@ export const TestCenter: React.FC<TestCenterProps> = ({
               {formatTimer(activeSession.mode === 'sinav' ? secondsLeft : elapsedSeconds)}
             </div>
             <button
-              onClick={() => setPaused((p) => !p)}
+              onClick={() => {
+                setPaused((p) => !p);
+                setShowRestoreNotice(false);
+              }}
               className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
               title={paused ? 'Devam Et' : 'Duraklat'}
               aria-label={paused ? 'Devam Et' : 'Duraklat'}
@@ -632,6 +728,12 @@ export const TestCenter: React.FC<TestCenterProps> = ({
             </button>
           </div>
         </div>
+
+        {showRestoreNotice && paused && (
+          <div role="status" className="rounded-lg border border-amber-200 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/30 px-4 py-3 text-xs text-amber-900 dark:text-amber-200">
+            Sayfa yenilendiği için sınav güvenlik amacıyla duraklatıldı. Cevaplarınız ve soru konumunuz korundu; Devam Et düğmesine basarak sürdürebilirsiniz.
+          </div>
+        )}
 
         {readingMode && (
           <div className="max-w-[1100px] mx-auto px-1 pt-3">
