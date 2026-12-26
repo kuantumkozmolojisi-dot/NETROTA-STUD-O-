@@ -1,4 +1,5 @@
 import type { AppState } from '../types';
+import { createInitialReview } from '../learning/engine';
 
 export const DEFAULT_APP_STATE: AppState = {
   profile: {
@@ -45,6 +46,16 @@ export function loadAppState(): AppState {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_APP_STATE;
     const parsed = JSON.parse(raw) as Partial<AppState>;
+    const errorBook = Array.isArray(parsed.errorBook) ? parsed.errorBook : DEFAULT_APP_STATE.errorBook;
+    const reviewProgress = parsed.reviewProgress && typeof parsed.reviewProgress === 'object'
+      ? { ...parsed.reviewProgress }
+      : {};
+    // Existing unresolved mistakes become review tasks during migration.
+    errorBook.filter((entry) => !entry.resolved).forEach((entry) => {
+      if (!reviewProgress[entry.questionId]) {
+        reviewProgress[entry.questionId] = createInitialReview(entry.questionId);
+      }
+    });
     return {
       ...DEFAULT_APP_STATE,
       ...parsed,
@@ -60,14 +71,12 @@ export function loadAppState(): AppState {
         ...DEFAULT_APP_STATE.topicNotes,
         ...(parsed.topicNotes ?? {}),
       },
-      reviewProgress: parsed.reviewProgress && typeof parsed.reviewProgress === 'object'
-        ? parsed.reviewProgress
-        : {},
+      reviewProgress,
       customQuestions: Array.isArray(parsed.customQuestions) ? parsed.customQuestions : [],
       questionReviews: parsed.questionReviews && typeof parsed.questionReviews === 'object' ? parsed.questionReviews : {},
       completedTests: Array.isArray(parsed.completedTests) ? parsed.completedTests : DEFAULT_APP_STATE.completedTests,
       mockExams: Array.isArray(parsed.mockExams) ? parsed.mockExams : DEFAULT_APP_STATE.mockExams,
-      errorBook: Array.isArray(parsed.errorBook) ? parsed.errorBook : DEFAULT_APP_STATE.errorBook,
+      errorBook,
       studyBlocks: Array.isArray(parsed.studyBlocks) ? parsed.studyBlocks : DEFAULT_APP_STATE.studyBlocks,
     };
   } catch {
