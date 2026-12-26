@@ -84,16 +84,16 @@ export function useCloudSync(
     const client = supabase;
     const userId = user.id;
     const job = saveQueueRef.current.then(async () => {
-      const { data: authData, error: authError } = await client.auth.getUser();
-      if (authError || authData.user?.id !== userId) {
-        throw new Error('Oturum değişti; önceki hesaba ait veri yeni hesaba gönderilmedi.');
-      }
       const changeId = crypto.randomUUID();
-      const save = async (expectedVersion: number, payload: AppState, resolves?: string) => {
+      const save = async (expectedVersion: number, payload: AppState, writeChangeId: string, resolves?: string) => {
+        const { data: authData, error: authError } = await client.auth.getUser();
+        if (authError || authData.user?.id !== userId) {
+          throw new Error('Oturum değişti; önceki hesaba ait veri yeni hesaba gönderilmedi.');
+        }
         const { data, error } = await client.rpc('netrota_save_studio_state', {
           p_expected_version: expectedVersion,
           p_app_state: payload,
-          p_change_id: changeId,
+          p_change_id: writeChangeId,
           p_device_id: getDeviceId(),
           p_resolves_change_id: resolves ?? null,
         });
@@ -107,7 +107,7 @@ export function useCloudSync(
         };
       };
 
-      let result = await save(versionRef.current, snapshot, resolvesChangeId);
+      let result = await save(versionRef.current, snapshot, changeId, resolvesChangeId);
       if (result.saved) {
         versionRef.current = result.version ?? versionRef.current;
         setStatus('Değişiklikler sürümlü olarak buluta kaydedildi.');
@@ -121,14 +121,15 @@ export function useCloudSync(
       const merged = mergeAppStates(snapshot, remote);
       const staleChangeId = changeId;
       versionRef.current = result.current_version ?? versionRef.current;
-      saveAppState(merged);
-      setState(merged);
-      result = await save(versionRef.current, merged, staleChangeId);
+      const retryChangeId = crypto.randomUUID();
+      result = await save(versionRef.current, merged, retryChangeId, staleChangeId);
       if (!result.saved) {
         setStatus('Senkronizasyon çakışması arşivlendi. Yerel ve bulut kopyaları korundu; yeniden eşitleme gerekli.');
         throw new Error('Eş zamanlı cihaz değişikliği nedeniyle otomatik birleştirme tamamlanamadı.');
       }
       versionRef.current = result.version ?? versionRef.current;
+      saveAppState(merged);
+      setState(merged);
       setStatus('Cihazlar arası değişiklikler birleştirildi; iki özgün sürüm de kurtarma geçmişinde saklandı.');
     });
     saveQueueRef.current = job.catch(() => undefined);
@@ -203,7 +204,8 @@ export function useCloudSync(
         versionRef.current = 0;
         const localBelongsToAccount = !state.profile.email ||
           state.profile.email.trim().toLowerCase() === (user.email ?? '').trim().toLowerCase();
-        const initialState = localBelongsToAccount ? state : { ...DEFAULT_APP_STATE, profile: { ...DEFAULT_APP_STATE.profile } };
+        const sourceState = localBelongsToAccount ? state : DEFAULT_APP_STATE;
+        const initialState = { ...sourceState, profile: { ...sourceState.profile } };
         initialState.profile.email = user.email ?? initialState.profile.email;
         saveAppState(initialState);
         setState(initialState);
