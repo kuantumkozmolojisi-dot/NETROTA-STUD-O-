@@ -56,7 +56,7 @@ export function enrichQuestion(question: Question): Question {
       status: 'needs-review',
       note: 'Eski içerik: doğru cevap, açıklama ve kaynak künyesi bağımsız olarak doğrulanmalı.',
     },
-    reviewStatus: question.reviewStatus ?? (question.isCustom ? 'pending' : 'approved'),
+    reviewStatus: question.reviewStatus ?? 'pending',
   };
 }
 
