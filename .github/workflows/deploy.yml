@@ -2,7 +2,7 @@ name: Deploy NetRota Studio to GitHub Pages
 
 on:
   push:
-    branches: ['main']
+    branches: ['main', 'feature/exam-blueprints-question-bank']
   pull_request:
     branches: ['main']
   workflow_dispatch:
@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   verify:
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/feature/exam-blueprints-question-bank')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -33,7 +33,7 @@ jobs:
         run: npm run build
 
   build:
-    if: github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
