@@ -16,7 +16,7 @@ function mergeRows<T extends object>(local: T[], remote: T[], key: keyof T): T[]
   return [...merged.values()];
 }
 
-function mergeExamSession(local: PersistedExamSession | null, remote: PersistedExamSession | null) {
+export function mergeExamSessions(local: PersistedExamSession | null, remote: PersistedExamSession | null) {
   if (!local) return remote;
   if (!remote) return local;
   if (local.sessionId !== remote.sessionId) {
@@ -35,6 +35,7 @@ function mergeExamSession(local: PersistedExamSession | null, remote: PersistedE
         .map((id) => [id, Math.max(remote.questionDurations[id] ?? 0, local.questionDurations[id] ?? 0)]),
     ),
     secondsLeft: Math.min(local.secondsLeft, remote.secondsLeft),
+    elapsedSeconds: Math.max(local.elapsedSeconds, remote.elapsedSeconds),
     deadlineAt: local.deadlineAt && remote.deadlineAt
       ? Math.min(local.deadlineAt, remote.deadlineAt)
       : local.deadlineAt ?? remote.deadlineAt,
@@ -73,7 +74,7 @@ export function mergeAppStates(local: AppState, remote: AppState): AppState {
     studyBlocks: mergeRows(local.studyBlocks as unknown as Row[], remote.studyBlocks as unknown as Row[], 'id') as unknown as AppState['studyBlocks'],
     completedExamSessionIds: [...new Set([...(remote.completedExamSessionIds ?? []), ...(local.completedExamSessionIds ?? [])])],
     activeExamSession: (() => {
-      const mergedSession = mergeExamSession(local.activeExamSession, remote.activeExamSession);
+      const mergedSession = mergeExamSessions(local.activeExamSession, remote.activeExamSession);
       const clearTimes = [local.activeExamSessionClearedAt, remote.activeExamSessionClearedAt]
         .filter((value): value is string => Boolean(value))
         .map((value) => Date.parse(value));
