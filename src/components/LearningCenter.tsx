@@ -187,7 +187,7 @@ export const LearningCenter: React.FC<LearningCenterProps> = ({
   const flashcards = useMemo(() => {
     const incorrectOrder = new Map(state.errorBook.map((entry, index) => [entry.questionId, index]));
     return allQuestions
-      .filter((question) => question.track === state.profile.targetExam)
+      .filter((question) => question.reviewStatus === 'approved' && question.track === state.profile.targetExam)
       .sort((a, b) => {
         const aWrong = incorrectOrder.has(a.id) ? 0 : 1;
         const bWrong = incorrectOrder.has(b.id) ? 0 : 1;
