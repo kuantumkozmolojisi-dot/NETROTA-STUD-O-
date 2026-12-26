@@ -23,6 +23,8 @@ import { EXAM_TRACK_INFO, SUBJECT_MAP, SUBJECTS } from '../data/topics';
 import { AvatarDisplay } from './BrandMark';
 import { NetRotaCornerSeal, NetRotaWatermark } from './NetRotaWatermark';
 import studentAvatar from '../assets/images/netrota_student_avatar_1797769861274.jpg';
+import { isAppState } from '../data/state';
+import { normalizeWeeklyHistory } from '../data/metrics';
 
 interface UserPanelProps {
   state: AppState;
@@ -38,6 +40,7 @@ interface UserPanelProps {
   onCloudSignIn: (email: string, password: string) => Promise<void>;
   onCloudSignUp: (email: string, password: string) => Promise<void>;
   onCloudSignOut: () => Promise<void>;
+  onCloudPasswordReset: (email: string) => Promise<void>;
   onCloudSync: () => Promise<void>;
 }
 
@@ -55,6 +58,7 @@ export const UserPanel: React.FC<UserPanelProps> = ({
   onCloudSignIn,
   onCloudSignUp,
   onCloudSignOut,
+  onCloudPasswordReset,
   onCloudSync,
 }) => {
   const { profile, customQuestions } = state;
@@ -72,7 +76,7 @@ export const UserPanel: React.FC<UserPanelProps> = ({
   const [qDiff, setQDiff] = useState<Difficulty>('Orta');
   const [qStem, setQStem] = useState('');
   const [qOpts, setQOpts] = useState(['', '', '', '', '']);
-  const [qCorrect, setQCorrect] = useState(0);
+  const [qCorrect, setQCorrect] = useState<number | null>(null);
   const [qExp, setQExp] = useState('');
 
   const showToast = (msg: string) => {
@@ -88,6 +92,14 @@ export const UserPanel: React.FC<UserPanelProps> = ({
       showToast('Lütfen soru metnini ve en az 4 seçeneği doldurun.');
       return;
     }
+    if (qCorrect === null || !validOptionIndexes.includes(qCorrect)) {
+      showToast('Soruyu kaydetmeden önce doğru cevabı açıkça işaretleyin.');
+      return;
+    }
+    if (new Set(validOpts.map((option) => option.toLocaleLowerCase('tr-TR'))).size !== validOpts.length) {
+      showToast('Seçenekler birbirinden farklı olmalıdır.');
+      return;
+    }
     const newQ: Question = {
       id: `q-custom-${Date.now()}`,
       track: qTrack,
@@ -96,7 +108,7 @@ export const UserPanel: React.FC<UserPanelProps> = ({
       difficulty: qDiff,
       stem: qStem.trim(),
       options: validOpts,
-      correctIndex: Math.max(0, validOptionIndexes.indexOf(qCorrect)),
+      correctIndex: validOptionIndexes.indexOf(qCorrect),
       explanation: qExp.trim() || 'Bu soru kullanıcı tarafından NetRota Studio soru bankasına eklendi.',
       isCustom: true,
     };
@@ -104,6 +116,7 @@ export const UserPanel: React.FC<UserPanelProps> = ({
     setQStem('');
     setQTopic('');
     setQOpts(['', '', '', '', '']);
+    setQCorrect(null);
     setQExp('');
     showToast('Soru NetRota Studio soru bankasına eklendi.');
   };
@@ -119,6 +132,17 @@ export const UserPanel: React.FC<UserPanelProps> = ({
       setCloudPassword('');
     } catch (error) {
       setCloudFeedback(error instanceof Error ? error.message : 'Kimlik doğrulama başarısız.');
+    }
+  };
+
+  const handleCloudPasswordReset = async () => {
+    setCloudFeedback('');
+    try {
+      if (!cloudEmail.trim()) throw new Error('Önce e-posta adresinizi girin.');
+      await onCloudPasswordReset(cloudEmail.trim());
+      setCloudFeedback('Sıfırlama bağlantısı gönderilmişse e-posta kutunuza ulaşacaktır.');
+    } catch (error) {
+      setCloudFeedback(error instanceof Error ? error.message : 'Parola sıfırlama isteği başarısız.');
     }
   };
 
@@ -157,13 +181,27 @@ export const UserPanel: React.FC<UserPanelProps> = ({
     const reader = new FileReader();
     reader.onload = () => {
       try {
-        const parsed = JSON.parse(String(reader.result)) as AppState;
-        const valid = parsed && typeof parsed === 'object' && parsed.profile && typeof parsed.profile === 'object' && parsed.topicProgress && typeof parsed.topicProgress === 'object' && parsed.topicNotes && typeof parsed.topicNotes === 'object' && Array.isArray(parsed.customQuestions) && Array.isArray(parsed.completedTests) && Array.isArray(parsed.mockExams) && Array.isArray(parsed.errorBook) && Array.isArray(parsed.studyBlocks);
-        if (valid) {
-          onImportState({ ...parsed, profile: { ...state.profile, ...parsed.profile } });
-          showToast('Yedek dosyası başarıyla yüklendi.');
+        const parsed: unknown = JSON.parse(String(reader.result));
+        const candidate = parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+          ? {
+              ...parsed,
+              profile: {
+                ...(parsed as Partial<AppState>).profile,
+                lastStudyDate: (parsed as Partial<AppState>).profile?.lastStudyDate ?? '',
+                weeklySolvedHistory: normalizeWeeklyHistory(
+                  (parsed as Partial<AppState>).profile?.weeklySolvedHistory ?? [],
+                ),
+              },
+            }
+          : parsed;
+        if (isAppState(candidate)) {
+          onImportState({
+            ...candidate,
+            profile: { ...state.profile, ...candidate.profile },
+          });
+          showToast('Yedek dosyası doğrulandı ve başarıyla yüklendi.');
         } else {
-          showToast('Geçersiz yedek dosyası formatı.');
+          showToast('Yedek dosyası bozuk veya desteklenmeyen formatta. Mevcut veriler korunmuştur.');
         }
       } catch {
         showToast('Dosya okunamadı. Lütfen geçerli bir JSON dosyası seçin.');
@@ -546,14 +584,16 @@ export const UserPanel: React.FC<UserPanelProps> = ({
               className="w-full text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
             />
             <div className="space-y-2">
+              <p className="text-xs text-slate-500 dark:text-slate-400">Doğru cevabın yanındaki daireyi seçin. Seçim yapılmadan soru kaydedilmez.</p>
               {qOpts.map((val, idx) => (
                 <div key={idx} className="flex items-center gap-2">
                   <input
                     type="radio"
                     name="correct-opt"
                     checked={qCorrect === idx}
+                    disabled={!val.trim()}
                     onChange={() => setQCorrect(idx)}
-                    className="accent-emerald-600"
+                    className="accent-emerald-600 disabled:opacity-30"
                     title="Doğru şık"
                   />
                   <span className="font-mono text-xs font-semibold w-5 text-slate-600 dark:text-slate-300">
@@ -660,6 +700,7 @@ export const UserPanel: React.FC<UserPanelProps> = ({
                 <div className="sm:col-span-2 flex flex-wrap gap-2">
                   <button type="submit" disabled={cloudBusy} className="px-4 py-2 text-xs font-medium rounded-lg bg-blue-700 text-white disabled:opacity-50">{cloudBusy ? 'İşleniyor…' : 'Giriş yap'}</button>
                   <button type="button" disabled={cloudBusy} onClick={() => void handleCloudAuth('signup')} className="px-4 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 disabled:opacity-50">Yeni hesap oluştur</button>
+                  <button type="button" disabled={cloudBusy} onClick={() => void handleCloudPasswordReset()} className="px-4 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 disabled:opacity-50">Parolamı unuttum</button>
                 </div>
               </form>
             )}
