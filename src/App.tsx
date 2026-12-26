@@ -77,6 +77,9 @@ export default function App() {
       ...prev,
       activeExamSession: session,
       activeExamSessionClearedAt: session ? prev.activeExamSessionClearedAt : new Date().toISOString(),
+      completedExamSessionIds: session || !prev.activeExamSession
+        ? prev.completedExamSessionIds
+        : [...new Set([...prev.completedExamSessionIds, prev.activeExamSession.sessionId])],
     }));
   }, []);
 
