@@ -73,7 +73,11 @@ export default function App() {
   const [pendingSession, setPendingSession] = useState<ActiveTestSession | null>(null);
 
   const handlePersistExamSession = useCallback((session: PersistedExamSession | null) => {
-    setState((prev) => ({ ...prev, activeExamSession: session }));
+    setState((prev) => ({
+      ...prev,
+      activeExamSession: session,
+      activeExamSessionClearedAt: session ? prev.activeExamSessionClearedAt : new Date().toISOString(),
+    }));
   }, []);
 
   // Sync theme to <html>
