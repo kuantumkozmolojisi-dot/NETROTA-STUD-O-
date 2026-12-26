@@ -576,6 +576,36 @@ QUESTION_BANK[0] = {
 
 QUESTION_BANK.push(...EXPANSION_QUESTIONS, ...AUTHOR_WORK_QUESTIONS);
 
+// Keep answer-position frequencies balanced per exam track without changing
+// the wording or correctness of any option. The ordering is deterministic,
+// so saved answer indices remain stable between sessions and page reloads.
+function balanceAnswerPositions(questions: Question[]): void {
+  const seen = new Map<string, number>();
+
+  for (const question of questions) {
+    const optionCount = question.options.length;
+    if (optionCount < 2 || !Number.isInteger(question.correctIndex) ||
+        question.correctIndex < 0 || question.correctIndex >= optionCount) {
+      continue;
+    }
+
+    const group = `${question.track}:${optionCount}`;
+    const position = seen.get(group) ?? 0;
+    const targetIndex = position % optionCount;
+    seen.set(group, position + 1);
+
+    if (question.correctIndex === targetIndex) continue;
+
+    const options = [...question.options];
+    [options[question.correctIndex], options[targetIndex]] =
+      [options[targetIndex], options[question.correctIndex]];
+    question.options = options;
+    question.correctIndex = targetIndex;
+  }
+}
+
+balanceAnswerPositions(QUESTION_BANK);
+
 // Fix q-tyt-mat-5 correct answer index carefully (2*13 + 7 = 33 -> index 2)
 const q5Idx = QUESTION_BANK.findIndex((q) => q.id === 'q-tyt-mat-5');
 if (q5Idx !== -1) {
