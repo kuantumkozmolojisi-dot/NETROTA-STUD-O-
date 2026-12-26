@@ -124,6 +124,8 @@ export function getSectionQuestions(
 ): Question[] {
   const matches = questions.filter((question) =>
     question.track === track &&
+    question.reviewStatus === 'approved' &&
+    !question.isCustom &&
     question.subject === section.subject &&
     (!section.topicIds?.length || (question.topicId !== undefined && section.topicIds.includes(question.topicId)))
   );
