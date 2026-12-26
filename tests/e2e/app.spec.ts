@@ -22,7 +22,7 @@ test('main modules and account backup screen open without errors', async ({ page
   await page.getByRole('button', { name: 'Yedek & Rapor' }).click();
   await expect(page.getByText('Supabase Bulut Yedekleme')).toBeVisible();
   await expect(page.getByLabel('E-posta adresi')).toBeVisible();
-  await expect(page.getByLabel('Parola')).toBeVisible();
+  await expect(page.getByLabel('Parola', { exact: true })).toBeVisible();
 });
 
 test('exam answers and question position survive a page reload', async ({ page }) => {
@@ -44,7 +44,7 @@ test('exam answers and question position survive a page reload', async ({ page }
   await page.reload();
   await openNav(page, 'Test Merkezi');
   await expect(page.getByText(/Soru 2\s*\//)).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Devam Et' })).toBeVisible();
+  await expect(page.locator('button[title="Devam Et"]')).toBeVisible();
 
   const savedAnswers = await page.evaluate(() => {
     const raw = localStorage.getItem('netrota_active_test_session_v1');
@@ -79,7 +79,7 @@ test('real Supabase login and manual cloud sync (requires a dedicated test accou
   await openNav(page, 'Kullanıcı Paneli');
   await page.getByRole('button', { name: 'Yedek & Rapor' }).click();
   await page.getByLabel('E-posta adresi').fill(email as string);
-  await page.getByLabel('Parola').fill(password as string);
+  await page.getByLabel('Parola', { exact: true }).fill(password as string);
   await page.getByRole('button', { name: 'Hesabıma gir' }).click();
 
   await expect(page.getByText(email as string, { exact: true })).toBeVisible({ timeout: 20000 });
