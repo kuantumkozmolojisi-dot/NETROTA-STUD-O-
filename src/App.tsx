@@ -178,6 +178,7 @@ export default function App() {
       setState((prev) => {
         const today = localDateKey();
         const existingMap = new Map(prev.errorBook.map((e) => [e.questionId, e]));
+        const wrongIds = new Set(wrongList.map((item) => item.questionId));
         wrongList.forEach(({ questionId, selectedIndex }) => {
           const prevEntry = existingMap.get(questionId);
           existingMap.set(questionId, {
@@ -189,6 +190,22 @@ export default function App() {
             resolved: false,
             attempts: (prevEntry?.attempts ?? 0) + 1,
           });
+        });
+
+        const nextReviewProgress = { ...prev.reviewProgress };
+        result.questionIds.forEach((questionId) => {
+          const wasAnsweredCorrectly = result.answers[questionId] !== undefined && !wrongIds.has(questionId);
+          if (!wasAnsweredCorrectly) return;
+          const previousError = existingMap.get(questionId);
+          if (previousError && !previousError.resolved) {
+            existingMap.set(questionId, { ...previousError, resolved: true });
+          }
+          if (nextReviewProgress[questionId]) {
+            nextReviewProgress[questionId] = rateReview(nextReviewProgress[questionId], questionId, 'good');
+          }
+        });
+        wrongList.forEach(({ questionId }) => {
+          nextReviewProgress[questionId] = rateReview(nextReviewProgress[questionId], questionId, 'again');
         });
 
         const todayLabel = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'][new Date().getDay()];
@@ -206,10 +223,7 @@ export default function App() {
           ...prev,
           completedTests: [...prev.completedTests, result],
           errorBook: Array.from(existingMap.values()),
-          reviewProgress: wrongList.reduce((map, item) => {
-            map[item.questionId] = rateReview(map[item.questionId], item.questionId, 'again');
-            return map;
-          }, { ...prev.reviewProgress }),
+          reviewProgress: nextReviewProgress,
           profile: {
             ...prev.profile,
             totalStudyMinutes:
@@ -219,7 +233,7 @@ export default function App() {
         };
       });
     },
-    [],
+    [allQuestions],
   );
 
   const handleRateReview = useCallback((questionId: string, rating: ReviewRating) => {
