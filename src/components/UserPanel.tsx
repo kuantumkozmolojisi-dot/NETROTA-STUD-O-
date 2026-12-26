@@ -20,7 +20,7 @@ import type {
   WatermarkStyle,
 } from '../types';
 import { EXAM_TRACK_INFO, SUBJECT_MAP, SUBJECTS } from '../data/topics';
-import { isQuestionPublishable, validateAndMigrateBackup, validateQuestionStructure } from '../data/question-integrity';
+import { isQuestionPublishable, validateAndMigrateBackup } from '../data/question-integrity';
 import { AvatarDisplay } from './BrandMark';
 import { NetRotaCornerSeal, NetRotaWatermark } from './NetRotaWatermark';
 import studentAvatar from '../assets/images/netrota_student_avatar_1797769861274.jpg';
@@ -245,9 +245,11 @@ export const UserPanel: React.FC<UserPanelProps> = ({
   };
 
   const handleExportJSON = () => {
-    const integrityIssues = state.customQuestions.flatMap((question, index) => validateQuestionStructure(question, `customQuestions[${index}]`));
-    if (integrityIssues.length) {
-      showToast(`Yedek dışa aktarılamadı: ${integrityIssues.length} veri bütünlüğü sorunu var.`);
+    const reservedIds = new Set(allQuestions.filter((question) => !question.isCustom).map((question) => question.id));
+    const integrity = validateAndMigrateBackup(state, state, reservedIds);
+    if (!integrity.ok) {
+      const issue = integrity.issues[0];
+      showToast(`Yedek dışa aktarılamadı: ${issue?.path ?? 'veri'} — ${issue?.message ?? 'veri bütünlüğü sorunu'}`);
       return;
     }
     const blob = new Blob([JSON.stringify({ ...state, backupVersion: 2 }, null, 2)], { type: 'application/json' });
