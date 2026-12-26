@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { DEFAULT_APP_STATE } from '../src/data/seed';
-import { mergeAppStates } from '../src/lib/syncMerge';
+import { mergeAppStates, mergeExamSessions } from '../src/lib/syncMerge';
+import { checkpointFingerprint } from '../src/lib/examRecovery';
 import { isRecoverableExamSession, remainingExamSeconds, safeQuestionIndex } from '../src/lib/examRecovery';
 import type { PersistedExamSession } from '../src/types';
 
@@ -35,6 +36,11 @@ const checkpoint: PersistedExamSession = {
   updatedAt: new Date(1_000_000).toISOString(),
 };
 assert.equal(remainingExamSeconds(checkpoint, 955_000), 45);
+const remoteCheckpoint = { ...checkpoint, currentIndex: 1, answers: { q2: 1 }, updatedAt: new Date(1_001_000).toISOString() };
+const combinedCheckpoint = mergeExamSessions(checkpoint, remoteCheckpoint)!;
+assert.deepEqual(combinedCheckpoint.answers, { q1: 2, q2: 1 });
+assert.equal(combinedCheckpoint.currentIndex, 1);
+assert.notEqual(checkpointFingerprint(combinedCheckpoint), checkpointFingerprint(checkpoint));
 assert.equal(remainingExamSeconds({ ...checkpoint, paused: true }, 955_000), 120);
 assert.equal(safeQuestionIndex(checkpoint.currentIndex, 2), 1);
 assert.equal(isRecoverableExamSession(checkpoint), true);
