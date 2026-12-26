@@ -604,8 +604,6 @@ function balanceAnswerPositions(questions: Question[]): void {
   }
 }
 
-balanceAnswerPositions(QUESTION_BANK);
-
 // Fix q-tyt-mat-5 correct answer index carefully (2*13 + 7 = 33 -> index 2)
 const q5Idx = QUESTION_BANK.findIndex((q) => q.id === 'q-tyt-mat-5');
 if (q5Idx !== -1) {
@@ -614,6 +612,8 @@ if (q5Idx !== -1) {
     correctIndex: 2,
   };
 }
+
+balanceAnswerPositions(QUESTION_BANK);
 
 export const TEST_PRESETS: TestPreset[] = [
   {
