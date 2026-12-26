@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -97,6 +97,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
   const [paused, setPaused] = useState(false);
   const [finishedResult, setFinishedResult] = useState<CompletedTest | null>(null);
   const [builderError, setBuilderError] = useState('');
+  const finishGuardRef = useRef(false);
   const customPool = useMemo(() => allQuestions.filter((question) =>
     question.reviewStatus === 'approved' &&
     !question.isCustom &&
@@ -208,6 +209,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
   }, [pendingSession, onClearPendingSession]);
 
   const startSession = (session: ActiveTestSession) => {
+    finishGuardRef.current = false;
     setActiveSession(session);
     setSessionId(crypto.randomUUID());
     setDeadlineAt(session.mode === 'sinav' ? Date.now() + session.durationMinutes * 60_000 : null);
@@ -339,7 +341,8 @@ export const TestCenter: React.FC<TestCenterProps> = ({
   }, [readingMode]);
 
   const finishCurrentTest = () => {
-    if (!activeSession) return;
+    if (!activeSession || finishGuardRef.current) return;
+    finishGuardRef.current = true;
     let correct = 0;
     let wrong = 0;
     let blank = 0;
@@ -393,23 +396,23 @@ export const TestCenter: React.FC<TestCenterProps> = ({
     if (!activeSession || finishedResult || paused || showPrintPreview) return;
     const activeQuestionId = activeSession.questions[currentIndex]?.id;
     const id = window.setInterval(() => {
-      setElapsedSeconds((prev) => prev + 1);
+      if (activeSession.mode === 'alistirma') {
+        setElapsedSeconds((prev) => prev + 1);
+      }
       if (activeQuestionId) {
         setQuestionDurations((prev) => ({
           ...prev,
           [activeQuestionId]: (prev[activeQuestionId] ?? 0) + 1,
         }));
       }
-      setSecondsLeft((prev) => {
-        const next = activeSession.mode === 'sinav' && deadlineAt
-          ? Math.max(0, Math.ceil((deadlineAt - Date.now()) / 1000))
-          : Math.max(0, prev - 1);
-        if (activeSession.mode === 'sinav') {
-          setElapsedSeconds(Math.max(0, activeSession.durationMinutes * 60 - next));
-          if (next === 0) window.clearInterval(id);
-        }
-        return next;
-      });
+      if (activeSession.mode === 'sinav' && deadlineAt) {
+        const next = Math.max(0, Math.ceil((deadlineAt - Date.now()) / 1000));
+        setSecondsLeft(next);
+        setElapsedSeconds(Math.max(0, activeSession.durationMinutes * 60 - next));
+        if (next === 0) window.clearInterval(id);
+      } else {
+        setSecondsLeft((prev) => Math.max(0, prev - 1));
+      }
     }, 1000);
     return () => window.clearInterval(id);
   }, [activeSession, finishedResult, paused, showPrintPreview, currentIndex, deadlineAt]);
