@@ -16,6 +16,18 @@
 - **Haftalık Program & Pomodoro:** Günlük çalışma blokları planlayıcı ve sesli uyarı destekli odak zamanlayıcı.
 - **Kullanıcı Paneli:** Profil ve rol görünümü (`Öğrenci / Veli / Koç`), açık/koyu tema, canlı damga önizleme, özel soru ekleme, JSON yedekleme/geri yükleme ve yazdırılabilir gelişim raporu.
 
+## Genişletilmiş soru havuzu ve sınav simülasyonları
+
+Soru bankası, TYT / AYT / LGS / KPSS için ek özgün sorular ve konu etiketleriyle genişletilmiştir. Yeni soru kayıtları mevcut soru modeliyle aynı alanları kullanır; soru denetimi artık başlangıç ve ilave havuzları birlikte tarar.
+
+- Test oluşturucu sınav, ders, konu ve zorluk filtrelerini birlikte destekler.
+- TYT (120 soru / 165 dk), AYT (160 soru / 180 dk), LGS sözel (50 soru / 75 dk) ve LGS sayısal (40 soru / 80 dk) şablonları eklenmiştir.
+- KPSS Genel Yetenek–Genel Kültür simülasyonu 120 soru / 130 dakika olarak yapılandırılmıştır. Genel Yetenek ve Genel Kültür toplamları korunur; alt ders dağılımı uygulamada çalışma şablonu olarak gösterilir.
+- Tam denemeler, bir dersin soru kotası eksikse başlatılmaz. Ekran her dersteki mevcut / gerekli soru sayısını gösterir; böylece kısa bir test tam deneme gibi sunulmaz.
+- Yeni soru ve konu verileri için `npm run audit:questions` denetimi çalıştırılır.
+
+Eklenen sorular özgün çalışma içeriğidir; resmî ÖSYM veya MEB sorusu oldukları iddia edilmez. Sınav dağılım şablonları yayımlanan sınav yapısını referans alır; özellikle KPSS alt ders ağırlıkları oturumlara göre değişebileceğinden sabit resmî kota olarak yorumlanmamalıdır.
+
 ## GitHub Pages ile Yayınlama
 
 Bu proje `vite.config.ts` içinde `base: './'` ayarı ve `.github/workflows/deploy.yml` iş akışı ile **GitHub Pages** yayınına hazırdır:
