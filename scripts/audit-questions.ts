@@ -1,8 +1,10 @@
 import { QUESTION_BANK } from '../src/data/questions';
+import { ADVANCED_QUESTIONS } from '../src/data/advanced-questions';
 import { SUBJECTS, TOPICS } from '../src/data/topics';
 
+const ALL_QUESTIONS = [...QUESTION_BANK, ...ADVANCED_QUESTIONS];
 const failures: string[] = [];
-if (QUESTION_BANK.length !== 50) failures.push(`Soru havuzu 50 soru olmalı; bulunan: ${QUESTION_BANK.length}.`);
+if (QUESTION_BANK.length < 50) failures.push(`Temel soru havuzu beklenenden az; bulunan: ${QUESTION_BANK.length}.`);
 const seenIds = new Set<string>();
 const seenStems = new Map<string, string>();
 const topicMap = new Map(TOPICS.map((topic) => [topic.id, topic] as const));
@@ -10,7 +12,7 @@ const subjectMap = new Map(SUBJECTS.map((subject) => [subject.id, subject] as co
 const validTracks = new Set(['YKS-TYT', 'YKS-AYT', 'LGS', 'KPSS']);
 const validSubjects = new Set(['matematik', 'turkce', 'fizik', 'kimya', 'biyoloji', 'tarih', 'cografya', 'edebiyat', 'ingilizce']);
 
-for (const question of QUESTION_BANK) {
+for (const question of ALL_QUESTIONS) {
   const label = question.id || '(id yok)';
   if (!question.id || seenIds.has(question.id)) failures.push(`${label}: soru kimliği boş veya tekrar ediyor.`);
   seenIds.add(question.id);
@@ -47,12 +49,35 @@ for (const question of QUESTION_BANK) {
     if (question.optionExplanations.some((note) => !note.trim())) failures.push(`${label}: boş seçenek açıklaması var.`);
   }
 
-  const normalizedStem = question.stem.trim().replace(/\\s+/g, ' ').toLocaleLowerCase('tr-TR');
+  const normalizedStem = question.stem.trim().replace(/\s+/g, ' ').toLocaleLowerCase('tr-TR');
   const earlier = seenStems.get(normalizedStem);
   if (earlier) failures.push(`${label}: ${earlier} ile aynı soru kökü.`);
   else seenStems.set(normalizedStem, label);
 
   if (question.passage && question.passage.trim().length < 30) failures.push(`${label}: bağlam metni olağandışı kısa.`);
+
+  if (question.learningOutcomes?.some((outcome) => !outcome.trim())) failures.push(`${label}: boş kazanım etiketi var.`);
+  if (question.source && (!question.source.title.trim() || !question.source.publisher.trim() || !question.source.note.trim())) {
+    failures.push(`${label}: kaynak künyesinde başlık, yayıncı veya not eksik.`);
+  }
+  if (question.reviewStatus === 'pending' && (!question.source?.url || !question.explanationSteps || question.explanationSteps.length < 2)) {
+    failures.push(`${label}: editör kuyruğu için kaynak URL'si ve en az iki çözüm adımı gerekli.`);
+  }
+  if (question.visual?.kind === 'table') {
+    if (!question.visual.columns.length || question.visual.rows.some((row) => row.length !== question.visual?.columns.length)) {
+      failures.push(`${label}: tablo sütun/satır yapısı tutarsız.`);
+    }
+  } else if (question.visual?.kind === 'line') {
+    if (question.visual.series.some((series) => series.values.length !== question.visual?.labels.length)) {
+      failures.push(`${label}: çizgi grafik veri sayısı etiket sayısıyla uyuşmuyor.`);
+    }
+  } else if (question.visual?.kind === 'bar') {
+    if (question.visual.values.length !== question.visual.labels.length) failures.push(`${label}: sütun grafik veri sayısı etiket sayısıyla uyuşmuyor.`);
+  } else if (question.visual?.kind === 'map') {
+    if (question.visual.markers.some((point) => point.x < 0 || point.x > 100 || point.y < 0 || point.y > 100)) {
+      failures.push(`${label}: harita işaretçisi görünür alanın dışında.`);
+    }
+  }
 }
 
 // Independently recompute the numerical questions added in this pass.
@@ -63,7 +88,7 @@ const mathChecks = [
   { id: 'q-tyt-mat-10', expected: '43⅓', value: ((240 * (1 - 0.35) * (2 / 3)) / 240 * 100).toFixed(0) === '43' ? '43⅓' : 'hesaplanamadı' },
 ];
 for (const check of mathChecks) {
-  const question = QUESTION_BANK.find((item) => item.id === check.id);
+  const question = ALL_QUESTIONS.find((item) => item.id === check.id);
   if (!question) failures.push(`${check.id}: bağımsız hesap kontrolü için soru bulunamadı.`);
   else if (question.options[question.correctIndex] !== check.expected) {
     failures.push(`${check.id}: doğru seçenek hesaplanan sonuçla eşleşmiyor (beklenen ${check.expected}).`);
@@ -77,15 +102,18 @@ const expectedLiterature = [
   ['q-ayt-edb-6', 'Reşat Nuri Güntekin'],
 ] as const;
 for (const [id, expected] of expectedLiterature) {
-  const question = QUESTION_BANK.find((item) => item.id === id);
+  const question = ALL_QUESTIONS.find((item) => item.id === id);
   if (!question || !question.options[question.correctIndex].includes(expected)) {
     failures.push(`${id}: yazar-eser doğrulaması başarısız.`);
   }
 }
 
-console.log(`Soru sayısı: ${QUESTION_BANK.length}`);
-console.log(`Kontrol edilen kimlik: ${seenIds.size}`);
-console.log(`Seçenek bazlı çözümü olan: ${QUESTION_BANK.filter((question) => question.optionExplanations?.length).length}`);
+console.log(`Temel soru sayısı: ${QUESTION_BANK.length}`);
+console.log(`Yeni görsel/yorum sorusu: ${ADVANCED_QUESTIONS.length}`);
+console.log(`Toplam kontrol edilen kimlik: ${seenIds.size}`);
+console.log(`Kazanım etiketli: ${ALL_QUESTIONS.filter((question) => question.learningOutcomes?.length).length}`);
+console.log(`Görsel uyaranlı: ${ALL_QUESTIONS.filter((question) => question.visual).length}`);
+console.log(`Seçenek bazlı çözümü olan: ${ALL_QUESTIONS.filter((question) => question.optionExplanations?.length).length}`);
 console.log(`Bağımsız hesap / yazar-eser kontrolü: ${mathChecks.length + expectedLiterature.length}`);
 
 if (failures.length > 0) {
