@@ -125,6 +125,8 @@ export interface CompletedTest {
   accuracy: number;
   questionIds: string[];
   answers: Record<string, number | undefined>;
+  /** Active seconds spent on each question in a completed test. */
+  questionDurations?: Record<string, number>;
   correctAnswers?: Record<string, number>;
 }
 
