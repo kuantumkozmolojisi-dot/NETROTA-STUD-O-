@@ -1157,13 +1157,17 @@ export const TestCenter: React.FC<TestCenterProps> = ({
             </div>
 
             <button
+              disabled={customPool.length === 0 || customPool.length < customCount}
               onClick={handleBuildCustomTest}
-              className="w-full py-2.5 px-4 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
               Testi Başlat
             </button>
           </div>
 
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Seçilen filtrelerde {customPool.length} onaylı soru bulundu.
+          </p>
           {builderError && (
             <p className="text-xs text-rose-600 dark:text-rose-400">{builderError}</p>
           )}
