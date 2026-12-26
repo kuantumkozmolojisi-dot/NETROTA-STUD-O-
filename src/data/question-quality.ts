@@ -4,9 +4,10 @@ import { shuffleArray } from './seed';
 const TYT_WEIGHTS: Partial<Record<SubjectId, number>> = {
   turkce: 40, matematik: 40, tarih: 5, cografya: 5, fizik: 7, kimya: 7, biyoloji: 6,
 };
-const AYT_WEIGHTS: Partial<Record<SubjectId, number>> = {
-  edebiyat: 24, matematik: 40, tarih: 10, cografya: 6, fizik: 14, kimya: 13, biyoloji: 13,
-};
+// AYT is field-specific (SAY / EA / SÖZ). Because the current app does not
+// collect a field selection, a mixed AYT test uses equal weights across its
+// available subjects rather than pretending there is one universal AYT blueprint.
+const MIN_CALIBRATION_ATTEMPTS = 20;
 
 export function enrichQuestion(question: Question): Question {
   const hasSource = Boolean(question.source?.title && question.source?.note);
@@ -55,7 +56,7 @@ export function getCalibratedDifficulty(question: Question, tests: CompletedTest
   calibrated: boolean;
 } {
   const performance = getQuestionPerformance(question.id, tests);
-  if (performance.attempts < 5) {
+  if (performance.attempts < MIN_CALIBRATION_ATTEMPTS) {
     return { difficulty: question.difficulty, attempts: performance.attempts, successRate: null, calibrated: false };
   }
   const rate = performance.successRate;
@@ -92,7 +93,7 @@ export function findNearDuplicate(candidate: Question, pool: Question[], thresho
 }
 
 function subjectWeights(track: ExamTrack, available: SubjectId[]): Map<SubjectId, number> {
-  const configured = track === 'YKS-TYT' ? TYT_WEIGHTS : track === 'YKS-AYT' ? AYT_WEIGHTS : {};
+  const configured = track === 'YKS-TYT' ? TYT_WEIGHTS : {};
   const result = new Map<SubjectId, number>();
   for (const subject of available) result.set(subject, configured[subject] ?? 1);
   return result;
@@ -147,7 +148,7 @@ export function selectBlueprintBalancedQuestions(
       const pa = getQuestionPerformance(a.id, tests);
       const pb = getQuestionPerformance(b.id, tests);
       const priority = (p: ReturnType<typeof getQuestionPerformance>) =>
-        p.attempts >= 5 ? 1 - p.successRate : 0.5;
+        p.attempts >= MIN_CALIBRATION_ATTEMPTS ? 1 - p.successRate : 0.5;
       const declared = (q: Question) => q.difficulty === 'Zor' ? 0 : q.difficulty === 'Orta' ? 1 : 2;
       return priority(pb) - priority(pa) || declared(a) - declared(b);
     });
