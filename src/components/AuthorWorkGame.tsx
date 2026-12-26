@@ -21,10 +21,10 @@ export const AuthorWorkGame: React.FC = () => {
   ]), [round, current]);
   const answer = mode === 'work' ? current.author : current.work;
   const prompt = mode === 'work' ? current.work : current.author;
-  const choices = mode === 'work' ? options : shuffled([
+  const choices = useMemo(() => mode === 'work' ? options : shuffled([
     current.work,
     ...shuffled(AUTHOR_WORK_PAIRS.filter((p: Pair) => p.work !== current.work).map((p: Pair) => p.work)).slice(0, 3),
-  ]);
+  ]), [mode, current, options]);
   const choose = (value: string) => {
     if (showAnswer) return;
     setSelected(value); setShowAnswer(true);
