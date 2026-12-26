@@ -232,7 +232,10 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
         () => {
           void readCloudSnapshot(user.id).then((cloud) => {
             if (!active || !cloud) return;
-            setState((current) => mergeAppStates(current, cloud.state));
+            setState((current) => {
+              const merged = mergeAppStates(current, cloud.state);
+              return JSON.stringify(merged) === JSON.stringify(current) ? current : merged;
+            });
             setStatus('Diğer cihazdaki değişiklikler alındı; yerel kayıtlar korunarak birleştirildi.');
           }).catch((error: unknown) => {
             if (active) setStatus('Canlı eşitleme geçici olarak beklemede; cihazdaki veriler korundu. ' +
