@@ -534,9 +534,9 @@ export const QUESTION_BANK: Question[] = [
     id: 'q-tyt-mat-7', track: 'YKS-TYT', subject: 'matematik', topicId: 'tyt-mat-2', topicLabel: 'Küme Problemleri', difficulty: 'Orta',
     passage: 'Bir okulun 120 öğrencisiyle yapılan ankette 68 öğrencinin e-kitap, 54 öğrencinin basılı kitap kullandığı görülmüştür. Her iki türü de kullanan öğrenci sayısı 22’dir.',
     stem: 'Ankete katılan öğrencilerden hiçbirini bu iki grubun dışında bırakmayan bir sınıflandırma yapıldığına göre yalnızca e-kitap kullanan kaç öğrenci vardır?',
-    options: ['32','40','46','52','68'], correctIndex: 2,
+    options: ['32','20','46','52','68'], correctIndex: 2,
     explanation: 'E-kitap kullanan 68 öğrencinin 22’si aynı zamanda basılı kitap da kullanır. Yalnızca e-kitap kullanan öğrenci sayısı 68 − 22 = 46’dır. Toplam öğrenci sayısı bu işlemde gerekli değildir.',
-    optionExplanations: ['32, yalnızca basılı kitap kullananların sayısıdır: 54 − 22.','40, iki grubun birleşiminden kalan öğrenci sayısıdır: 120 − (68 + 54 − 22).','Doğru. E-kitap grubundan iki türü birlikte kullanan 22 kişi çıkarılır: 68 − 22 = 46.','52, verilen nicelikleri karşılayan bir tekli grup sayısı değildir.','68, yalnızca e-kitap kullananları değil, e-kitap kullanan herkesin toplamını gösterir.']
+    optionExplanations: ['32, yalnızca basılı kitap kullananların sayısıdır: 54 − 22.','20, iki grubun hiçbirine girmeyen öğrenci sayısıdır: 120 − (68 + 54 − 22).','Doğru. E-kitap grubundan iki türü birlikte kullanan 22 kişi çıkarılır: 68 − 22 = 46.','52, verilen nicelikleri karşılayan bir tekli grup sayısı değildir.','68, yalnızca e-kitap kullananları değil, e-kitap kullanan herkesin toplamını gösterir.']
   },
   {
     id: 'q-tyt-mat-8', track: 'YKS-TYT', subject: 'matematik', topicId: 'tyt-mat-2', topicLabel: 'Doğrusal Değişim', difficulty: 'Orta',
@@ -550,9 +550,9 @@ export const QUESTION_BANK: Question[] = [
     id: 'q-tyt-mat-9', track: 'YKS-TYT', subject: 'matematik', topicId: 'tyt-mat-2', topicLabel: 'Doğrusal İlişki', difficulty: 'Orta',
     passage: 'Bir taksi işletmesi açılış ücreti olarak 32 TL, gidilen her kilometre için 14,50 TL almaktadır. Yolculuk boyunca başka bir ücret eklenmemektedir.',
     stem: 'Bu taksiyle 5 kilometrelik bir yolculuğun ücreti kaç TL olur?',
-    options: ['72,50','92,00','104,50','112,50','145,00'], correctIndex: 2,
+    options: ['72,50','90,00','104,50','112,50','145,00'], correctIndex: 2,
     explanation: 'Ücret = açılış ücreti + kilometre başına ücret × yol. 32 + 14,50 × 5 = 32 + 72,50 = 104,50 TL.',
-    optionExplanations: ['72,50 TL yalnızca kilometre ücretidir; açılış ücreti eklenmemiştir.','92 TL, kilometre ücretinin 4 km için hesaplanmasına karşılık gelir; yol 5 km’dir.','Doğru. 32 + 5 × 14,50 = 104,50 TL.','112,50 TL, kilometre ücretinin yanlış çarpılması veya açılış ücretinin hatalı eklenmesiyle oluşabilir.','145 TL, 10 kilometreye ait kilometre ücretidir; verilen 5 km yolculuk değildir.']
+    optionExplanations: ['72,50 TL yalnızca kilometre ücretidir; açılış ücreti eklenmemiştir.','90 TL, 32 TL açılış ücreti ile 4 km’nin ücretine karşılık gelir; yol 5 km’dir.','Doğru. 32 + 5 × 14,50 = 104,50 TL.','112,50 TL, kilometre ücretinin yanlış çarpılması veya açılış ücretinin hatalı eklenmesiyle oluşabilir.','145 TL, 10 kilometreye ait kilometre ücretidir; verilen 5 km yolculuk değildir.']
   },
   {
     id: 'q-tyt-mat-10', track: 'YKS-TYT', subject: 'matematik', topicId: 'tyt-mat-2', topicLabel: 'Yüzde Problemleri', difficulty: 'Orta',
@@ -560,7 +560,7 @@ export const QUESTION_BANK: Question[] = [
     stem: 'Günün sonunda başlangıçtaki sandviçlerin yüzde kaçı kalmıştır?',
     options: ['35','40','43⅓','45','50'], correctIndex: 2,
     explanation: 'Sabah 240 × 0,35 = 84 sandviç satılır; 156 kalır. Öğleden sonra 156 ÷ 3 = 52 satılır ve 104 kalır. 104/240 × 100 = 43⅓%.',
-    optionExplanations: ['%35 sabah satılan orandır; gün sonunda kalan oran değildir.','%40, öğleden sonraki satışın başlangıç miktarına yanlış oranlanmasıyla bulunabilir.','Doğru. 104 sandviç kalır; 104/240 × 100 = %43⅓.','%45, iki satışın oranlarını toplarken taban miktarını karıştıran bir sonuçtur.','%50, toplam satışın 120 olduğu varsayımına dayanır; gerçek toplam satış 136’dır.']
+    optionExplanations: ['%35 sabah satılan orandır; gün sonunda kalan oran değildir.','%40, adım adım hesaplanan 104 sandviçlik kalan miktarın 240 içindeki oranı değildir.','Doğru. 104 sandviç kalır; 104/240 × 100 = %43⅓.','%45, iki satışın oranlarını toplarken taban miktarını karıştıran bir sonuçtur.','%50, toplam satışın 120 olduğu varsayımına dayanır; gerçek toplam satış 136’dır.']
   },
   {
     id: 'q-ayt-edb-3', track: 'YKS-AYT', subject: 'edebiyat', topicId: 'ayt-edb-2', topicLabel: 'Servetifünun Romanı', difficulty: 'Orta',
