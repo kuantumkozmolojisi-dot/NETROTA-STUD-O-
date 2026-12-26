@@ -59,3 +59,12 @@ Supabase Authentication ayarlarında uygulamanın yayın adresini Redirect URLs 
 - Zorluk kalibrasyonu yeni oturumlarda kaydedilen soru bazlı cevap anahtarıyla çalışır. Eski test kayıtlarında bu bilgi bulunmadığından o kayıtlar madde bazında başarı hesabına katılmaz.
 - TYT konu/ders ağırlıkları mevcut uygulama müfredatına göre kullanılmaktadır; uygulamada Felsefe ve Din Kültürü soru havuzu bulunmadığı için mevcut dersler arasında yeniden ölçeklenir. 2027 YKS kılavuzu yayımlandığında ağırlıklar yeniden doğrulanmalıdır.
 
+
+
+## Erişilebilirlik, doğrudan bağlantılar ve çevrimdışı kullanım
+
+- Ana modüller doğrudan hash tabanlı adreslerle açılır: \`/#/panel\`, \`/#/konular\`, \`/#/ogrenme\`, \`/#/testler\`, \`/#/denemeler\`, \`/#/hatadefteri\`, \`/#/program\`, \`/#/kullanici\`, \`/#/sosyal\`. Tarayıcının geri/ileri geçmişi modül geçişlerini izler.
+- Genel arama \`Ctrl+K\` / \`⌘K\` kısayolunu destekler; modül, konu, soru ve hazır testleri arar. İçerik türü, sınav türü, ders ve zorluk filtreleri birlikte kullanılabilir.
+- Klavye odağı belirgindir; ana içeriğe atlama bağlantısı bulunur. Arama penceresi klavye odağını içinde tutar ve kapandığında odağı açan kontrole geri verir.
+- PWA manifesti ve hizmet çalışanı bulunur. İlk çevrimiçi yüklemeden sonra uygulama kabuğu ve ziyaret edilen aynı kaynaklı dosyalar önbellekten açılabilir.
+- Öğrenci verileri bu cihazdaki yerel depoda tutulmaya devam eder. Çevrimdışıyken modüller, soru havuzu ve yerel çalışma kayıtları kullanılabilir; Supabase giriş/eşitleme ve sosyal ağ istekleri bağlantı gerektirir.
