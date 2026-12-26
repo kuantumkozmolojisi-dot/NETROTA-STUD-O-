@@ -50,7 +50,7 @@ export const SUBJECTS: SubjectMeta[] = [
     id: 'tarih',
     label: 'Tarih',
     shortLabel: 'TAR',
-    tracks: ['YKS-TYT', 'YKS-AYT', 'KPSS', 'LGS'],
+    tracks: ['YKS-TYT', 'YKS-AYT', 'KPSS'],
     defaultQuestionCount: 10,
     colorClass: 'text-amber-700 dark:text-amber-300',
     dotColor: '#D97706',
