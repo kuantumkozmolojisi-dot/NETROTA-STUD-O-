@@ -1,13 +1,18 @@
 import { QUESTION_BANK } from '../src/data/questions';
 import { ADVANCED_QUESTIONS } from '../src/data/advanced-questions';
 import { SUBJECTS, TOPICS } from '../src/data/topics';
+import { TOPIC_LESSONS } from '../src/data/topic-lessons';
+import { enrichQuestion } from '../src/data/question-quality';
 
-const ALL_QUESTIONS = [...QUESTION_BANK, ...ADVANCED_QUESTIONS];
+const ALL_QUESTIONS = [...QUESTION_BANK, ...ADVANCED_QUESTIONS].map(enrichQuestion);
 const failures: string[] = [];
 if (QUESTION_BANK.length < 50) failures.push(`Temel soru havuzu beklenenden az; bulunan: ${QUESTION_BANK.length}.`);
 const seenIds = new Set<string>();
 const seenStems = new Map<string, string>();
 const topicMap = new Map(TOPICS.map((topic) => [topic.id, topic] as const));
+for (const topic of TOPICS) {
+  if (!TOPIC_LESSONS[topic.id]?.length) failures.push(`${topic.id}: kapsamlı konu anlatımı eksik.`);
+}
 const subjectMap = new Map(SUBJECTS.map((subject) => [subject.id, subject] as const));
 const validTracks = new Set(['YKS-TYT', 'YKS-AYT', 'LGS', 'KPSS']);
 const validSubjects = new Set(['matematik', 'turkce', 'fizik', 'kimya', 'biyoloji', 'tarih', 'cografya', 'edebiyat', 'ingilizce']);
@@ -56,6 +61,7 @@ for (const question of ALL_QUESTIONS) {
 
   if (question.passage && question.passage.trim().length < 30) failures.push(`${label}: bağlam metni olağandışı kısa.`);
 
+  if (!question.learningOutcomes?.length) failures.push(`${label}: kazanım etiketi eksik.`);
   if (question.learningOutcomes?.some((outcome) => !outcome.trim())) failures.push(`${label}: boş kazanım etiketi var.`);
   if (question.source && (!question.source.title.trim() || !question.source.publisher.trim() || !question.source.note.trim())) {
     failures.push(`${label}: kaynak künyesinde başlık, yayıncı veya not eksik.`);
