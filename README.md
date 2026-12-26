@@ -42,3 +42,12 @@ NetRota Studio, mevcut **NETROTA** Supabase projesine bağlanacak şekilde yapı
 - Başka bir Supabase projesi kullanmak için `VITE_SUPABASE_URL` ve `VITE_SUPABASE_PUBLISHABLE_KEY` ortam değişkenlerini tanımlayın.
 
 Supabase Authentication ayarlarında uygulamanın yayın adresini Redirect URLs listesine ekleyin. E-posta doğrulama davranışı Supabase Auth ayarlarınıza bağlıdır.
+
+
+## Erişilebilirlik, doğrudan bağlantılar ve çevrimdışı kullanım
+
+- Ana modüller doğrudan hash tabanlı adreslerle açılır: \`/#/panel\`, \`/#/konular\`, \`/#/ogrenme\`, \`/#/testler\`, \`/#/denemeler\`, \`/#/hatadefteri\`, \`/#/program\`, \`/#/kullanici\`. Tarayıcının geri/ileri geçmişi modül geçişlerini izler.
+- Genel arama \`Ctrl+K\` / \`⌘K\` kısayolunu destekler; modül, konu, soru ve hazır testleri arar. Sonuçlar içerik türü ve sınav türüne göre filtrelenebilir.
+- Klavye odağı belirgindir, ana içeriğe atlama bağlantısı bulunur ve azaltılmış hareket tercihi dikkate alınır.
+- PWA manifesti ve hizmet çalışanı bulunur. İlk çevrimiçi yüklemeden sonra uygulama kabuğu ve ziyaret edilen aynı kaynaklı dosyalar önbellekten açılabilir.
+- Öğrenci verileri bu cihazdaki yerel depoda tutulmaya devam eder. Çevrimdışıyken modüller, soru havuzu ve yerel çalışma kayıtları kullanılabilir; Supabase giriş/eşitleme işlemleri bağlantı gerektirir.
