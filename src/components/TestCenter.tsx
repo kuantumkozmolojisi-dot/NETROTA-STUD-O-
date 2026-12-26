@@ -17,10 +17,12 @@ import {
   XCircle,
 } from 'lucide-react';
 import type {
+  ActiveExamDefinition,
   AppState,
   CompletedTest,
   Difficulty,
   ExamTrack,
+  PersistedExamSession,
   Question,
   SubjectId,
   TestPreset,
@@ -35,21 +37,15 @@ import { getCalibratedDifficulty, getReinforcementQuestions, personalizedQuestio
 import { QuestionMetadata, QuestionVisualView } from './QuestionVisual';
 import { NetRotaCornerSeal, NetRotaWatermark } from './NetRotaWatermark';
 
-export interface ActiveTestSession {
-  title: string;
-  code: string;
-  track: ExamTrack;
-  subject: SubjectId | 'karma';
-  questions: Question[];
-  durationMinutes: number;
-  mode: 'sinav' | 'alistirma';
-}
+export interface ActiveTestSession extends ActiveExamDefinition {}
 
 interface TestCenterProps {
   state: AppState;
   allQuestions: Question[];
   pendingSession: ActiveTestSession | null;
   onClearPendingSession: () => void;
+  onPersistSession: (session: PersistedExamSession | null) => void;
+  sessionStorageKey: string;
   onFinishTest: (result: CompletedTest, wrongQuestions: { questionId: string; selectedIndex?: number }[]) => void;
   onUpdateWatermark: (patch: { watermarkStyle?: WatermarkStyle; watermarkOpacity?: number }) => void;
 }
@@ -68,6 +64,8 @@ export const TestCenter: React.FC<TestCenterProps> = ({
   allQuestions,
   pendingSession,
   onClearPendingSession,
+  onPersistSession,
+  sessionStorageKey,
   onFinishTest,
   onUpdateWatermark,
 }) => {
@@ -87,6 +85,8 @@ export const TestCenter: React.FC<TestCenterProps> = ({
 
   // Active exam state
   const [activeSession, setActiveSession] = useState<ActiveTestSession | null>(null);
+  const [sessionId, setSessionId] = useState('');
+  const [deadlineAt, setDeadlineAt] = useState<number | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number | undefined>>({});
   const [flagged, setFlagged] = useState<Record<string, boolean>>({});
@@ -143,6 +143,62 @@ export const TestCenter: React.FC<TestCenterProps> = ({
   }, [customTrack, customSubject]);
 
 
+  // Restore the most recent local/cloud checkpoint before starting a new exam.
+  useEffect(() => {
+    let localSnapshot: PersistedExamSession | null = null;
+    try {
+      const raw = window.localStorage.getItem(sessionStorageKey);
+      if (raw) localSnapshot = JSON.parse(raw) as PersistedExamSession;
+    } catch {
+      localSnapshot = null;
+    }
+    const cloudSnapshot = state.activeExamSession;
+    const saved = localSnapshot && (!cloudSnapshot || Date.parse(localSnapshot.updatedAt) >= Date.parse(cloudSnapshot.updatedAt))
+      ? localSnapshot
+      : cloudSnapshot;
+    if (!saved || !saved.session || !Array.isArray(saved.session.questions) || saved.session.questions.length === 0) return;
+    if (activeSession) return;
+    setActiveSession(saved.session);
+    setSessionId(saved.sessionId);
+    setCurrentIndex(Math.min(Math.max(0, saved.currentIndex), saved.session.questions.length - 1));
+    setAnswers(saved.answers ?? {});
+    setFlagged(saved.flagged ?? {});
+    setDeadlineAt(saved.deadlineAt ?? null);
+    const remaining = saved.paused || !saved.deadlineAt
+      ? saved.secondsLeft
+      : Math.max(0, Math.ceil((saved.deadlineAt - Date.now()) / 1000));
+    setSecondsLeft(remaining);
+    setElapsedSeconds(saved.session.mode === 'sinav'
+      ? Math.max(0, saved.session.durationMinutes * 60 - remaining)
+      : saved.elapsedSeconds ?? 0);
+    setQuestionDurations(saved.questionDurations ?? {});
+    setPaused(Boolean(saved.paused));
+    setFinishedResult(null);
+  }, [state.activeExamSession?.sessionId, sessionStorageKey]);
+
+  useEffect(() => {
+    if (!activeSession || !sessionId || finishedResult) return;
+    const snapshot: PersistedExamSession = {
+      sessionId,
+      session: activeSession,
+      currentIndex,
+      answers,
+      flagged,
+      secondsLeft,
+      elapsedSeconds,
+      questionDurations,
+      paused,
+      deadlineAt,
+      updatedAt: new Date().toISOString(),
+    };
+    try {
+      window.localStorage.setItem(sessionStorageKey, JSON.stringify(snapshot));
+    } catch {
+      // Cloud sync remains available when local storage is full.
+    }
+    onPersistSession(snapshot);
+  }, [activeSession, sessionId, currentIndex, answers, flagged, secondsLeft, elapsedSeconds, questionDurations, paused, deadlineAt, finishedResult, sessionStorageKey, onPersistSession]);
+
   // Launch externally triggered session (from Dashboard / Topic Atlas)
   useEffect(() => {
     if (pendingSession && pendingSession.questions.length > 0) {
@@ -153,6 +209,8 @@ export const TestCenter: React.FC<TestCenterProps> = ({
 
   const startSession = (session: ActiveTestSession) => {
     setActiveSession(session);
+    setSessionId(crypto.randomUUID());
+    setDeadlineAt(session.mode === 'sinav' ? Date.now() + session.durationMinutes * 60_000 : null);
     setCurrentIndex(0);
     setAnswers({});
     setFlagged({});
@@ -326,6 +384,8 @@ export const TestCenter: React.FC<TestCenterProps> = ({
 
     setFinishedResult(result);
     onFinishTest(result, wrongList);
+    onPersistSession(null);
+    try { window.localStorage.removeItem(sessionStorageKey); } catch { /* ignore unavailable storage */ }
   };
 
   // Timer tick; attribute each active second to the question currently on screen.
@@ -341,15 +401,18 @@ export const TestCenter: React.FC<TestCenterProps> = ({
         }));
       }
       setSecondsLeft((prev) => {
-        if (activeSession.mode === 'sinav' && prev <= 1) {
-          window.clearInterval(id);
-          return 0;
+        const next = activeSession.mode === 'sinav' && deadlineAt
+          ? Math.max(0, Math.ceil((deadlineAt - Date.now()) / 1000))
+          : Math.max(0, prev - 1);
+        if (activeSession.mode === 'sinav') {
+          setElapsedSeconds(Math.max(0, activeSession.durationMinutes * 60 - next));
+          if (next === 0) window.clearInterval(id);
         }
-        return Math.max(0, prev - 1);
+        return next;
       });
     }, 1000);
     return () => window.clearInterval(id);
-  }, [activeSession, finishedResult, paused, showPrintPreview, currentIndex]);
+  }, [activeSession, finishedResult, paused, showPrintPreview, currentIndex, deadlineAt]);
 
   // A timed session is submitted exactly once when its clock reaches zero.
   useEffect(() => {
@@ -685,7 +748,14 @@ export const TestCenter: React.FC<TestCenterProps> = ({
               {formatTimer(activeSession.mode === 'sinav' ? secondsLeft : elapsedSeconds)}
             </div>
             <button
-              onClick={() => setPaused((p) => !p)}
+              onClick={() => {
+                if (paused) {
+                  if (activeSession.mode === 'sinav') setDeadlineAt(Date.now() + secondsLeft * 1000);
+                  setPaused(false);
+                } else {
+                  setPaused(true);
+                }
+              }}
               className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
               title={paused ? 'Devam Et' : 'Duraklat'}
               aria-label={paused ? 'Devam Et' : 'Duraklat'}
