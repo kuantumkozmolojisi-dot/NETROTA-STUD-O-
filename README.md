@@ -92,3 +92,13 @@ Supabase Authentication ayarlarında uygulamanın yayın adresini Redirect URLs 
 - Zorluk kalibrasyonu yeni oturumlarda kaydedilen soru bazlı cevap anahtarıyla çalışır. Eski test kayıtlarında bu bilgi bulunmadığından o kayıtlar madde bazında başarı hesabına katılmaz.
 - TYT, AYT, LGS ve KPSS için ayrı soru havuzları ve sınav şablonları eklenmiştir. Tam denemeler yalnızca bölüm kotası dolduğunda açılır; kısmi denemeler açıkça etiketlenir. 2027 ÖSYM/MEB kılavuzları yayımlandığında dağılımlar yeniden doğrulanmalıdır.
 
+
+
+## Akademik yayın kapısı ve veri bütünlüğü
+
+- Öğrenciye sunulacak bir soru için editör onayı tek başına yeterli değildir. Soru; `independently-verified` doğrulama statüsü, doğrulayıcı kaydı, geçerli kaynak URL'si, geçerli cevap anahtarı ve yapısal bütünlük kontrollerinin tamamını karşılamalıdır.
+- Kaynak/cevap doğrulaması bulunmayan eski sorular korunur ancak test, deneme, pekiştirme ve yapay zekâ koçu soru seçimi havuzlarına alınmaz.
+- JSON yedekleri içe alınırken soru şeması, seçenekler, cevap indeksi, konu/ders/sınav eşleşmesi ve kimlik benzersizliği doğrulanır. İçe aktarılan özel soruların onay/doğrulama bayrakları güvenlik nedeniyle sıfırlanır ve yeniden editör incelemesine alınır.
+- JSON dışa aktarma öncesinde de yedek bütünlüğü ve yerleşik soru kimlikleriyle çakışma kontrol edilir.
+- `npm run build`, soru şema denetimini ve yedek geçişi regresyon kontrollerini çalıştırır. GitHub Actions aynı kontrolleri her push/PR'da ve günlük zamanlanmış çalışmada yürütür.
+- 26.12.2026 tarihli başlangıç denetiminde 130 soru (50 temel, 7 görsel/yorum, 73 ilave) yapısal kontrolden geçti; bağımsız akademik yayın koşullarını karşılayan soru sayısı 0 olarak ölçüldü. Bu nedenle 130 soru da kaynak ve bağımsız uzman kontrolü tamamlanana kadar öğrenci havuzundan çıkarılmıştır. Bu durum içerik hatası kanıtı değil, doğrulama kanıtı eksikliğidir.
