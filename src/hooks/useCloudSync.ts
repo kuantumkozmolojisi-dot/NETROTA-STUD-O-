@@ -36,13 +36,13 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
   useEffect(() => {
     if (!supabase) return;
     let active = true;
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
       const nextUser = session?.user ?? null;
       setUser(nextUser);
       setHydratedUserId(null);
       if (nextUser) setStatus('Hesap bulundu; kişisel veriler yükleniyor.');
-      else {
+      else if (event === 'SIGNED_OUT') {
         setStatus('Oturum kapalı. Bu cihazdaki yerel kayıt kullanılıyor.');
         setState(DEFAULT_APP_STATE);
         saveAppState(DEFAULT_APP_STATE);
