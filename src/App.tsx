@@ -118,8 +118,15 @@ export default function App() {
       }
       const difficultyPool = preset.difficulty === 'Karma' ? pool : pool.filter((q) => q.difficulty === preset.difficulty);
       const source = difficultyPool.length >= preset.questionCount ? difficultyPool : pool;
-      const shuffled = [...source].sort(() => Math.random() - 0.5);
-      const chosen = shuffled.slice(0, preset.questionCount);
+      let chosen: Question[];
+      if (preset.id === 'preset-ayt-karma') {
+        const perSubject: SubjectId[] = ['matematik', 'edebiyat', 'tarih', 'cografya'];
+        const shuffledBySubject = perSubject.map((subject) => [...source.filter((q) => q.subject === subject)].sort(() => Math.random() - 0.5));
+        chosen = shuffledBySubject.flatMap((items) => items.slice(0, 5));
+        chosen = chosen.sort(() => Math.random() - 0.5);
+      } else {
+        chosen = [...source].sort(() => Math.random() - 0.5).slice(0, preset.questionCount);
+      }
       if (chosen.length === 0) return;
       setPendingSession({
         title: preset.title,
