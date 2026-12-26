@@ -1,4 +1,5 @@
 import type { Question, TestPreset } from '../types';
+import { EXPANSION_QUESTIONS } from './expansionQuestions';
 
 export const QUESTION_BANK: Question[] = [
   // ================= YKS-TYT MATEMATİK =================
