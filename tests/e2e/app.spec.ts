@@ -5,6 +5,8 @@ const email = process.env.NETROTA_E2E_EMAIL;
 const password = process.env.NETROTA_E2E_PASSWORD;
 
 async function openNav(page: import('@playwright/test').Page, label: string) {
+  const menuToggle = page.getByRole('button', { name: 'Menüyü aç' });
+  if (await menuToggle.isVisible()) await menuToggle.click();
   await page.locator('nav[aria-label="Ana menü"]').getByRole('button', { name: label }).click();
 }
 
@@ -70,7 +72,8 @@ test('backup export produces a versioned JSON file and can be restored', async (
   await expect(page.getByText('Yedek dosyası başarıyla doğrulandı ve yüklendi.')).toBeVisible();
 });
 
-test('real Supabase login and manual cloud sync (requires a dedicated test account)', async ({ page }) => {
+test('real Supabase login and manual cloud sync (requires a dedicated test account)', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-chromium', 'Use the dedicated cloud account only in the desktop project.');
   test.skip(!email || !password, 'NETROTA_E2E_EMAIL and NETROTA_E2E_PASSWORD are not configured.');
   await page.goto('/');
   await openNav(page, 'Kullanıcı Paneli');
