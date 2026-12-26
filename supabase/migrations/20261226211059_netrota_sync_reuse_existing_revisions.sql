@@ -45,7 +45,7 @@ drop function if exists private.netrota_sync_apply_internal(uuid,bigint,jsonb,te
 
 -- Consolidate any rows from the short-lived duplicate history table into the
 -- canonical revision log before dropping it. ON CONFLICT keeps existing revisions.
-do $
+do $$
 begin
   if to_regclass('public.netrota_sync_history') is not null then
     insert into public.netrota_studio_state_revisions(
@@ -56,4 +56,4 @@ begin
     on conflict do nothing;
     drop table public.netrota_sync_history;
   end if;
-end $;
+end $$;

@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "npm run lint && npm test && npm run audit:questions && npm run audit:ai && vite build",
+    "build": "npm run lint && npm test && npm run audit:questions && npm run audit:ai && npm run audit:migrations && vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
@@ -13,7 +13,8 @@
     "audit:ai": "tsx scripts/audit-ai.ts",
     "test": "tsx --test src/data/state.test.ts",
     "test:e2e": "playwright test",
-    "release:check": "tsx scripts/verify-release-tag.ts"
+    "release:check": "tsx scripts/verify-release-tag.ts",
+    "audit:migrations": "tsx scripts/audit-migrations.ts"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.3",
