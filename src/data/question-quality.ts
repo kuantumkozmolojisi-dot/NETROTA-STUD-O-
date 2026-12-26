@@ -38,11 +38,12 @@ export function getQuestionPerformance(questionId: string, tests: CompletedTest[
   for (const test of tests) {
     if (!test.questionIds.includes(questionId)) continue;
     const answer = test.answers[questionId];
-    if (answer === undefined) continue;
+    const correctIndex = test.correctAnswers?.[questionId];
+    // Legacy results have no per-session answer key, so they cannot safely be scored
+    // per item after the option order has been randomized.
+    if (answer === undefined || correctIndex === undefined) continue;
     attempts += 1;
-    // Older records contain option indices and remain comparable after question delivery:
-    // the option ordering is kept inside the session's question object for that attempt.
-    if (answer === 0) correct += 0;
+    if (answer === correctIndex) correct += 1;
   }
   return { attempts, correct, successRate: attempts ? correct / attempts : 0 };
 }
@@ -53,23 +54,13 @@ export function getCalibratedDifficulty(question: Question, tests: CompletedTest
   successRate: number | null;
   calibrated: boolean;
 } {
-  let attempts = 0;
-  let correct = 0;
-  for (const test of tests) {
-    if (!test.questionIds.includes(question.id)) continue;
-    const answer = test.answers[question.id];
-    if (answer === undefined) continue;
-    attempts += 1;
-    // The question id's canonical key is not enough to reconstruct an old shuffled answer.
-    // New sessions store the original correct index unless options were shuffled, so use
-    // the session answer only for response-volume calibration when a result is available.
-    const resultLooksCorrect = test.accuracy > 0 && test.correct > 0 && test.questionIds.length > 0;
-    if (resultLooksCorrect && answer === question.correctIndex) correct += 1;
+  const performance = getQuestionPerformance(question.id, tests);
+  if (performance.attempts < 5) {
+    return { difficulty: question.difficulty, attempts: performance.attempts, successRate: null, calibrated: false };
   }
-  if (attempts < 5) return { difficulty: question.difficulty, attempts, successRate: null, calibrated: false };
-  const rate = correct / attempts;
+  const rate = performance.successRate;
   const difficulty: Difficulty = rate >= 0.82 ? 'Kolay' : rate <= 0.38 ? 'Zor' : 'Orta';
-  return { difficulty, attempts, successRate: rate, calibrated: true };
+  return { difficulty, attempts: performance.attempts, successRate: rate, calibrated: true };
 }
 
 export function questionFingerprint(question: Pick<Question, 'stem' | 'passage'>): string {
@@ -155,12 +146,10 @@ export function selectBlueprintBalancedQuestions(
     const performanceSorted = shuffleArray(questions).sort((a, b) => {
       const pa = getQuestionPerformance(a.id, tests);
       const pb = getQuestionPerformance(b.id, tests);
-      // Do not infer success from old option indices; prioritise questions with no evidence
-      // first, then use the declared difficulty as a transparent fallback.
-      const evidenceA = pa.attempts ? 0 : 1;
-      const evidenceB = pb.attempts ? 0 : 1;
+      const priority = (p: ReturnType<typeof getQuestionPerformance>) =>
+        p.attempts >= 5 ? 1 - p.successRate : 0.5;
       const declared = (q: Question) => q.difficulty === 'Zor' ? 0 : q.difficulty === 'Orta' ? 1 : 2;
-      return evidenceB - evidenceA || declared(a) - declared(b);
+      return priority(pb) - priority(pa) || declared(a) - declared(b);
     });
     const quota = quotas.get(subject) ?? 0;
     selected.push(...performanceSorted.slice(0, quota));
