@@ -10,6 +10,7 @@ import {
   Moon,
   Sun,
   UserCog,
+  Library,
   X,
 } from 'lucide-react';
 import type {
@@ -37,6 +38,7 @@ import { MockAnalytics } from './components/MockAnalytics';
 import { ErrorNotebook } from './components/ErrorNotebook';
 import { StudyPlanner } from './components/StudyPlanner';
 import { UserPanel } from './components/UserPanel';
+import { AuthorWorkGame } from './components/AuthorWorkGame';
 import { useCloudSync } from './hooks/useCloudSync';
 import studentAvatar from './assets/images/netrota_student_avatar_1797769861274.jpg';
 
@@ -47,6 +49,7 @@ const NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ cl
   { id: 'denemeler', label: 'Deneme Analizi', icon: BarChart3 },
   { id: 'hatadefteri', label: 'Hata Defteri', icon: BookMarked },
   { id: 'program', label: 'Haftalık Program', icon: CalendarClock },
+  { id: 'yazareser', label: 'Yazar–Eser Oyunu', icon: Library },
   { id: 'kullanici', label: 'Kullanıcı Paneli', icon: UserCog },
 ];
 
@@ -479,6 +482,7 @@ export default function App() {
               onLogFocusMinutes={handleLogFocusMinutes}
             />
           )}
+          {activeNav === 'yazareser' && <AuthorWorkGame />}
           {activeNav === 'kullanici' && (
             <UserPanel
               state={state}
