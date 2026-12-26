@@ -50,6 +50,23 @@ export interface Topic {
   formula?: string;
 }
 
+export type QuestionReviewStatus = 'pending' | 'approved' | 'rejected';
+export type QuestionVerificationStatus = 'needs-review' | 'author-checked' | 'independently-verified';
+
+export interface QuestionSource {
+  title: string;
+  publisher: string;
+  url?: string;
+  accessedAt?: string;
+  note: string;
+}
+
+export type QuestionVisual =
+  | { kind: 'table'; title: string; caption?: string; columns: string[]; rows: (string | number)[][] }
+  | { kind: 'bar'; title: string; caption?: string; labels: string[]; values: number[]; unit?: string }
+  | { kind: 'line'; title: string; caption?: string; labels: (string | number)[]; series: { name: string; values: number[] }[]; unit?: string }
+  | { kind: 'map'; title: string; caption?: string; markers: { label: string; x: number; y: number; note?: string }[] };
+
 export interface Question {
   id: string;
   track: ExamTrack;
@@ -63,6 +80,19 @@ export interface Question {
   correctIndex: number;
   explanation: string;
   optionExplanations?: string[];
+  topicTags?: string[];
+  learningOutcomes?: string[];
+  assessmentSkills?: string[];
+  explanationSteps?: string[];
+  hints?: string[];
+  optionMisconceptions?: string[];
+  reinforcementIds?: string[];
+  visual?: QuestionVisual;
+  source?: QuestionSource;
+  verification?: { status: QuestionVerificationStatus; note: string; checkedAt?: string };
+  reviewStatus?: QuestionReviewStatus;
+  reviewedBy?: string;
+  reviewedAt?: string;
   isCustom?: boolean;
 }
 
@@ -165,6 +195,7 @@ export interface AppState {
   topicProgress: Record<string, TopicStatus>;
   topicNotes: Record<string, string>;
   customQuestions: Question[];
+  questionReviews: Record<string, QuestionReviewStatus>;
   completedTests: CompletedTest[];
   mockExams: MockExam[];
   errorBook: ErrorEntry[];
