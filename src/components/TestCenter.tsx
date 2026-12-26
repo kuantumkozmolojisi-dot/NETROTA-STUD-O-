@@ -26,7 +26,8 @@ import type {
   TestPreset,
   WatermarkStyle,
 } from '../types';
-import { EXAM_TRACK_INFO, SUBJECT_MAP, SUBJECTS } from '../data/topics';
+import { EXAM_TRACK_INFO, SUBJECT_MAP, SUBJECTS, TOPICS } from '../data/topics';
+import { EXAM_BLUEPRINTS, getBlueprintStatus, getSectionQuestions } from '../data/examBlueprints';
 import { TEST_PRESETS } from '../data/questions';
 import { calcNet, shuffleArray } from '../data/seed';
 import { NetRotaCornerSeal, NetRotaWatermark } from './NetRotaWatermark';
@@ -73,6 +74,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
   const [filterTrack, setFilterTrack] = useState<ExamTrack | 'all'>('all');
   const [customTrack, setCustomTrack] = useState<ExamTrack>(profile.targetExam);
   const [customSubject, setCustomSubject] = useState<SubjectId | 'karma'>('karma');
+  const [customTopic, setCustomTopic] = useState<string>('all');
   const [customDifficulty, setCustomDifficulty] = useState<Difficulty | 'Karma'>('Karma');
   const [customCount, setCustomCount] = useState<number>(6);
   const [customMode, setCustomMode] = useState<'sinav' | 'alistirma'>('sinav');
@@ -90,6 +92,32 @@ export const TestCenter: React.FC<TestCenterProps> = ({
   const [paused, setPaused] = useState(false);
   const [finishedResult, setFinishedResult] = useState<CompletedTest | null>(null);
   const [builderError, setBuilderError] = useState('');
+
+  const customPool = useMemo(() => allQuestions.filter((question) =>
+    question.track === customTrack &&
+    (customSubject === 'karma' || question.subject === customSubject) &&
+    (customTopic === 'all' || question.topicId === customTopic) &&
+    (customDifficulty === 'Karma' || question.difficulty === customDifficulty)
+  ), [allQuestions, customTrack, customSubject, customTopic, customDifficulty]);
+  const customCountOptions = useMemo(() =>
+    [1, 2, 3, 4, 5, 6, 10, 15, 20, 30, 40].filter((count) => count <= customPool.length),
+    [customPool.length],
+  );
+  const blueprintCards = useMemo(() => EXAM_BLUEPRINTS.map((blueprint) => {
+    const sections = getBlueprintStatus(allQuestions, blueprint);
+    return {
+      blueprint,
+      sections,
+      available: sections.reduce((sum, item) => sum + Math.min(item.available, item.section.questionCount), 0),
+      ready: sections.every((item) => item.missing === 0),
+    };
+  }), [allQuestions]);
+
+  useEffect(() => {
+    if (customPool.length > 0 && !customCountOptions.includes(customCount)) {
+      setCustomCount(customCountOptions[customCountOptions.length - 1]);
+    }
+  }, [customPool.length, customCountOptions, customCount]);
 
   // Launch externally triggered session (from Dashboard / Topic Atlas)
   useEffect(() => {
@@ -133,15 +161,13 @@ export const TestCenter: React.FC<TestCenterProps> = ({
   };
 
   const handleBuildCustomTest = () => {
-    let pool = allQuestions.filter((q) => q.track === customTrack);
-    if (customSubject !== 'karma') {
-      pool = pool.filter((q) => q.subject === customSubject);
-    }
-    if (customDifficulty !== 'Karma') {
-      pool = pool.filter((q) => q.difficulty === customDifficulty);
-    }
+    const pool = customPool;
     if (pool.length === 0) {
-      setBuilderError('Seçilen filtrelerde soru bulunamadı. Farklı ders veya zorluk deneyin.');
+      setBuilderError('Seçilen sınav, ders, konu ve zorluk birleşiminde soru bulunamadı.');
+      return;
+    }
+    if (pool.length < customCount) {
+      setBuilderError(`Bu filtrelerde ${pool.length} soru var; ${customCount} soruluk test için havuz yetersiz. Test eksik soruyla başlatılmadı.`);
       return;
     }
     const shuffled = shuffleArray(pool).slice(0, customCount);
@@ -155,6 +181,32 @@ export const TestCenter: React.FC<TestCenterProps> = ({
       durationMinutes: Math.max(5, Math.round(shuffled.length * 1.8)),
       mode: customMode,
     });
+  };
+
+  const handleStartBlueprint = (blueprint: typeof EXAM_BLUEPRINTS[number]) => {
+    const statuses = getBlueprintStatus(allQuestions, blueprint);
+    const missing = statuses.filter((item) => item.missing > 0);
+    if (missing.length > 0) {
+      setBuilderError(missing.map((item) => `${item.section.title}: ${item.available}/${item.section.questionCount}`).join(' · ') + ' — eksik soru tamamlanmadan tam sınav başlatılamaz.');
+      return;
+    }
+    const selected = blueprint.sections.flatMap((section) =>
+      shuffleArray(getSectionQuestions(allQuestions, blueprint.track, section)).slice(0, section.questionCount)
+    );
+    if (selected.length !== blueprint.questionCount) {
+      setBuilderError('Deneme dağılımı doğrulanamadı; sınav güvenli biçimde başlatılmadı.');
+      return;
+    }
+    startSession({
+      title: blueprint.title,
+      code: blueprint.code,
+      track: blueprint.track,
+      subject: 'karma',
+      questions: selected,
+      durationMinutes: blueprint.durationMinutes,
+      mode: 'sinav',
+    });
+    setBuilderError('');
   };
 
   const toggleReadingMode = () => {
@@ -910,7 +962,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
                 Özel Damgalı Test Oluştur
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Sınav türü, ders, zorluk ve moda göre anında NetRota mühürlü deneme hazırlayın
+                Sınav türü, ders, konu, zorluk ve moda göre deneme hazırlayın. Eksik soru sayısı sessizce tamamlanmış gibi gösterilmez.
               </p>
             </div>
             <div className="inline-flex items-center p-1 rounded-lg bg-slate-100 dark:bg-slate-800">
@@ -937,12 +989,12 @@ export const TestCenter: React.FC<TestCenterProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
             <div>
               <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Sınav</label>
               <select
                 value={customTrack}
-                onChange={(e) => setCustomTrack(e.target.value as ExamTrack)}
+                onChange={(e) => { setCustomTrack(e.target.value as ExamTrack); setCustomSubject('karma'); setCustomTopic('all'); setBuilderError(''); }}
                 className="w-full text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
               >
                 <option value="YKS-TYT">YKS — TYT</option>
@@ -956,11 +1008,11 @@ export const TestCenter: React.FC<TestCenterProps> = ({
               <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Ders</label>
               <select
                 value={customSubject}
-                onChange={(e) => setCustomSubject(e.target.value as SubjectId | 'karma')}
+                onChange={(e) => { setCustomSubject(e.target.value as SubjectId | 'karma'); setCustomTopic('all'); setBuilderError(''); }}
                 className="w-full text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
               >
                 <option value="karma">Karma (Tümü)</option>
-                {SUBJECTS.map((s) => (
+                {SUBJECTS.filter((s) => s.tracks.includes(customTrack)).map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.label}
                   </option>
@@ -968,6 +1020,19 @@ export const TestCenter: React.FC<TestCenterProps> = ({
               </select>
             </div>
 
+            <div>
+              <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Konu</label>
+              <select
+                value={customTopic}
+                onChange={(e) => { setCustomTopic(e.target.value); setBuilderError(''); }}
+                className="w-full text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
+              >
+                <option value="all">Tüm konular</option>
+                {TOPICS.filter((topic) => topic.track === customTrack && (customSubject === 'karma' || topic.subject === customSubject)).map((topic) => (
+                  <option key={topic.id} value={topic.id}>{topic.title}</option>
+                ))}
+              </select>
+            </div>
             <div>
               <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Zorluk</label>
               <select
@@ -989,10 +1054,9 @@ export const TestCenter: React.FC<TestCenterProps> = ({
                 onChange={(e) => setCustomCount(Number(e.target.value))}
                 className="w-full text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white font-mono tabular-nums"
               >
-                <option value={4}>4 Soru</option>
-                <option value={6}>6 Soru</option>
-                <option value={10}>10 Soru</option>
-                <option value={15}>15 Soru</option>
+                {customCountOptions.length === 0
+                  ? <option value={customCount}>Soru yok</option>
+                  : customCountOptions.map((count) => <option key={count} value={count}>{count} Soru</option>)}
               </select>
             </div>
 
@@ -1007,6 +1071,41 @@ export const TestCenter: React.FC<TestCenterProps> = ({
           {builderError && (
             <p className="text-xs text-rose-600 dark:text-rose-400">{builderError}</p>
           )}
+        </div>
+      </section>
+
+      {/* Distribution-accurate timed exam blueprints */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">Gerçek sınav dağılımına göre süreli simülasyonlar</h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Tam denemeler yalnızca her dersin soru kotası eksiksiz karşılandığında başlatılır.</p>
+          </div>
+          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">TYT · AYT · LGS · KPSS</span>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          {blueprintCards.map(({ blueprint, sections, available, ready }) => (
+            <article key={blueprint.id} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-5 flex flex-col gap-4">
+              <div>
+                <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">{blueprint.track} · {blueprint.questionCount} soru · {blueprint.durationMinutes} dk</div>
+                <h3 className="font-display text-base font-semibold text-slate-900 dark:text-white mt-1">{blueprint.title}</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">{blueprint.description}</p>
+              </div>
+              <div className="space-y-2 text-xs">
+                {sections.map(({ section, available: count }) => (
+                  <div key={section.id} className="flex items-center justify-between gap-3">
+                    <span className="text-slate-600 dark:text-slate-300">{section.title}</span>
+                    <span className={count >= section.questionCount ? 'font-mono text-emerald-700 dark:text-emerald-400' : 'font-mono text-amber-700 dark:text-amber-400'}>{count}/{section.questionCount}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-auto pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3">
+                <span className="text-xs text-slate-500 dark:text-slate-400">{available}/{blueprint.questionCount} hazır</span>
+                <button disabled={!ready} onClick={() => handleStartBlueprint(blueprint)} className="px-3.5 py-2 text-xs font-medium rounded-lg bg-blue-700 text-white hover:bg-blue-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer">{ready ? 'Sınavı Başlat' : 'Havuz eksik'}</button>
+              </div>
+              {blueprint.note && <p className="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">{blueprint.note}</p>}
+            </article>
+          ))}
         </div>
       </section>
 
