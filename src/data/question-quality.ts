@@ -1,5 +1,6 @@
 import type { CompletedTest, Difficulty, ExamTrack, Question, SubjectId } from '../types';
 import { shuffleArray } from './seed';
+import { isQuestionPublishable } from './question-integrity';
 
 const LEARNING_OUTCOMES_BY_TOPIC: Record<string, string[]> = {
   'tyt-tr-1': ['Sözcüğün gerçek, mecaz ve terim anlamını bağlamdan belirler.', 'Cümleler arasındaki neden, amaç ve koşul ilişkilerini ayırt eder.'],
@@ -56,7 +57,7 @@ export function enrichQuestion(question: Question): Question {
       status: 'needs-review',
       note: 'Eski içerik: doğru cevap, açıklama ve kaynak künyesi bağımsız olarak doğrulanmalı.',
     },
-    reviewStatus: question.reviewStatus ?? (question.isCustom ? 'pending' : 'approved'),
+    reviewStatus: question.reviewStatus ?? 'pending',
   };
 }
 
@@ -131,10 +132,11 @@ export function selectBlueprintBalancedQuestions(
   count: number,
   tests: CompletedTest[] = [],
 ): Question[] {
-  if (count <= 0 || pool.length === 0) return [];
-  const track = pool[0].track;
+  const publishablePool = pool.filter(isQuestionPublishable);
+  if (count <= 0 || publishablePool.length === 0) return [];
+  const track = publishablePool[0].track;
   const buckets = new Map<SubjectId, Question[]>();
-  for (const question of pool) {
+  for (const question of publishablePool) {
     const current = buckets.get(question.subject) ?? [];
     current.push(question);
     buckets.set(question.subject, current);
@@ -260,7 +262,7 @@ export function getReinforcementQuestions(
 ): Question[] {
   const sourceTags = new Set([...(source.topicTags ?? []), ...(source.learningOutcomes ?? [])].map((item) => item.toLocaleLowerCase('tr-TR')));
   return pool
-    .filter((question) => question.id !== source.id && question.reviewStatus === 'approved')
+    .filter((question) => question.id !== source.id && isQuestionPublishable(question))
     .map((question) => {
       const tags = [...(question.topicTags ?? []), ...(question.learningOutcomes ?? [])].map((item) => item.toLocaleLowerCase('tr-TR'));
       const score = tags.filter((tag) => sourceTags.has(tag)).length;

@@ -5,6 +5,8 @@ import { EXAM_BLUEPRINTS, getBlueprintStatus } from '../src/data/examBlueprints'
 import { SUBJECTS, TOPICS } from '../src/data/topics';
 import { TOPIC_LESSONS } from '../src/data/topic-lessons';
 import { enrichQuestion } from '../src/data/question-quality';
+import { isQuestionPublishable, validateAndMigrateBackup, validateQuestionStructure } from '../src/data/question-integrity';
+import { DEFAULT_APP_STATE } from '../src/data/seed';
 
 const ALL_QUESTIONS = [...QUESTION_BANK, ...ADVANCED_QUESTIONS, ...EXPANDED_QUESTION_BANK].map(enrichQuestion);
 const failures: string[] = [];
@@ -20,6 +22,7 @@ const validTracks = new Set(['YKS-TYT', 'YKS-AYT', 'LGS', 'KPSS']);
 const validSubjects = new Set(SUBJECTS.map((subject) => subject.id));
 
 for (const question of ALL_QUESTIONS) {
+  for (const issue of validateQuestionStructure(question)) failures.push(`${question.id}: şema doğrulaması — ${issue.message}`);
   const label = question.id || '(id yok)';
   if (!question.id || seenIds.has(question.id)) failures.push(`${label}: soru kimliği boş veya tekrar ediyor.`);
   seenIds.add(question.id);
@@ -68,7 +71,7 @@ for (const question of ALL_QUESTIONS) {
   if (question.source && (!question.source.title.trim() || !question.source.publisher.trim() || !question.source.note.trim())) {
     failures.push(`${label}: kaynak künyesinde başlık, yayıncı veya not eksik.`);
   }
-  if (question.reviewStatus === 'pending' && (!question.source?.url || !question.explanationSteps || question.explanationSteps.length < 2)) {
+  if (question.isCustom && question.reviewStatus === 'pending' && (!question.source?.url || !question.explanationSteps || question.explanationSteps.length < 2)) {
     failures.push(`${label}: editör kuyruğu için kaynak URL'si ve en az iki çözüm adımı gerekli.`);
   }
   const visual = question.visual;
@@ -163,10 +166,23 @@ for (const [id, expected] of expectedLiterature) {
   }
 }
 
+
+// Backup import regression checks: imported publication metadata is untrusted.
+const backupProbe = { ...DEFAULT_APP_STATE, customQuestions: [{"id":"integrity-probe","track":"YKS-TYT","subject":"matematik","topicId":"tyt-mat-1","topicLabel":"Temel Kavramlar","difficulty":"Kolay","stem":"Bir sayının iki katı kaçtır?","options":["2","3","4","5"],"correctIndex":0,"explanation":"Sayı iki ile çarpılır.","reviewStatus":"approved","reviewedBy":"First reviewer","reviewedAt":"2026-12-26T00:00:00.000Z","verification":{"status":"independently-verified","note":"Imported claim must not be trusted."},"source":{"title":"Test source","publisher":"Test publisher","url":"https://example.com/reference","note":"Test evidence"}}] };
+const migratedProbe = validateAndMigrateBackup(backupProbe, DEFAULT_APP_STATE);
+if (!migratedProbe.ok || migratedProbe.state?.customQuestions[0]?.reviewStatus !== 'pending' || migratedProbe.state?.customQuestions[0]?.verification?.status !== 'needs-review') {
+  failures.push('Yedek geçişi: içe aktarılan soru onay/doğrulama bayraklarını güvenli biçimde sıfırlamıyor.');
+}
+const duplicateProbe = { ...backupProbe, customQuestions: [{"id":"integrity-probe","track":"YKS-TYT","subject":"matematik","topicId":"tyt-mat-1","topicLabel":"Temel Kavramlar","difficulty":"Kolay","stem":"Bir sayının iki katı kaçtır?","options":["2","3","4","5"],"correctIndex":0,"explanation":"Sayı iki ile çarpılır.","reviewStatus":"approved","reviewedBy":"First reviewer","reviewedAt":"2026-12-26T00:00:00.000Z","verification":{"status":"independently-verified","note":"Imported claim must not be trusted."},"source":{"title":"Test source","publisher":"Test publisher","url":"https://example.com/reference","note":"Test evidence"}}, {"id":"integrity-probe","track":"YKS-TYT","subject":"matematik","topicId":"tyt-mat-1","topicLabel":"Temel Kavramlar","difficulty":"Kolay","stem":"Bir sayının iki katı kaçtır?","options":["2","3","4","5"],"correctIndex":0,"explanation":"Sayı iki ile çarpılır.","reviewStatus":"approved","reviewedBy":"First reviewer","reviewedAt":"2026-12-26T00:00:00.000Z","verification":{"status":"independently-verified","note":"Imported claim must not be trusted."},"source":{"title":"Test source","publisher":"Test publisher","url":"https://example.com/reference","note":"Test evidence"}}] };
+if (validateAndMigrateBackup(duplicateProbe, DEFAULT_APP_STATE).ok) failures.push('Yedek geçişi: yinelenen soru kimliklerini reddetmedi.');
+if (validateAndMigrateBackup(backupProbe, DEFAULT_APP_STATE, new Set(['integrity-probe'])).ok) failures.push('Yedek geçişi: yerleşik soru kimliği çakışmasını reddetmedi.');
+
 console.log(`Temel soru sayısı: ${QUESTION_BANK.length}`);
 console.log(`Yeni görsel/yorum sorusu: ${ADVANCED_QUESTIONS.length}`);
 console.log(`İlave konu sorusu: ${EXPANDED_QUESTION_BANK.length}`);
 console.log(`Toplam kontrol edilen kimlik: ${seenIds.size}`);
+console.log(`Akademik yayın koşullarını karşılayan soru: ${ALL_QUESTIONS.filter(isQuestionPublishable).length}`);
+console.log(`Bağımsız doğrulama beklediği için öğrenciye kapalı soru: ${ALL_QUESTIONS.filter((question) => !isQuestionPublishable(question)).length}`);
 console.log(`Kazanım etiketli: ${ALL_QUESTIONS.filter((question) => question.learningOutcomes?.length).length}`);
 console.log(`Görsel uyaranlı: ${ALL_QUESTIONS.filter((question) => question.visual).length}`);
 console.log(`Seçenek bazlı çözümü olan: ${ALL_QUESTIONS.filter((question) => question.optionExplanations?.length).length}`);

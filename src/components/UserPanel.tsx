@@ -20,6 +20,7 @@ import type {
   WatermarkStyle,
 } from '../types';
 import { EXAM_TRACK_INFO, SUBJECT_MAP, SUBJECTS } from '../data/topics';
+import { isQuestionPublishable, validateAndMigrateBackup } from '../data/question-integrity';
 import { AvatarDisplay } from './BrandMark';
 import { NetRotaCornerSeal, NetRotaWatermark } from './NetRotaWatermark';
 import studentAvatar from '../assets/images/netrota_student_avatar_1797769861274.jpg';
@@ -244,7 +245,14 @@ export const UserPanel: React.FC<UserPanelProps> = ({
   };
 
   const handleExportJSON = () => {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const reservedIds = new Set(allQuestions.filter((question) => !question.isCustom).map((question) => question.id));
+    const integrity = validateAndMigrateBackup(state, state, reservedIds);
+    if (!integrity.ok) {
+      const issue = integrity.issues[0];
+      showToast(`Yedek dışa aktarılamadı: ${issue?.path ?? 'veri'} — ${issue?.message ?? 'veri bütünlüğü sorunu'}`);
+      return;
+    }
+    const blob = new Blob([JSON.stringify({ ...state, backupVersion: 2 }, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -257,15 +265,24 @@ export const UserPanel: React.FC<UserPanelProps> = ({
   const handleImportJSON = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > 10 * 1024 * 1024) { showToast('Yedek dosyası 10 MB sınırını aşıyor.'); e.target.value = ''; return; }
     const reader = new FileReader();
+    reader.onerror = () => showToast('Yedek dosyası okunamadı.');
     reader.onload = () => {
       try {
-        const parsed = JSON.parse(String(reader.result)) as AppState;
-        if (parsed && parsed.profile && parsed.topicProgress) {
-          onImportState(parsed);
-          showToast('Yedek dosyası başarıyla yüklendi.');
+        if (file.size > 10 * 1024 * 1024) {
+          showToast('Yedek dosyası 10 MB sınırını aşıyor.');
+          return;
+        }
+        const parsed: unknown = JSON.parse(String(reader.result));
+        const reservedIds = new Set(allQuestions.filter((question) => !question.isCustom).map((question) => question.id));
+        const validation = validateAndMigrateBackup(parsed, state, reservedIds);
+        if (validation.ok && validation.state) {
+          onImportState(validation.state);
+          showToast('Yedek doğrulandı ve güvenli biçimde yüklendi. İçe aktarılan özel sorular yeniden inceleme bekliyor.');
         } else {
-          showToast('Geçersiz yedek dosyası formatı.');
+          const firstIssue = validation.issues[0];
+          showToast(`Yedek reddedildi: ${firstIssue?.path ?? 'veri'} — ${firstIssue?.message ?? 'geçersiz veri'}`);
         }
       } catch {
         showToast('Dosya okunamadı. Lütfen geçerli bir JSON dosyası seçin.');
@@ -747,18 +764,18 @@ export const UserPanel: React.FC<UserPanelProps> = ({
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">Editör onay kuyruğu</h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Kaynak ve çözüm kontrolü tamamlanmadan sorular öğrenci havuzuna eklenmez.</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Bu kuyruktaki hiçbir soru, ayrı bir bağımsız doğrulama kaydı tamamlanmadan öğrenci havuzuna alınmaz.</p>
               </div>
-              <span className="text-xs font-mono text-slate-500">{allQuestions.filter((question) => question.reviewStatus === 'pending').length} bekleyen</span>
+              <span className="text-xs font-mono text-slate-500">{allQuestions.filter((question) => !isQuestionPublishable(question) && question.reviewStatus !== 'rejected').length} bekleyen</span>
             </div>
             <div className="rounded-lg border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/20 px-3 py-2 text-[11px] text-amber-900 dark:text-amber-200">
               Güvenlik notu: Bu, uygulama içi editör görünümüdür. Rol seçimi mevcut istemci profilinden yapılır; merkezi sunucu yetkilendirmesi yerine geçmez.
             </div>
             {allQuestions.filter((question) => question.reviewStatus === 'pending').length === 0 ? (
-              <p className="text-sm text-slate-500 dark:text-slate-400">Onay bekleyen soru yok.</p>
+              <p className="text-sm text-slate-500 dark:text-slate-400">Bağımsız akademik doğrulama bekleyen soru yok.</p>
             ) : (
               <div className="space-y-3">
-                {allQuestions.filter((question) => question.reviewStatus === 'pending').map((question) => (
+                {allQuestions.filter((question) => !isQuestionPublishable(question) && question.reviewStatus !== 'rejected').map((question) => (
                   <article key={question.id} className="rounded-lg border border-slate-200 dark:border-slate-700 p-4 space-y-2">
                     <div className="text-[11px] font-mono text-slate-500">{question.id} · {question.track} · {SUBJECT_MAP[question.subject].label} · {question.difficulty}</div>
                     <p className="text-sm font-medium text-slate-900 dark:text-white">{question.stem}</p>
@@ -774,13 +791,13 @@ export const UserPanel: React.FC<UserPanelProps> = ({
                           onChange={(event) => setAiReviewAcknowledgements((previous) => ({ ...previous, [question.id]: event.target.checked }))}
                           className="mt-0.5"
                         />
-                        <span>Doğru cevabı, çözüm adımlarını, kazanımı ve özgünlüğü yapay zekâdan bağımsız olarak kontrol ettim.</span>
+                        <span>Bu taslağın cevap, çözüm, kazanım ve kaynak bilgilerini ilk editör incelemesinden geçirdim.</span>
                       </label>
                     )}
-                      <button type="button" onClick={() => onReviewQuestion(question.id, 'approved', question.aiGenerated ? Boolean(aiReviewAcknowledgements[question.id]) : false)} disabled={(!question.aiGenerated && !question.source?.url) || (question.aiGenerated && !aiReviewAcknowledgements[question.id]) || !question.source?.publisher || !question.source?.note || !question.explanation?.trim() || !question.learningOutcomes?.length || (question.explanationSteps?.length ?? 0) < 2} className="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold disabled:opacity-40">Onayla ve yayımla</button>
+                      <button type="button" onClick={() => onReviewQuestion(question.id, 'approved', question.aiGenerated ? Boolean(aiReviewAcknowledgements[question.id]) : false)} disabled={(!question.aiGenerated && !question.source?.url) || (question.aiGenerated && !aiReviewAcknowledgements[question.id]) || !question.source?.publisher || !question.source?.note || !question.explanation?.trim() || !question.learningOutcomes?.length || (question.explanationSteps?.length ?? 0) < 2} className="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold disabled:opacity-40">Editör kontrolünü kaydet</button>
                       <button type="button" onClick={() => onReviewQuestion(question.id, 'rejected')} className="px-3 py-1.5 rounded-lg border border-rose-300 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs font-semibold">Reddet</button>
                     </div>
-                    <p className="text-[10px] text-slate-500">AI taslaklarında eğitmenin bağımsız cevap, çözüm, kazanım ve özgünlük kontrolü zorunludur. AI kontrolü bağımsız doğrulama yerine geçmez.</p>
+                    <p className="text-[10px] text-slate-500">Editör onayı yalnızca ilk incelemeyi kaydeder; akademik bağımsız doğrulama yapılmış sayılmaz ve soruyu yayımlamaz.</p>
                   </article>
                 ))}
               </div>

@@ -1,4 +1,5 @@
 import type { ExamTrack, Question, SubjectId } from '../types';
+import { isQuestionPublishable } from './question-integrity';
 
 export interface ExamBlueprintSection {
   id: string;
@@ -124,7 +125,7 @@ export function getSectionQuestions(
 ): Question[] {
   const matches = questions.filter((question) =>
     question.track === track &&
-    (question.reviewStatus ?? 'approved') === 'approved' &&
+    isQuestionPublishable(question) &&
     !question.isCustom &&
     question.subject === section.subject &&
     (!section.topicIds?.length || (question.topicId !== undefined && section.topicIds.includes(question.topicId)))

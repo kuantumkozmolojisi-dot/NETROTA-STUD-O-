@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { AppState, DayOfWeek, Question, StudyBlock, SubjectId } from '../types';
 import { SUBJECT_MAP, SUBJECTS } from '../data/topics';
+import { isQuestionPublishable } from '../data/question-integrity';
 import { invokeNetRotaAI, fileToBase64, type AiMode, type AiTutorResponse } from '../lib/aiTutor';
 import { validateGeneratedQuestionDrafts } from '../lib/aiValidation';
 
@@ -64,7 +65,7 @@ export const AiTutor: React.FC<AiTutorProps> = ({
   const fileRef = useRef<HTMLInputElement>(null);
 
   const questionMap = useMemo(() => new Map(allQuestions.map((question) => [question.id, question])), [allQuestions]);
-  const selectedBankQuestion = useMemo(() => allQuestions.find((question) => question.id === bankQuestionId && question.reviewStatus === 'approved'), [allQuestions, bankQuestionId]);
+  const selectedBankQuestion = useMemo(() => allQuestions.find((question) => question.id === bankQuestionId && isQuestionPublishable(question)), [allQuestions, bankQuestionId]);
 
   const performance = useMemo(() => {
     const metrics = new Map<string, { track: string; subject: SubjectId; topic: string; correct: number; wrong: number; blank: number; ids: Set<string> }>();
@@ -345,7 +346,7 @@ export const AiTutor: React.FC<AiTutorProps> = ({
                 }
               }} className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm">
                 <option value="">Serbest soru yazacağım</option>
-                {allQuestions.filter((item) => item.reviewStatus === 'approved' && item.track === track).slice(0, 120).map((item) => <option key={item.id} value={item.id}>{item.topicLabel} · {item.stem.slice(0, 90)}</option>)}
+                {allQuestions.filter((item) => isQuestionPublishable(item) && item.track === track).slice(0, 120).map((item) => <option key={item.id} value={item.id}>{item.topicLabel} · {item.stem.slice(0, 90)}</option>)}
               </select>
             </label>
             <textarea value={questionText} onChange={(event) => { setQuestionText(event.target.value); setBankQuestionId(''); }} rows={7} maxLength={7000} placeholder="Soruyu buraya yazın. Şıkları ve kendi cevabınızı da ekleyebilirsiniz." className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-3 text-sm leading-relaxed" />

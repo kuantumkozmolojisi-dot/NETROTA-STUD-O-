@@ -34,6 +34,7 @@ import { QUESTION_BANK } from './data/questions';
 import { EXPANDED_QUESTION_BANK } from './data/expandedQuestions';
 import { ADVANCED_QUESTIONS } from './data/advanced-questions';
 import { enrichQuestion, findNearDuplicate, prepareBalancedQuestionSet, selectBlueprintBalancedQuestions } from './data/question-quality';
+import { isQuestionPublishable } from './data/question-integrity';
 import { DEFAULT_APP_STATE, loadAppState, saveAppState, shuffleArray } from './data/seed';
 import { SUBJECT_MAP } from './data/topics';
 import { AvatarDisplay, NetRotaMonogram } from './components/BrandMark';
@@ -89,7 +90,7 @@ export default function App() {
   const allQuestions = useMemo(
     () => [...QUESTION_BANK, ...ADVANCED_QUESTIONS, ...EXPANDED_QUESTION_BANK, ...state.customQuestions].map((question) => ({
       ...enrichQuestion(question),
-      reviewStatus: state.questionReviews?.[question.id] ?? question.reviewStatus ?? (question.isCustom ? 'pending' : 'approved'),
+      reviewStatus: state.questionReviews?.[question.id] ?? question.reviewStatus ?? 'pending',
     })),
     [state.customQuestions, state.questionReviews],
   );
@@ -133,7 +134,7 @@ export default function App() {
   const handleStartPreset = useCallback(
     (preset: TestPreset) => {
       const pool = allQuestions.filter(
-        (q) => q.reviewStatus === 'approved' && q.track === preset.track && (preset.subject === 'karma' || q.subject === preset.subject),
+        (q) => isQuestionPublishable(q) && q.track === preset.track && (preset.subject === 'karma' || q.subject === preset.subject),
       );
       const chosen = prepareBalancedQuestionSet(
         selectBlueprintBalancedQuestions(pool, preset.questionCount, state.completedTests),
@@ -157,11 +158,11 @@ export default function App() {
   const handleStartTopicTest = useCallback(
     (track: ExamTrack, subject: SubjectId, topicId: string, topicTitle: string) => {
       const topicPool = allQuestions.filter(
-        (q) => q.reviewStatus === 'approved' && q.track === track && q.subject === subject && q.topicId === topicId,
+        (q) => isQuestionPublishable(q) && q.track === track && q.subject === subject && q.topicId === topicId,
       );
       const pool = topicPool.length > 0
         ? topicPool
-        : allQuestions.filter((q) => q.reviewStatus === 'approved' && q.track === track && q.subject === subject);
+        : allQuestions.filter((q) => isQuestionPublishable(q) && q.track === track && q.subject === subject);
       if (pool.length === 0) return;
       setPendingSession({
         title: topicPool.length > 0
