@@ -5,7 +5,7 @@ import type { AppState } from '../types';
 import { DEFAULT_APP_STATE, saveAppState } from '../data/seed';
 import { mergeAppStates, normalizeAppState } from '../data/state';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
-import { readCloudSnapshot, syncCloudSnapshot } from '../lib/cloudSyncProtocol';
+import { readCloudHistory, readCloudSnapshot, restoreCloudVersion, syncCloudSnapshot } from '../lib/cloudSyncProtocol';
 
 const PENDING_SYNC_PREFIX = 'netrota_studio_pending_sync_v1:';
 
@@ -334,6 +334,28 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
     }
   }, [hydratedUserId, writableUserId, uploadSnapshot]);
 
+  const getSyncHistory = useCallback(async () => {
+    const currentUser = userRef.current;
+    if (!currentUser) throw new Error('Senkronizasyon geçmişi için giriş yapmalısınız.');
+    return readCloudHistory(currentUser.id);
+  }, []);
+
+  const restoreSyncVersion = useCallback(async (version: number) => {
+    const currentUser = userRef.current;
+    if (!currentUser || hydratedUserId !== currentUser.id || writableUserId !== currentUser.id) {
+      throw new Error('Bulut hesabı henüz güvenli geri yüklemeye hazır değil.');
+    }
+    setBusy(true);
+    try {
+      const restored = await restoreCloudVersion(currentUser.id, version);
+      setState(restored.state);
+      saveAppState(restored.state);
+      setStatus('Geçmiş sürüm yeni bir bulut sürümü olarak geri yüklendi.');
+    } finally {
+      setBusy(false);
+    }
+  }, [hydratedUserId, writableUserId, setState]);
+
   return {
     configured: isSupabaseConfigured,
     user,
@@ -346,5 +368,7 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
     updatePassword,
     signOut,
     syncNow,
+    getSyncHistory,
+    restoreSyncVersion,
   };
 }
