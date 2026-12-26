@@ -5,8 +5,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-001",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Zor",
     "stem": "Şair Evlenmesi adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -23,8 +22,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-002",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "İntibah adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -41,8 +39,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-003",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Cezmi adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -59,8 +56,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-004",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Araba Sevdası adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -77,8 +73,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-005",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Mai ve Siyah adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -95,8 +90,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-006",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Zor",
     "stem": "Aşk-ı Memnu adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -113,8 +107,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-007",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Eylül adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -131,8 +124,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-008",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Kırık Hayatlar adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -148,8 +140,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-009",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Felâtun Bey ile Râkım Efendi adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -162,8 +153,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-010",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Hasan Mellah adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -176,8 +166,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-011",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Zor",
     "stem": "Taaşşuk-ı Talat ve Fitnat adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -190,8 +179,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-012",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Sergüzeşt adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -204,8 +192,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-013",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Karabibik adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -218,8 +205,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-014",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Zehra adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -232,8 +218,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-015",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Küçük Şeyler adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -250,8 +235,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-016",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Zor",
     "stem": "Vatan Yahut Silistre adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -268,8 +252,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-017",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Makber adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -286,8 +269,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-018",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Sahra adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -304,8 +286,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-019",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Hürriyet Kasidesi adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -322,8 +303,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-020",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Terkibibent adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -340,8 +320,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-021",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Zor",
     "stem": "Harabat adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -358,8 +337,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-022",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Rübab-ı Şikeste adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -373,8 +351,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-023",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Haluk'un Defteri adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -387,8 +364,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-024",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Sis adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -401,8 +377,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-025",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Kendi Gök Kubbemiz adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -415,8 +390,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-026",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Zor",
     "stem": "Sessiz Gemi adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -429,8 +403,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-027",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Çile adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -443,8 +416,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-028",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Kaldırımlar adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -461,8 +433,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-029",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Safahat adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -479,8 +450,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-030",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Han Duvarları adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -497,8 +467,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-031",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Zor",
     "stem": "Çoban Çeşmesi adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -515,8 +484,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-032",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Memleketimden İnsan Manzaraları adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -533,8 +501,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-033",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "835 Satır adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -551,8 +518,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-034",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Garip adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -569,8 +535,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-035",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Vazgeçemediğim adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -585,8 +550,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-036",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Zor",
     "stem": "Çankaya adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -599,8 +563,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-037",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Ateşten Gömlek adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -613,8 +576,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-038",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Sinekli Bakkal adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -627,8 +589,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-039",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Yaban adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -641,8 +602,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-040",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Ankara adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -655,8 +615,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-041",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Zor",
     "stem": "Kiralık Konak adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -673,8 +632,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-042",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Kuyucaklı Yusuf adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -691,8 +649,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-043",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Kürk Mantolu Madonna adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -709,8 +666,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-044",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "İçimizdeki Şeytan adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -727,8 +683,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-045",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Saatleri Ayarlama Enstitüsü adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -745,8 +700,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-046",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Zor",
     "stem": "Huzur adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -763,8 +717,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-047",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Beş Şehir adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -781,8 +734,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-048",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Tutunamayanlar adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -798,8 +750,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-049",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Tehlikeli Oyunlar adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -812,8 +763,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
   {
     "id": "q-yazar-tyt-050",
     "track": "YKS-TYT",
-    "subject": "edebiyat",
-    "topicId": "tyt-edebiyat-1",
+    "subject": "turkce",
     "topicLabel": "Yazar-Eser Bilgisi",
     "difficulty": "Orta",
     "stem": "Aylak Adam adlı eserin yazarı aşağıdakilerden hangisidir?",
@@ -827,7 +777,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-001",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Zor",
     "stem": "Şinasi aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -845,7 +795,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-002",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Namık Kemal aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -863,7 +813,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-003",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Namık Kemal aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -881,7 +831,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-004",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Recaizade Mahmut Ekrem aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -899,7 +849,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-005",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Zor",
     "stem": "Halit Ziya Uşaklıgil aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -917,7 +867,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-006",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Halit Ziya Uşaklıgil aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -935,7 +885,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-007",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Mehmet Rauf aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -953,7 +903,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-008",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Halit Ziya Uşaklıgil aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -971,7 +921,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-009",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Zor",
     "stem": "Ahmet Mithat Efendi aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -989,7 +939,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-010",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Ahmet Mithat Efendi aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1007,7 +957,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-011",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Şemsettin Sami aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1025,7 +975,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-012",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Samipaşazade Sezai aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1043,7 +993,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-013",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Zor",
     "stem": "Nabizade Nazım aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1061,7 +1011,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-014",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Nabizade Nazım aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1079,7 +1029,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-015",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Samipaşazade Sezai aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1097,7 +1047,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-016",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Namık Kemal aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1115,7 +1065,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-017",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Zor",
     "stem": "Abdülhak Hamit Tarhan aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1133,7 +1083,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-018",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Abdülhak Hamit Tarhan aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1151,7 +1101,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-019",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Namık Kemal aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1169,7 +1119,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-020",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Ziya Paşa aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1187,7 +1137,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-021",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Zor",
     "stem": "Ziya Paşa aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1205,7 +1155,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-022",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Tevfik Fikret aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1223,7 +1173,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-023",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Tevfik Fikret aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1241,7 +1191,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-024",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Tevfik Fikret aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1259,7 +1209,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-025",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Zor",
     "stem": "Yahya Kemal Beyatlı aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1277,7 +1227,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-026",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Yahya Kemal Beyatlı aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1295,7 +1245,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-027",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Necip Fazıl Kısakürek aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1313,7 +1263,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-028",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Necip Fazıl Kısakürek aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1331,7 +1281,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-029",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Zor",
     "stem": "Mehmet Akif Ersoy aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1349,7 +1299,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-030",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Faruk Nafiz Çamlıbel aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1367,7 +1317,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-031",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Faruk Nafiz Çamlıbel aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1385,7 +1335,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-032",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Nazım Hikmet aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1403,7 +1353,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-033",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Zor",
     "stem": "Nazım Hikmet aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1421,7 +1371,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-034",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Orhan Veli Kanık aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1439,7 +1389,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-035",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Orhan Veli Kanık aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1457,7 +1407,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-036",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Falih Rıfkı Atay aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1475,7 +1425,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-037",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Zor",
     "stem": "Halide Edip Adıvar aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1493,7 +1443,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-038",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Halide Edip Adıvar aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1511,7 +1461,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-039",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Yakup Kadri Karaosmanoğlu aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1529,7 +1479,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-040",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Yakup Kadri Karaosmanoğlu aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1547,7 +1497,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-041",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Zor",
     "stem": "Yakup Kadri Karaosmanoğlu aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1565,7 +1515,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-042",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Sabahattin Ali aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1583,7 +1533,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-043",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Sabahattin Ali aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1601,7 +1551,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-044",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Sabahattin Ali aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1619,7 +1569,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-045",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Zor",
     "stem": "Ahmet Hamdi Tanpınar aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1637,7 +1587,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-046",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Ahmet Hamdi Tanpınar aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1655,7 +1605,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-047",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Ahmet Hamdi Tanpınar aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1673,7 +1623,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-048",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Oğuz Atay aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1691,7 +1641,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-049",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Zor",
     "stem": "Oğuz Atay aşağıdaki eserlerden hangisinin yazarıdır?",
@@ -1709,7 +1659,7 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-050",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-    "topicId": "ayt-edebiyat-1",
+   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Yusuf Atılgan aşağıdaki eserlerden hangisinin yazarıdır?",
