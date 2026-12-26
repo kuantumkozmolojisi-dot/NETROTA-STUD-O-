@@ -3,6 +3,7 @@ import { EXPANDED_QUESTION_BANK } from '../src/data/expandedQuestions';
 
 const ALL_QUESTIONS = [...QUESTION_BANK, ...EXPANDED_QUESTION_BANK];
 import { SUBJECTS, TOPICS } from '../src/data/topics';
+import { EXAM_BLUEPRINTS } from '../src/data/examBlueprints';
 
 const failures: string[] = [];
 if (ALL_QUESTIONS.length < 100) failures.push(`Genişletilmiş soru havuzu en az 100 soru olmalı; bulunan: ${ALL_QUESTIONS.length}.`);
@@ -73,6 +74,34 @@ for (const check of mathChecks) {
   }
 }
 
+const expandedAnswerChecks = [
+  { id: 'q-tyt-mat-11', expected: '1/2' },
+  { id: 'q-tyt-mat-12', expected: '3/4' },
+  { id: 'q-tyt-mat-13', expected: '10' },
+  { id: 'q-tyt-mat-14', expected: '27' },
+  { id: 'q-tyt-fiz-6', expected: '36' },
+  { id: 'q-ayt-mat-4', expected: '10' },
+  { id: 'q-ayt-mat-5', expected: '4/5' },
+  { id: 'q-ayt-mat-6', expected: '(-∞, 3)' },
+  { id: 'q-ayt-mat-7', expected: '5' },
+  { id: 'q-lgs-mat-4', expected: '350' },
+  { id: 'q-kpss-mat-2', expected: '60' },
+  { id: 'q-kpss-mat-3', expected: '576' },
+] as const;
+for (const check of expandedAnswerChecks) {
+  const question = EXPANDED_QUESTION_BANK.find((item) => item.id === check.id);
+  if (!question || question.options[question.correctIndex] !== check.expected) {
+    failures.push(`${check.id}: bağımsız işlem kontrolü doğru seçenekle eşleşmiyor (beklenen ${check.expected}).`);
+  }
+}
+
+for (const blueprint of EXAM_BLUEPRINTS) {
+  const allocated = blueprint.sections.reduce((sum, section) => sum + section.questionCount, 0);
+  if (allocated !== blueprint.questionCount) {
+    failures.push(`${blueprint.title}: bölüm soru sayıları toplamı ${blueprint.questionCount} değil (${allocated}).`);
+  }
+}
+
 const expectedLiterature = [
   ['q-ayt-edb-3', 'Halit Ziya Uşaklıgil'],
   ['q-ayt-edb-4', 'Yakup Kadri Karaosmanoğlu'],
@@ -91,7 +120,8 @@ console.log(`İlave soru sayısı: ${EXPANDED_QUESTION_BANK.length}`);
 console.log(`Toplam soru sayısı: ${ALL_QUESTIONS.length}`);
 console.log(`Kontrol edilen kimlik: ${seenIds.size}`);
 console.log(`Seçenek bazlı çözümü olan: ${QUESTION_BANK.filter((question) => question.optionExplanations?.length).length}`);
-console.log(`Bağımsız hesap / yazar-eser kontrolü: ${mathChecks.length + expectedLiterature.length}`);
+console.log(`Bağımsız hesap / yazar-eser kontrolü: ${mathChecks.length + expandedAnswerChecks.length + expectedLiterature.length}`);
+console.log(`Deneme dağılım şablonu: ${EXAM_BLUEPRINTS.length} adet`);
 
 if (failures.length > 0) {
   console.error('\nSORU DENETİMİ BAŞARISIZ:');
