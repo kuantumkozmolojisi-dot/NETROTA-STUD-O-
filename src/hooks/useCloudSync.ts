@@ -201,7 +201,7 @@ export function useCloudSync(
         versionRef.current = 0;
         const localBelongsToAccount = !state.profile.email ||
           state.profile.email.trim().toLowerCase() === (user.email ?? '').trim().toLowerCase();
-        const initialState = localBelongsToAccount ? state : DEFAULT_APP_STATE;
+        const initialState = localBelongsToAccount ? state : { ...DEFAULT_APP_STATE, profile: { ...DEFAULT_APP_STATE.profile } };
         initialState.profile.email = user.email ?? initialState.profile.email;
         saveAppState(initialState);
         setState(initialState);
