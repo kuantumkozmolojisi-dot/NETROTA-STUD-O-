@@ -114,6 +114,44 @@ export const LearningCenter: React.FC<LearningCenterProps> = ({
     });
   }, [state.completedTests, questionsById, topicsById]);
 
+  const outcomeMetrics = useMemo(() => {
+    const metrics = new Map<string, {
+      outcome: string; topic: string; subject: SubjectId; correct: number; wrong: number; blank: number;
+      seconds: number; timeSamples: number;
+    }>();
+    state.completedTests.forEach((test) => {
+      if (test.track !== state.profile.targetExam) return;
+      test.questionIds.forEach((questionId) => {
+        const question = questionsById.get(questionId);
+        if (!question) return;
+        const topic = question.topicId ? topicsById.get(question.topicId)?.title : question.topicLabel;
+        const outcomes = question.learningOutcomes?.length ? question.learningOutcomes : [question.topicLabel];
+        const answer = test.answers[questionId];
+        const duration = test.questionDurations?.[questionId];
+        [...new Set(outcomes)].forEach((outcome) => {
+          const key = `${question.track}:${question.subject}:${outcome}`;
+          const current = metrics.get(key) ?? {
+            outcome, topic: topic ?? question.topicLabel, subject: question.subject,
+            correct: 0, wrong: 0, blank: 0, seconds: 0, timeSamples: 0,
+          };
+          if (answer === undefined) current.blank += 1;
+          else if (answer === question.correctIndex) current.correct += 1;
+          else current.wrong += 1;
+          if (typeof duration === 'number' && duration > 0) {
+            current.seconds += duration;
+            current.timeSamples += 1;
+          }
+          metrics.set(key, current);
+        });
+      });
+    });
+    return Array.from(metrics.values()).map((item) => {
+      const total = item.correct + item.wrong + item.blank;
+      return { ...item, total, accuracy: total ? Math.round((item.correct / total) * 100) : 0,
+        averageSeconds: item.timeSamples ? Math.round(item.seconds / item.timeSamples) : null };
+    }).sort((a, b) => a.accuracy - b.accuracy || b.total - a.total);
+  }, [state.completedTests, state.profile.targetExam, questionsById, topicsById]);
+
   const currentTrackTopics = useMemo(
     () => TOPICS.filter((topic) => topic.track === state.profile.targetExam),
     [state.profile.targetExam],
@@ -126,6 +164,15 @@ export const LearningCenter: React.FC<LearningCenterProps> = ({
     () => [...trackMetrics].filter((metric) => metric.total > 0).sort((a, b) => a.accuracy - b.accuracy || b.total - a.total).slice(0, 5),
     [trackMetrics],
   );
+
+  const orderedTrackTopics = useMemo(() => [...currentTrackTopics].sort((a, b) => {
+    const left = trackMetrics.find((metric) => metric.topicId === a.id);
+    const right = trackMetrics.find((metric) => metric.topicId === b.id);
+    if (left && right) return left.accuracy - right.accuracy || right.total - left.total;
+    if (left) return -1;
+    if (right) return 1;
+    return a.order - b.order;
+  }), [currentTrackTopics, trackMetrics]);
 
   const todayKey = localDateKey();
   const reviewCards = useMemo(() => Object.values(state.reviewProgress ?? {})
@@ -174,6 +221,11 @@ export const LearningCenter: React.FC<LearningCenterProps> = ({
     }));
     return [...testRows, ...mockRows].sort((a, b) => a.date.localeCompare(b.date));
   }, [state.completedTests, state.mockExams]);
+
+  const currentTrackRows = useMemo(
+    () => aggregateRows.filter((row) => row.track === state.profile.targetExam),
+    [aggregateRows, state.profile.targetExam],
+  );
 
   const periodSummary = (days: number) => {
     const start = dateStart(days - 1);
@@ -332,7 +384,7 @@ export const LearningCenter: React.FC<LearningCenterProps> = ({
                 <Target className="h-5 w-5 text-blue-600 dark:text-blue-400" />
               </div>
               <div className="mt-4 space-y-3">
-                {currentTrackTopics.slice(0, 6).map((topic) => {
+                {orderedTrackTopics.slice(0, 6).map((topic) => {
                   const metric = trackMetrics.find((item) => item.topicId === topic.id);
                   const value = metric?.accuracy ?? null;
                   const label = value === null ? 'Ölçülmedi' : value >= 85 ? 'İleri' : value >= 70 ? 'İyi' : value >= 50 ? 'Gelişiyor' : 'Temel tekrar';
@@ -455,7 +507,7 @@ export const LearningCenter: React.FC<LearningCenterProps> = ({
               <TrendingUp className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             </div>
             <div className="mt-4">
-              <NetTrendLineChart data={aggregateRows.slice(-12).map((row) => ({ label: new Date(row.date + 'T12:00:00').toLocaleDateString('tr-TR', { day: '2-digit', month: 'short' }), value: row.net }))} height={230} />
+              <NetTrendLineChart data={currentTrackRows.slice(-12).map((row) => ({ label: new Date(row.date + 'T12:00:00').toLocaleDateString('tr-TR', { day: '2-digit', month: 'short' }), value: row.net }))} height={230} />
             </div>
           </section>
 
@@ -467,6 +519,31 @@ export const LearningCenter: React.FC<LearningCenterProps> = ({
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {topicMetrics.filter((metric) => metric.track === state.profile.targetExam).sort((a, b) => a.accuracy - b.accuracy).map((metric) => <tr key={metric.topicId}><td className="px-4 py-3 font-medium text-slate-800 dark:text-slate-200">{metric.title}</td><td className="px-3 py-3 text-slate-500">{SUBJECT_MAP[metric.subject].label}</td><td className="px-3 py-3 text-right font-mono text-emerald-700 dark:text-emerald-400">{metric.correct}</td><td className="px-3 py-3 text-right font-mono text-rose-700 dark:text-rose-400">{metric.wrong}</td><td className="px-3 py-3 text-right font-mono text-slate-500">{metric.blank}</td><td className="px-3 py-3 text-right font-mono">{metric.accuracy}%</td><td className="px-4 py-3 text-right font-mono text-slate-600 dark:text-slate-300">{metric.averageSeconds === null ? '—' : `${metric.averageSeconds} sn`}</td></tr>)}
                   {topicMetrics.filter((metric) => metric.track === state.profile.targetExam).length === 0 && <tr><td colSpan={7} className="px-4 py-9 text-center text-slate-500">Bu sınav türü için tamamlanmış test kaydı bulunmuyor.</td></tr>}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section className="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E]">
+            <div className="border-b border-slate-100 dark:border-slate-800 p-5">
+              <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">Kazanım bazında performans</h2>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Soru bankasında tanımlı kazanım etiketleri; doğru, yanlış, boş ve soru başına süre kayıtlarıyla ayrı değerlendirilir.</p>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[720px] text-left text-xs">
+                <thead className="bg-slate-50 text-slate-500 dark:bg-slate-900/70 dark:text-slate-400">
+                  <tr><th className="px-4 py-3 font-medium">Kazanım</th><th className="px-3 py-3 font-medium">Konu</th><th className="px-3 py-3 font-medium">Ders</th><th className="px-3 py-3 text-right font-medium">D / Y / B</th><th className="px-3 py-3 text-right font-medium">Başarı</th><th className="px-4 py-3 text-right font-medium">Ort. süre</th></tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {outcomeMetrics.map((metric) => <tr key={`${metric.subject}-${metric.outcome}`}>
+                    <td className="px-4 py-3 font-medium text-slate-800 dark:text-slate-200">{metric.outcome}</td>
+                    <td className="px-3 py-3 text-slate-500">{metric.topic}</td>
+                    <td className="px-3 py-3 text-slate-500">{SUBJECT_MAP[metric.subject].label}</td>
+                    <td className="px-3 py-3 text-right font-mono tabular-nums">{metric.correct} / {metric.wrong} / {metric.blank}</td>
+                    <td className="px-3 py-3 text-right font-mono tabular-nums">{metric.accuracy}%</td>
+                    <td className="px-4 py-3 text-right font-mono tabular-nums">{metric.averageSeconds === null ? '—' : `${metric.averageSeconds} sn`}</td>
+                  </tr>)}
+                  {outcomeMetrics.length === 0 && <tr><td colSpan={6} className="px-4 py-9 text-center text-slate-500">Kazanım bazında değerlendirme için henüz tamamlanmış test verisi yok.</td></tr>}
                 </tbody>
               </table>
             </div>
