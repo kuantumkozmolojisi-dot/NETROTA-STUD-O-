@@ -1,4 +1,5 @@
 name: NetRota CI
+# Runs type checks and a production build before changes are merged.
 
 on:
   pull_request:
