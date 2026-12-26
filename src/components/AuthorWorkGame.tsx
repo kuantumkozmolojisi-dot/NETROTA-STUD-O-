@@ -38,7 +38,15 @@ export const AuthorWorkGame: React.FC = () => {
 
   // Hafıza oyunu: sekiz yazar-eser çifti, kapalı ve karışık on altı kart.
   const memoryCards = useMemo<MemoryCard[]>(() => {
-    const selectedPairs = shuffle(AUTHOR_WORK_PAIRS).slice(0, 8);
+    // Aynı yazardan iki farklı eser seçilmesin; aksi hâlde kartlarda aynı yazar adı iki kez görünür.
+    const selectedPairs: AuthorWorkPair[] = [];
+    const usedAuthors = new Set<string>();
+    for (const pair of shuffle(AUTHOR_WORK_PAIRS)) {
+      if (usedAuthors.has(pair.author)) continue;
+      usedAuthors.add(pair.author);
+      selectedPairs.push(pair);
+      if (selectedPairs.length === 8) break;
+    }
     return shuffle(selectedPairs.flatMap((pair) => [
       { id: `author:${pair.work}`, pairId: pair.work, side: 'author' as const, value: pair.author },
       { id: `work:${pair.work}`, pairId: pair.work, side: 'work' as const, value: pair.work },
