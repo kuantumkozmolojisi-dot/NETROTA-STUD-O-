@@ -16,8 +16,9 @@ export function auditQuestionBank(questions: readonly Question[]): QuestionBankA
   const answerPositions: Record<string, number[]> = {};
 
   for (const question of questions) {
-    if (!isValidQuestion(question)) {
-      errors.push(`${question?.id ?? '(no id)'}: soru alanları veya cevap indeksi geçersiz.`);
+    if (!isValidQuestion(question as unknown)) {
+      const questionId = (question as { id?: string }).id ?? '(no id)';
+      errors.push(`${questionId}: soru alanları veya cevap indeksi geçersiz.`);
       continue;
     }
 
