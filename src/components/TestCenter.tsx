@@ -33,6 +33,7 @@ import { EXAM_BLUEPRINTS, getBlueprintStatus, getSectionQuestions } from '../dat
 import { TEST_PRESETS } from '../data/questions';
 import { calcNet, shuffleArray } from '../data/seed';
 import { localDateKey } from '../learning/engine';
+import { isRecoverableExamSession, remainingExamSeconds, safeQuestionIndex } from '../lib/examRecovery';
 import { getCalibratedDifficulty, getReinforcementQuestions, personalizedQuestionHint, prepareBalancedQuestionSet, selectBlueprintBalancedQuestions } from '../data/question-quality';
 import { QuestionMetadata, QuestionVisualView } from './QuestionVisual';
 import { NetRotaCornerSeal, NetRotaWatermark } from './NetRotaWatermark';
@@ -153,20 +154,19 @@ export const TestCenter: React.FC<TestCenterProps> = ({
       localSnapshot = null;
     }
     const cloudSnapshot = state.activeExamSession;
-    const saved = localSnapshot && (!cloudSnapshot || Date.parse(localSnapshot.updatedAt) >= Date.parse(cloudSnapshot.updatedAt))
+    const savedCandidate = localSnapshot && (!cloudSnapshot || Date.parse(localSnapshot.updatedAt) >= Date.parse(cloudSnapshot.updatedAt))
       ? localSnapshot
       : cloudSnapshot;
-    if (!saved || !saved.session || !Array.isArray(saved.session.questions) || saved.session.questions.length === 0) return;
+    const saved = isRecoverableExamSession(savedCandidate) ? savedCandidate : null;
+    if (!saved) return;
     if (activeSession) return;
     setActiveSession(saved.session);
     setSessionId(saved.sessionId);
-    setCurrentIndex(Math.min(Math.max(0, saved.currentIndex), saved.session.questions.length - 1));
+    setCurrentIndex(safeQuestionIndex(saved.currentIndex, saved.session.questions.length));
     setAnswers(saved.answers ?? {});
     setFlagged(saved.flagged ?? {});
     setDeadlineAt(saved.deadlineAt ?? null);
-    const remaining = saved.paused || !saved.deadlineAt
-      ? saved.secondsLeft
-      : Math.max(0, Math.ceil((saved.deadlineAt - Date.now()) / 1000));
+    const remaining = remainingExamSeconds(saved);
     setSecondsLeft(remaining);
     setElapsedSeconds(saved.session.mode === 'sinav'
       ? Math.max(0, saved.session.durationMinutes * 60 - remaining)
