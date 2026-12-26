@@ -360,6 +360,48 @@ export const TOPICS: Topic[] = [
       'Şinasi, ilk makale (Tercüman-ı Ahval Mukaddimesi) ve ilk tiyatro (Şair Evlenmesi) yazarıdır.',
     ],
   },
+  {
+    id: 'ayt-edb-2',
+    track: 'YKS-AYT',
+    subject: 'edebiyat',
+    title: 'Servetifünun ve Fecriati Edebiyatı',
+    order: 2,
+    estimatedMinutes: 70,
+    summary: 'Servetifünun şiiri ve romanı, sanat anlayışı, dil özellikleri ve Fecriati topluluğunun temel ilkeleri.',
+    keyPoints: [
+      'Halit Ziya Uşaklıgil; Mai ve Siyah, Aşk-ı Memnu ve Kırık Hayatlar romanlarının yazarıdır.',
+      'Tevfik Fikret ve Cenap Şahabettin Servetifünun şiirinin öne çıkan isimleridir.',
+      'Fecriati topluluğu “Sanat şahsi ve muhteremdir.” anlayışıyla tanınır.',
+    ],
+  },
+  {
+    id: 'ayt-edb-3',
+    track: 'YKS-AYT',
+    subject: 'edebiyat',
+    title: 'Millî Edebiyat ve Cumhuriyet Dönemi Romanı',
+    order: 3,
+    estimatedMinutes: 75,
+    summary: 'Millî Edebiyat ve Cumhuriyet döneminde roman, sanatçılar, eserler ve toplumsal temalar.',
+    keyPoints: [
+      'Yakup Kadri Karaosmanoğlu; Kiralık Konak, Yaban ve Ankara romanlarını yazmıştır.',
+      'Reşat Nuri Güntekin; Çalıkuşu, Yaprak Dökümü ve Dudaktan Kalbe eserleriyle tanınır.',
+      'Halide Edip Adıvar, Ateşten Gömlek ve Sinekli Bakkal romanlarının yazarıdır.',
+    ],
+  },
+  {
+    id: 'ayt-edb-4',
+    track: 'YKS-AYT',
+    subject: 'edebiyat',
+    title: 'İslamiyet Etkisindeki İlk Türk Eserleri',
+    order: 4,
+    estimatedMinutes: 55,
+    summary: 'Kutadgu Bilig, Divânu Lügâti’t-Türk, Atabetü’l-Hakayık ve Divan-ı Hikmet’in yazar ve özellikleri.',
+    keyPoints: [
+      'Kutadgu Bilig, Yusuf Has Hacip tarafından yazılmış siyasetname niteliğinde bir mesnevidir.',
+      'Divânu Lügâti’t-Türk, Kaşgarlı Mahmut’un Türkçeyi tanıtan sözlüğüdür.',
+      'Atabetü’l-Hakayık, Edip Ahmet Yükneki’ye; Divan-ı Hikmet ise Ahmet Yesevi’ye bağlanır.',
+    ],
+  },
   // LGS
   {
     id: 'lgs-mat-1',
