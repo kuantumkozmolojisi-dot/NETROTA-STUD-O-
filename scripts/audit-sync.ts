@@ -38,5 +38,10 @@ assert.equal(remainingExamSeconds(checkpoint, 955_000), 45);
 assert.equal(remainingExamSeconds({ ...checkpoint, paused: true }, 955_000), 120);
 assert.equal(safeQuestionIndex(checkpoint.currentIndex, 2), 1);
 assert.equal(isRecoverableExamSession(checkpoint), true);
+const completedMerge = mergeAppStates(
+  { ...DEFAULT_APP_STATE, activeExamSession: null, completedExamSessionIds: ['session-1'], activeExamSessionClearedAt: new Date(2_000_000).toISOString() },
+  { ...DEFAULT_APP_STATE, activeExamSession: checkpoint, completedExamSessionIds: [] },
+);
+assert.equal(completedMerge.activeExamSession, null);
 assert.equal(isRecoverableExamSession({ sessionId: 'bad' }), false);
 console.log('Recovery/sync regression checks passed.');
