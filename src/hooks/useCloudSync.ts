@@ -103,10 +103,11 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
       saveAppState(state);
       return;
     }
-    if (!supabase || hydratedUserId !== user.id) return;
+    const client = supabase;
+    if (!client || hydratedUserId !== user.id) return;
     const snapshot = state;
     const timer = window.setTimeout(() => {
-      void supabase.from('netrota_studio_state').upsert(
+      void client.from('netrota_studio_state').upsert(
         { user_id: user.id, app_state: snapshot, updated_at: new Date().toISOString() },
         { onConflict: 'user_id' }
       ).then(({ error }) => {
