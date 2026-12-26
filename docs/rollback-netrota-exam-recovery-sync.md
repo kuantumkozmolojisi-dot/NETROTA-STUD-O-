@@ -7,6 +7,8 @@ Run only after the application has been rolled back to a version that no longer 
 ```sql
 drop function if exists public.netrota_save_studio_state(bigint, jsonb, uuid, text, uuid);
 drop function if exists private.netrota_save_studio_state(bigint, jsonb, uuid, text, uuid);
+drop function if exists public.netrota_admin_set_user_role(uuid, text);
+drop function if exists private.netrota_admin_set_user_role(uuid, text);
 drop table if exists public.netrota_user_relationships;
 drop table if exists public.netrota_sync_conflicts;
 drop table if exists public.netrota_studio_state_revisions;
