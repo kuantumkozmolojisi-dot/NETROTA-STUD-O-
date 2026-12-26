@@ -228,7 +228,7 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
       .channel('netrota-sync-' + user.id)
       .on(
         'postgres_changes',
-        { event: '*', schema: 'public', table: 'netrota_sync_documents', filter: 'user_id=eq.' + user.id },
+        { event: '*', schema: 'public', table: 'netrota_studio_state', filter: 'user_id=eq.' + user.id },
         () => {
           void readCloudSnapshot(user.id).then((cloud) => {
             if (!active || !cloud) return;
