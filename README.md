@@ -77,9 +77,15 @@ npm run build
 
 NetRota Studio, mevcut **NETROTA** Supabase projesine bağlanacak şekilde yapılandırılmıştır. İstemci yalnızca publishable key kullanır; `service_role` anahtarı tarayıcıya eklenmez.
 
-- Giriş yapmadan kullanım: veriler tarayıcının yerel depolamasında kalır.
-- E-posta/parola ile giriş yapıldığında: uygulama durumu `public.netrota_studio_state` tablosuna eşitlenir.
-- Tablo RLS ile korunur; her kullanıcı yalnızca kendi `user_id` kaydını okuyabilir ve değiştirebilir.
+- Giriş yapmadan kullanım: uygulama durumu ve aktif sınav kontrol noktaları cihazın yerel depolamasında saklanır.
+- E-posta/parola ile giriş yapıldığında uygulama durumu `public.netrota_studio_state` tablosuna sürümlü RPC üzerinden kaydedilir.
+- Her başarılı bulut yazımı `netrota_studio_state_revisions` tablosunda değiştirilemez bir sürüm anlık görüntüsü oluşturur.
+- Eş zamanlı cihazlar eski sürümü yazmaya çalışırsa `netrota_sync_conflicts` içine hem yerel hem bulut kopyası arşivlenir; sürüm karşılaştırması olmadan üzerine yazma yapılmaz.
+- Bağımsız kayıt dizileri kimlikleri üzerinden birleştirilir; aynı kayıt alanlarındaki çakışmalarda yerel sürüm tercih edilse de iki özgün anlık görüntü kurtarma geçmişinde tutulur.
+- Aktif sınav; soru seti, cevaplar, işaretler, soru konumu, kalan süre ve soru süreleriyle birlikte yerel kontrol noktası olarak saklanır ve oturum açıldığında buluta eşitlenir.
+- Sınav tamamlandığında oturum kimliği için tombstone tutulur; eski bir cihazın tamamlanmış sınavı yeniden canlandırması engellenir.
+- `netrota_studio_state`, sürüm geçmişi, çakışma ve ilişki tablolarında RLS etkindir. Kullanıcı rolü istemci profilinden yükseltilemez; ebeveyn/koç rolleri yalnızca sunucu tarafında atanır.
+- Ebeveyn/koç ilişki kayıtları iki taraflı onay için hazırlanmıştır. Şu an öğrenci uygulama durumuna çapraz okuma izni verilmez; kapsamı belirlenmiş veli/koç görünümü ayrıca uygulanmalıdır.
 - Başka bir Supabase projesi kullanmak için `VITE_SUPABASE_URL` ve `VITE_SUPABASE_PUBLISHABLE_KEY` ortam değişkenlerini tanımlayın.
 
 Supabase Authentication ayarlarında uygulamanın yayın adresini Redirect URLs listesine ekleyin. E-posta doğrulama davranışı Supabase Auth ayarlarınıza bağlıdır.
@@ -88,7 +94,7 @@ Supabase Authentication ayarlarında uygulamanın yayın adresini Redirect URLs 
 
 - Bu sürümde eklenen 7 özgün görsel soru editör onayı bekler; otomatik olarak öğrenci testlerine eklenmez. Sayısal örnek veriler öğretim amacıyla kurgulanmıştır ve resmi ÖSYM sorusu değildir.
 - Önceden bulunan 50 sorunun özgün kaynak künyesi depoda bulunmadığından bu kayıtlar "kaynak künyesi eksik / bağımsız doğrulama bekliyor" olarak işaretlenir. Mevcut kullanımı kesmemek için eski soru havuzunda tutulurlar; kaynak ve cevap kontrolü tamamlanmış kabul edilmemelidir.
-- Editör kuyruğu şu anda uygulama içi `Koç / Eğitmen` görünümünü kullanır. Rol seçimi istemci profilinden yapıldığı için bu, sunucu tarafında güvenli bir editör yetkilendirme sistemi değildir. Çok kullanıcılı yayına geçmeden önce Supabase RLS politikaları ve sunucu tarafı rol doğrulamasıyla korunmalıdır.
+- Editör kuyruğu şu anda uygulama içi `Koç / Eğitmen` görünümünü kullanır. Bu görünümdeki yerel rol seçimi sunucu yetkisi değildir; soru yayımlama işlemleri için ayrıca sunucu tarafı staff yetkilendirmesi gerekir. Veritabanındaki `profiles.role` artık kullanıcı tarafından değiştirilemez.
 - Zorluk kalibrasyonu yeni oturumlarda kaydedilen soru bazlı cevap anahtarıyla çalışır. Eski test kayıtlarında bu bilgi bulunmadığından o kayıtlar madde bazında başarı hesabına katılmaz.
 - TYT, AYT, LGS ve KPSS için ayrı soru havuzları ve sınav şablonları eklenmiştir. Tam denemeler yalnızca bölüm kotası dolduğunda açılır; kısmi denemeler açıkça etiketlenir. 2027 ÖSYM/MEB kılavuzları yayımlandığında dağılımlar yeniden doğrulanmalıdır.
 
