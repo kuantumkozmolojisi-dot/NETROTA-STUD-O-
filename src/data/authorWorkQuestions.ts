@@ -10,13 +10,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Zor",
     "stem": "Şair Evlenmesi adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Şinasi",
-      "Recaizade Mahmut Ekrem",
-      "Mehmet Rauf",
-      "Halit Ziya Uşaklıgil",
-      "Namık Kemal"
+      "Ahmet Mithat Efendi",
+      "Abdülhak Hamit Tarhan",
+      "Ahmet Hamdi Tanpınar",
+      "Faruk Nafiz Çamlıbel",
+      "Şinasi"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Şair Evlenmesi, Şinasi tarafından kaleme alınmıştır."
   },
   {
@@ -27,10 +27,10 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "İntibah adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Şemsettin Sami",
       "Ahmet Mithat Efendi",
-      "Mehmet Rauf",
-      "Samipaşazade Sezai",
+      "Abdülhak Hamit Tarhan",
+      "Ahmet Hamdi Tanpınar",
+      "Faruk Nafiz Çamlıbel",
       "Namık Kemal"
     ],
     "correctIndex": 4,
@@ -44,13 +44,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Cezmi adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Ziya Paşa",
+      "Ahmet Mithat Efendi",
       "Abdülhak Hamit Tarhan",
-      "Samipaşazade Sezai",
-      "Namık Kemal",
-      "Nabizade Nazım"
+      "Ahmet Hamdi Tanpınar",
+      "Faruk Nafiz Çamlıbel",
+      "Namık Kemal"
     ],
-    "correctIndex": 3,
+    "correctIndex": 4,
     "explanation": "Cezmi, Namık Kemal tarafından kaleme alınmıştır."
   },
   {
@@ -61,10 +61,10 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Araba Sevdası adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Yahya Kemal Beyatlı",
-      "Necip Fazıl Kısakürek",
-      "Tevfik Fikret",
-      "Ziya Paşa",
+      "Şinasi",
+      "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
+      "Abdülhak Hamit Tarhan",
       "Recaizade Mahmut Ekrem"
     ],
     "correctIndex": 4,
@@ -78,13 +78,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Mai ve Siyah adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Mehmet Akif Ersoy",
-      "Halit Ziya Uşaklıgil",
-      "Necip Fazıl Kısakürek",
-      "Nazım Hikmet",
-      "Faruk Nafiz Çamlıbel"
+      "Şinasi",
+      "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
+      "Abdülhak Hamit Tarhan",
+      "Halit Ziya Uşaklıgil"
     ],
-    "correctIndex": 1,
+    "correctIndex": 4,
     "explanation": "Mai ve Siyah, Halit Ziya Uşaklıgil tarafından kaleme alınmıştır."
   },
   {
@@ -95,13 +95,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Zor",
     "stem": "Aşk-ı Memnu adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Halit Ziya Uşaklıgil",
-      "Halide Edip Adıvar",
-      "Nazım Hikmet",
-      "Orhan Veli Kanık",
-      "Falih Rıfkı Atay"
+      "Şinasi",
+      "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
+      "Abdülhak Hamit Tarhan",
+      "Halit Ziya Uşaklıgil"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Aşk-ı Memnu, Halit Ziya Uşaklıgil tarafından kaleme alınmıştır."
   },
   {
@@ -112,13 +112,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Eylül adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Ahmet Hamdi Tanpınar",
-      "Mehmet Rauf",
-      "Sabahattin Ali",
-      "Yakup Kadri Karaosmanoğlu",
-      "Halide Edip Adıvar"
+      "Şinasi",
+      "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
+      "Abdülhak Hamit Tarhan",
+      "Mehmet Rauf"
     ],
-    "correctIndex": 1,
+    "correctIndex": 4,
     "explanation": "Eylül, Mehmet Rauf tarafından kaleme alınmıştır."
   },
   {
@@ -129,12 +129,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Kırık Hayatlar adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Ahmet Hamdi Tanpınar",
-      "Yusuf Atılgan",
-      "Halit Ziya Uşaklıgil",
-      "Oğuz Atay"
+      "Şinasi",
+      "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
+      "Abdülhak Hamit Tarhan",
+      "Halit Ziya Uşaklıgil"
     ],
-    "correctIndex": 2,
+    "correctIndex": 4,
     "explanation": "Kırık Hayatlar, Halit Ziya Uşaklıgil tarafından kaleme alınmıştır."
   },
   {
@@ -145,9 +146,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Felâtun Bey ile Râkım Efendi adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Ahmet Mithat Efendi"
+      "Şinasi",
+      "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
+      "Abdülhak Hamit Tarhan",
+      "Ahmet Hamdi Tanpınar"
     ],
-    "correctIndex": 0,
+    "correctIndex": 2,
     "explanation": "Felâtun Bey ile Râkım Efendi, Ahmet Mithat Efendi tarafından kaleme alınmıştır."
   },
   {
@@ -158,9 +163,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Hasan Mellah adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Ahmet Mithat Efendi"
+      "Şinasi",
+      "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
+      "Abdülhak Hamit Tarhan",
+      "Ahmet Hamdi Tanpınar"
     ],
-    "correctIndex": 0,
+    "correctIndex": 2,
     "explanation": "Hasan Mellah, Ahmet Mithat Efendi tarafından kaleme alınmıştır."
   },
   {
@@ -171,7 +180,11 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Zor",
     "stem": "Taaşşuk-ı Talat ve Fitnat adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Şemsettin Sami"
+      "Şemsettin Sami",
+      "Şinasi",
+      "Ahmet Mithat Efendi",
+      "Abdülhak Hamit Tarhan",
+      "Ahmet Hamdi Tanpınar"
     ],
     "correctIndex": 0,
     "explanation": "Taaşşuk-ı Talat ve Fitnat, Şemsettin Sami tarafından kaleme alınmıştır."
@@ -184,9 +197,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Sergüzeşt adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
+      "Şinasi",
+      "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
+      "Abdülhak Hamit Tarhan",
       "Samipaşazade Sezai"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Sergüzeşt, Samipaşazade Sezai tarafından kaleme alınmıştır."
   },
   {
@@ -197,9 +214,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Karabibik adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
+      "Şinasi",
+      "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
+      "Abdülhak Hamit Tarhan",
       "Nabizade Nazım"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Karabibik, Nabizade Nazım tarafından kaleme alınmıştır."
   },
   {
@@ -210,9 +231,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Zehra adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
+      "Şinasi",
+      "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
+      "Abdülhak Hamit Tarhan",
       "Nabizade Nazım"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Zehra, Nabizade Nazım tarafından kaleme alınmıştır."
   },
   {
@@ -223,13 +248,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Küçük Şeyler adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Recaizade Mahmut Ekrem",
+      "Şinasi",
+      "Şemsettin Sami",
       "Ahmet Mithat Efendi",
-      "Mehmet Rauf",
-      "Samipaşazade Sezai",
-      "Halit Ziya Uşaklıgil"
+      "Abdülhak Hamit Tarhan",
+      "Samipaşazade Sezai"
     ],
-    "correctIndex": 3,
+    "correctIndex": 4,
     "explanation": "Küçük Şeyler, Samipaşazade Sezai tarafından kaleme alınmıştır."
   },
   {
@@ -240,13 +265,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Zor",
     "stem": "Vatan Yahut Silistre adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
+      "Şinasi",
       "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
       "Abdülhak Hamit Tarhan",
-      "Samipaşazade Sezai",
-      "Namık Kemal",
-      "Nabizade Nazım"
+      "Namık Kemal"
     ],
-    "correctIndex": 3,
+    "correctIndex": 4,
     "explanation": "Vatan Yahut Silistre, Namık Kemal tarafından kaleme alınmıştır."
   },
   {
@@ -257,13 +282,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Makber adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
+      "Şinasi",
+      "Şemsettin Sami",
       "Abdülhak Hamit Tarhan",
-      "Yahya Kemal Beyatlı",
-      "Nabizade Nazım",
-      "Tevfik Fikret",
-      "Ziya Paşa"
+      "Ahmet Mithat Efendi",
+      "Ahmet Hamdi Tanpınar"
     ],
-    "correctIndex": 0,
+    "correctIndex": 2,
     "explanation": "Makber, Abdülhak Hamit Tarhan tarafından kaleme alınmıştır."
   },
   {
@@ -274,13 +299,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Sahra adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Faruk Nafiz Çamlıbel",
+      "Şinasi",
+      "Şemsettin Sami",
       "Abdülhak Hamit Tarhan",
-      "Mehmet Akif Ersoy",
-      "Yahya Kemal Beyatlı",
-      "Necip Fazıl Kısakürek"
+      "Ahmet Mithat Efendi",
+      "Ahmet Hamdi Tanpınar"
     ],
-    "correctIndex": 1,
+    "correctIndex": 2,
     "explanation": "Sahra, Abdülhak Hamit Tarhan tarafından kaleme alınmıştır."
   },
   {
@@ -291,13 +316,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Hürriyet Kasidesi adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Namık Kemal",
-      "Nazım Hikmet",
-      "Orhan Veli Kanık",
-      "Faruk Nafiz Çamlıbel",
-      "Falih Rıfkı Atay"
+      "Şinasi",
+      "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
+      "Abdülhak Hamit Tarhan",
+      "Namık Kemal"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Hürriyet Kasidesi, Namık Kemal tarafından kaleme alınmıştır."
   },
   {
@@ -308,13 +333,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Terkibibent adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Sabahattin Ali",
-      "Yakup Kadri Karaosmanoğlu",
-      "Halide Edip Adıvar",
-      "Ziya Paşa",
-      "Falih Rıfkı Atay"
+      "Şinasi",
+      "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
+      "Abdülhak Hamit Tarhan",
+      "Ziya Paşa"
     ],
-    "correctIndex": 3,
+    "correctIndex": 4,
     "explanation": "Terkibibent, Ziya Paşa tarafından kaleme alınmıştır."
   },
   {
@@ -325,13 +350,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Zor",
     "stem": "Harabat adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Ahmet Hamdi Tanpınar",
-      "Sabahattin Ali",
-      "Yusuf Atılgan",
-      "Ziya Paşa",
-      "Oğuz Atay"
+      "Şinasi",
+      "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
+      "Abdülhak Hamit Tarhan",
+      "Ziya Paşa"
     ],
-    "correctIndex": 3,
+    "correctIndex": 4,
     "explanation": "Harabat, Ziya Paşa tarafından kaleme alınmıştır."
   },
   {
@@ -342,10 +367,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Rübab-ı Şikeste adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Yusuf Atılgan",
+      "Şinasi",
+      "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
+      "Abdülhak Hamit Tarhan",
       "Tevfik Fikret"
     ],
-    "correctIndex": 1,
+    "correctIndex": 4,
     "explanation": "Rübab-ı Şikeste, Tevfik Fikret tarafından kaleme alınmıştır."
   },
   {
@@ -356,9 +384,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Haluk'un Defteri adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
+      "Şinasi",
+      "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
+      "Abdülhak Hamit Tarhan",
       "Tevfik Fikret"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Haluk'un Defteri, Tevfik Fikret tarafından kaleme alınmıştır."
   },
   {
@@ -369,9 +401,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Sis adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
+      "Şinasi",
+      "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
+      "Abdülhak Hamit Tarhan",
       "Tevfik Fikret"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Sis, Tevfik Fikret tarafından kaleme alınmıştır."
   },
   {
@@ -382,9 +418,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Kendi Gök Kubbemiz adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
+      "Şinasi",
+      "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
+      "Abdülhak Hamit Tarhan",
       "Yahya Kemal Beyatlı"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Kendi Gök Kubbemiz, Yahya Kemal Beyatlı tarafından kaleme alınmıştır."
   },
   {
@@ -395,9 +435,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Zor",
     "stem": "Sessiz Gemi adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
+      "Şinasi",
+      "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
+      "Abdülhak Hamit Tarhan",
       "Yahya Kemal Beyatlı"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Sessiz Gemi, Yahya Kemal Beyatlı tarafından kaleme alınmıştır."
   },
   {
@@ -408,9 +452,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Çile adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
+      "Şinasi",
+      "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
+      "Abdülhak Hamit Tarhan",
       "Necip Fazıl Kısakürek"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Çile, Necip Fazıl Kısakürek tarafından kaleme alınmıştır."
   },
   {
@@ -421,13 +469,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Kaldırımlar adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Mehmet Rauf",
-      "Halit Ziya Uşaklıgil",
-      "Necip Fazıl Kısakürek",
-      "Namık Kemal",
-      "Recaizade Mahmut Ekrem"
+      "Şinasi",
+      "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
+      "Abdülhak Hamit Tarhan",
+      "Necip Fazıl Kısakürek"
     ],
-    "correctIndex": 2,
+    "correctIndex": 4,
     "explanation": "Kaldırımlar, Necip Fazıl Kısakürek tarafından kaleme alınmıştır."
   },
   {
@@ -438,13 +486,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Safahat adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
+      "Şinasi",
       "Şemsettin Sami",
       "Ahmet Mithat Efendi",
-      "Mehmet Akif Ersoy",
-      "Mehmet Rauf",
-      "Samipaşazade Sezai"
+      "Abdülhak Hamit Tarhan",
+      "Mehmet Akif Ersoy"
     ],
-    "correctIndex": 2,
+    "correctIndex": 4,
     "explanation": "Safahat, Mehmet Akif Ersoy tarafından kaleme alınmıştır."
   },
   {
@@ -455,13 +503,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Han Duvarları adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Faruk Nafiz Çamlıbel",
+      "Şinasi",
+      "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
       "Abdülhak Hamit Tarhan",
-      "Samipaşazade Sezai",
-      "Nabizade Nazım",
-      "Ziya Paşa"
+      "Faruk Nafiz Çamlıbel"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Han Duvarları, Faruk Nafiz Çamlıbel tarafından kaleme alınmıştır."
   },
   {
@@ -472,13 +520,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Zor",
     "stem": "Çoban Çeşmesi adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Faruk Nafiz Çamlıbel",
-      "Yahya Kemal Beyatlı",
-      "Necip Fazıl Kısakürek",
-      "Tevfik Fikret",
-      "Ziya Paşa"
+      "Şinasi",
+      "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
+      "Abdülhak Hamit Tarhan",
+      "Faruk Nafiz Çamlıbel"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Çoban Çeşmesi, Faruk Nafiz Çamlıbel tarafından kaleme alınmıştır."
   },
   {
@@ -489,13 +537,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Memleketimden İnsan Manzaraları adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Orhan Veli Kanık",
-      "Faruk Nafiz Çamlıbel",
-      "Mehmet Akif Ersoy",
-      "Nazım Hikmet",
-      "Necip Fazıl Kısakürek"
+      "Şinasi",
+      "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
+      "Abdülhak Hamit Tarhan",
+      "Nazım Hikmet"
     ],
-    "correctIndex": 3,
+    "correctIndex": 4,
     "explanation": "Memleketimden İnsan Manzaraları, Nazım Hikmet tarafından kaleme alınmıştır."
   },
   {
@@ -506,10 +554,10 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "835 Satır adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Orhan Veli Kanık",
-      "Falih Rıfkı Atay",
-      "Yakup Kadri Karaosmanoğlu",
-      "Halide Edip Adıvar",
+      "Şinasi",
+      "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
+      "Abdülhak Hamit Tarhan",
       "Nazım Hikmet"
     ],
     "correctIndex": 4,
@@ -523,13 +571,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Garip adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Yakup Kadri Karaosmanoğlu",
-      "Orhan Veli Kanık",
-      "Oğuz Atay",
-      "Ahmet Hamdi Tanpınar",
-      "Sabahattin Ali"
+      "Şinasi",
+      "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
+      "Abdülhak Hamit Tarhan",
+      "Orhan Veli Kanık"
     ],
-    "correctIndex": 1,
+    "correctIndex": 4,
     "explanation": "Garip, Orhan Veli Kanık tarafından kaleme alınmıştır."
   },
   {
@@ -540,11 +588,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Vazgeçemediğim adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Yusuf Atılgan",
-      "Orhan Veli Kanık",
-      "Oğuz Atay"
+      "Şinasi",
+      "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
+      "Abdülhak Hamit Tarhan",
+      "Orhan Veli Kanık"
     ],
-    "correctIndex": 1,
+    "correctIndex": 4,
     "explanation": "Vazgeçemediğim, Orhan Veli Kanık tarafından kaleme alınmıştır."
   },
   {
@@ -555,9 +605,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Zor",
     "stem": "Çankaya adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
+      "Şinasi",
+      "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
+      "Abdülhak Hamit Tarhan",
       "Falih Rıfkı Atay"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Çankaya, Falih Rıfkı Atay tarafından kaleme alınmıştır."
   },
   {
@@ -568,9 +622,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Ateşten Gömlek adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
+      "Ziya Paşa",
+      "Şinasi",
+      "Şemsettin Sami",
+      "Ahmet Mithat Efendi",
       "Halide Edip Adıvar"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Ateşten Gömlek, Halide Edip Adıvar tarafından kaleme alınmıştır."
   },
   {
@@ -581,9 +639,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Sinekli Bakkal adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
+      "Yahya Kemal Beyatlı",
+      "Yakup Kadri Karaosmanoğlu",
+      "Yusuf Atılgan",
+      "Ziya Paşa",
       "Halide Edip Adıvar"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Sinekli Bakkal, Halide Edip Adıvar tarafından kaleme alınmıştır."
   },
   {
@@ -594,7 +656,11 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Yaban adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Yakup Kadri Karaosmanoğlu"
+      "Yakup Kadri Karaosmanoğlu",
+      "Yahya Kemal Beyatlı",
+      "Yusuf Atılgan",
+      "Ziya Paşa",
+      "Şinasi"
     ],
     "correctIndex": 0,
     "explanation": "Yaban, Yakup Kadri Karaosmanoğlu tarafından kaleme alınmıştır."
@@ -607,7 +673,11 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Ankara adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Yakup Kadri Karaosmanoğlu"
+      "Yakup Kadri Karaosmanoğlu",
+      "Yahya Kemal Beyatlı",
+      "Yusuf Atılgan",
+      "Ziya Paşa",
+      "Şinasi"
     ],
     "correctIndex": 0,
     "explanation": "Ankara, Yakup Kadri Karaosmanoğlu tarafından kaleme alınmıştır."
@@ -620,13 +690,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Zor",
     "stem": "Kiralık Konak adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Namık Kemal",
-      "Şinasi",
-      "Recaizade Mahmut Ekrem",
       "Yakup Kadri Karaosmanoğlu",
-      "Halit Ziya Uşaklıgil"
+      "Yahya Kemal Beyatlı",
+      "Yusuf Atılgan",
+      "Ziya Paşa",
+      "Şinasi"
     ],
-    "correctIndex": 3,
+    "correctIndex": 0,
     "explanation": "Kiralık Konak, Yakup Kadri Karaosmanoğlu tarafından kaleme alınmıştır."
   },
   {
@@ -637,13 +707,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Kuyucaklı Yusuf adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Sabahattin Ali",
-      "Halit Ziya Uşaklıgil",
-      "Şemsettin Sami",
-      "Ahmet Mithat Efendi",
-      "Mehmet Rauf"
+      "Yahya Kemal Beyatlı",
+      "Yakup Kadri Karaosmanoğlu",
+      "Yusuf Atılgan",
+      "Ziya Paşa",
+      "Sabahattin Ali"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Kuyucaklı Yusuf, Sabahattin Ali tarafından kaleme alınmıştır."
   },
   {
@@ -654,13 +724,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Kürk Mantolu Madonna adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Abdülhak Hamit Tarhan",
-      "Sabahattin Ali",
-      "Samipaşazade Sezai",
-      "Nabizade Nazım",
-      "Şemsettin Sami"
+      "Yahya Kemal Beyatlı",
+      "Yakup Kadri Karaosmanoğlu",
+      "Yusuf Atılgan",
+      "Ziya Paşa",
+      "Sabahattin Ali"
     ],
-    "correctIndex": 1,
+    "correctIndex": 4,
     "explanation": "Kürk Mantolu Madonna, Sabahattin Ali tarafından kaleme alınmıştır."
   },
   {
@@ -671,13 +741,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "İçimizdeki Şeytan adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Abdülhak Hamit Tarhan",
-      "Sabahattin Ali",
       "Yahya Kemal Beyatlı",
-      "Tevfik Fikret",
-      "Ziya Paşa"
+      "Yakup Kadri Karaosmanoğlu",
+      "Yusuf Atılgan",
+      "Ziya Paşa",
+      "Sabahattin Ali"
     ],
-    "correctIndex": 1,
+    "correctIndex": 4,
     "explanation": "İçimizdeki Şeytan, Sabahattin Ali tarafından kaleme alınmıştır."
   },
   {
@@ -688,13 +758,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Saatleri Ayarlama Enstitüsü adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Faruk Nafiz Çamlıbel",
-      "Ahmet Hamdi Tanpınar",
-      "Mehmet Akif Ersoy",
+      "Tevfik Fikret",
       "Yahya Kemal Beyatlı",
-      "Necip Fazıl Kısakürek"
+      "Yakup Kadri Karaosmanoğlu",
+      "Yusuf Atılgan",
+      "Ahmet Hamdi Tanpınar"
     ],
-    "correctIndex": 1,
+    "correctIndex": 4,
     "explanation": "Saatleri Ayarlama Enstitüsü, Ahmet Hamdi Tanpınar tarafından kaleme alınmıştır."
   },
   {
@@ -705,13 +775,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Zor",
     "stem": "Huzur adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Faruk Nafiz Çamlıbel",
-      "Falih Rıfkı Atay",
-      "Ahmet Hamdi Tanpınar",
-      "Nazım Hikmet",
-      "Orhan Veli Kanık"
+      "Samipaşazade Sezai",
+      "Sabahattin Ali",
+      "Tevfik Fikret",
+      "Yahya Kemal Beyatlı",
+      "Ahmet Hamdi Tanpınar"
     ],
-    "correctIndex": 2,
+    "correctIndex": 4,
     "explanation": "Huzur, Ahmet Hamdi Tanpınar tarafından kaleme alınmıştır."
   },
   {
@@ -722,13 +792,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Beş Şehir adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Falih Rıfkı Atay",
-      "Ahmet Hamdi Tanpınar",
+      "Samipaşazade Sezai",
       "Sabahattin Ali",
-      "Yakup Kadri Karaosmanoğlu",
-      "Halide Edip Adıvar"
+      "Tevfik Fikret",
+      "Yahya Kemal Beyatlı",
+      "Ahmet Hamdi Tanpınar"
     ],
-    "correctIndex": 1,
+    "correctIndex": 4,
     "explanation": "Beş Şehir, Ahmet Hamdi Tanpınar tarafından kaleme alınmıştır."
   },
   {
@@ -739,12 +809,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Tutunamayanlar adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
-      "Oğuz Atay",
-      "Ahmet Hamdi Tanpınar",
+      "Recaizade Mahmut Ekrem",
+      "Samipaşazade Sezai",
       "Sabahattin Ali",
-      "Yusuf Atılgan"
+      "Tevfik Fikret",
+      "Oğuz Atay"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Tutunamayanlar, Oğuz Atay tarafından kaleme alınmıştır."
   },
   {
@@ -755,9 +826,13 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Tehlikeli Oyunlar adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
+      "Recaizade Mahmut Ekrem",
+      "Samipaşazade Sezai",
+      "Sabahattin Ali",
+      "Tevfik Fikret",
       "Oğuz Atay"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Tehlikeli Oyunlar, Oğuz Atay tarafından kaleme alınmıştır."
   },
   {
@@ -768,60 +843,61 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "difficulty": "Orta",
     "stem": "Aylak Adam adlı eserin yazarı aşağıdakilerden hangisidir?",
     "options": [
+      "Recaizade Mahmut Ekrem",
+      "Samipaşazade Sezai",
+      "Sabahattin Ali",
+      "Tevfik Fikret",
       "Yusuf Atılgan"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Aylak Adam, Yusuf Atılgan tarafından kaleme alınmıştır."
   },
   {
     "id": "q-yazar-ayt-001",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Zor",
     "stem": "Şinasi aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Araba Sevdası",
-      "İntibah",
-      "Şair Evlenmesi",
-      "Cezmi",
-      "Mai ve Siyah"
+      "Çile",
+      "Çoban Çeşmesi",
+      "Çankaya",
+      "Rübab-ı Şikeste",
+      "Şair Evlenmesi"
     ],
-    "correctIndex": 2,
+    "correctIndex": 4,
     "explanation": "Şinasi tarafından yazılan eserlerden biri Şair Evlenmesi’dır."
   },
   {
     "id": "q-yazar-ayt-002",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Namık Kemal aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Hasan Mellah",
-      "İntibah",
-      "Kırık Hayatlar",
-      "Eylül",
-      "Felâtun Bey ile Râkım Efendi"
+      "Çile",
+      "Çoban Çeşmesi",
+      "Çankaya",
+      "Rübab-ı Şikeste",
+      "İntibah"
     ],
-    "correctIndex": 1,
+    "correctIndex": 4,
     "explanation": "Namık Kemal tarafından yazılan eserlerden biri İntibah’dır."
   },
   {
     "id": "q-yazar-ayt-003",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Namık Kemal aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Zehra",
-      "Sergüzeşt",
-      "Karabibik",
-      "Küçük Şeyler",
+      "Çile",
+      "Çoban Çeşmesi",
+      "Çankaya",
+      "Rübab-ı Şikeste",
       "Cezmi"
     ],
     "correctIndex": 4,
@@ -831,34 +907,32 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-004",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Recaizade Mahmut Ekrem aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Hürriyet Kasidesi",
-      "Sahra",
-      "Araba Sevdası",
-      "Terkibibent",
-      "Makber"
+      "Mai ve Siyah",
+      "Makber",
+      "Memleketimden İnsan Manzaraları",
+      "Çile",
+      "Araba Sevdası"
     ],
-    "correctIndex": 2,
+    "correctIndex": 4,
     "explanation": "Recaizade Mahmut Ekrem tarafından yazılan eserlerden biri Araba Sevdası’dır."
   },
   {
     "id": "q-yazar-ayt-005",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Zor",
     "stem": "Halit Ziya Uşaklıgil aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
       "Mai ve Siyah",
-      "Haluk'un Defteri",
-      "Rübab-ı Şikeste",
-      "Sis",
-      "Kendi Gök Kubbemiz"
+      "Makber",
+      "Memleketimden İnsan Manzaraları",
+      "Çile",
+      "Çoban Çeşmesi"
     ],
     "correctIndex": 0,
     "explanation": "Halit Ziya Uşaklıgil tarafından yazılan eserlerden biri Mai ve Siyah’dır."
@@ -867,177 +941,167 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-006",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Halit Ziya Uşaklıgil aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Aşk-ı Memnu",
-      "Kaldırımlar",
+      "Mai ve Siyah",
+      "Makber",
+      "Memleketimden İnsan Manzaraları",
       "Çile",
-      "Han Duvarları",
-      "Safahat"
+      "Aşk-ı Memnu"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Halit Ziya Uşaklıgil tarafından yazılan eserlerden biri Aşk-ı Memnu’dır."
   },
   {
     "id": "q-yazar-ayt-007",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Mehmet Rauf aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "835 Satır",
-      "Vazgeçemediğim",
-      "Memleketimden İnsan Manzaraları",
-      "Eylül",
-      "Garip"
+      "Kırık Hayatlar",
+      "Karabibik",
+      "Küçük Şeyler",
+      "Kendi Gök Kubbemiz",
+      "Eylül"
     ],
-    "correctIndex": 3,
+    "correctIndex": 4,
     "explanation": "Mehmet Rauf tarafından yazılan eserlerden biri Eylül’dır."
   },
   {
     "id": "q-yazar-ayt-008",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Halit Ziya Uşaklıgil aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Yaban",
-      "Sinekli Bakkal",
-      "Ateşten Gömlek",
-      "Ankara",
-      "Kırık Hayatlar"
+      "Kırık Hayatlar",
+      "Karabibik",
+      "Küçük Şeyler",
+      "Kendi Gök Kubbemiz",
+      "Kaldırımlar"
     ],
-    "correctIndex": 4,
+    "correctIndex": 0,
     "explanation": "Halit Ziya Uşaklıgil tarafından yazılan eserlerden biri Kırık Hayatlar’dır."
   },
   {
     "id": "q-yazar-ayt-009",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Zor",
     "stem": "Ahmet Mithat Efendi aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Felâtun Bey ile Râkım Efendi",
-      "Araba Sevdası",
-      "İntibah",
-      "Şair Evlenmesi",
-      "Cezmi"
+      "Kırık Hayatlar",
+      "Karabibik",
+      "Küçük Şeyler",
+      "Kendi Gök Kubbemiz",
+      "Felâtun Bey ile Râkım Efendi"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Ahmet Mithat Efendi tarafından yazılan eserlerden biri Felâtun Bey ile Râkım Efendi’dır."
   },
   {
     "id": "q-yazar-ayt-010",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Ahmet Mithat Efendi aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Eylül",
-      "Felâtun Bey ile Râkım Efendi",
-      "Hasan Mellah",
-      "Aşk-ı Memnu",
-      "Kırık Hayatlar"
+      "Kırık Hayatlar",
+      "Karabibik",
+      "Küçük Şeyler",
+      "Kendi Gök Kubbemiz",
+      "Hasan Mellah"
     ],
-    "correctIndex": 2,
+    "correctIndex": 4,
     "explanation": "Ahmet Mithat Efendi tarafından yazılan eserlerden biri Hasan Mellah’dır."
   },
   {
     "id": "q-yazar-ayt-011",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Şemsettin Sami aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Taaşşuk-ı Talat ve Fitnat",
-      "Karabibik",
-      "Küçük Şeyler",
-      "Zehra",
-      "Sergüzeşt"
+      "Hasan Mellah",
+      "Hürriyet Kasidesi",
+      "Harabat",
+      "Haluk'un Defteri",
+      "Taaşşuk-ı Talat ve Fitnat"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Şemsettin Sami tarafından yazılan eserlerden biri Taaşşuk-ı Talat ve Fitnat’dır."
   },
   {
     "id": "q-yazar-ayt-012",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Samipaşazade Sezai aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Sergüzeşt",
-      "Sahra",
-      "Terkibibent",
-      "Makber",
-      "Hürriyet Kasidesi"
+      "Garip",
+      "Hasan Mellah",
+      "Hürriyet Kasidesi",
+      "Harabat",
+      "Sergüzeşt"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Samipaşazade Sezai tarafından yazılan eserlerden biri Sergüzeşt’dır."
   },
   {
     "id": "q-yazar-ayt-013",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Zor",
     "stem": "Nabizade Nazım aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Haluk'un Defteri",
-      "Rübab-ı Şikeste",
-      "Sis",
-      "Karabibik",
-      "Kendi Gök Kubbemiz"
+      "Felâtun Bey ile Râkım Efendi",
+      "Garip",
+      "Hasan Mellah",
+      "Hürriyet Kasidesi",
+      "Karabibik"
     ],
-    "correctIndex": 3,
+    "correctIndex": 4,
     "explanation": "Nabizade Nazım tarafından yazılan eserlerden biri Karabibik’dır."
   },
   {
     "id": "q-yazar-ayt-014",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Nabizade Nazım aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Çile",
-      "Zehra",
-      "Han Duvarları",
-      "Safahat",
-      "Kaldırımlar"
+      "İntibah",
+      "İçimizdeki Şeytan",
+      "Felâtun Bey ile Râkım Efendi",
+      "Garip",
+      "Zehra"
     ],
-    "correctIndex": 1,
+    "correctIndex": 4,
     "explanation": "Nabizade Nazım tarafından yazılan eserlerden biri Zehra’dır."
   },
   {
     "id": "q-yazar-ayt-015",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Samipaşazade Sezai aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Vazgeçemediğim",
-      "Memleketimden İnsan Manzaraları",
-      "Garip",
-      "835 Satır",
+      "Eylül",
+      "İntibah",
+      "İçimizdeki Şeytan",
+      "Felâtun Bey ile Râkım Efendi",
       "Küçük Şeyler"
     ],
     "correctIndex": 4,
@@ -1047,33 +1111,31 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-016",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Namık Kemal aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Vatan Yahut Silistre",
-      "Yaban",
-      "Sinekli Bakkal",
-      "Ateşten Gömlek",
-      "Ankara"
+      "Eylül",
+      "İntibah",
+      "İçimizdeki Şeytan",
+      "Felâtun Bey ile Râkım Efendi",
+      "Vatan Yahut Silistre"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Namık Kemal tarafından yazılan eserlerden biri Vatan Yahut Silistre’dır."
   },
   {
     "id": "q-yazar-ayt-017",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Zor",
     "stem": "Abdülhak Hamit Tarhan aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Araba Sevdası",
-      "İntibah",
-      "Şair Evlenmesi",
       "Cezmi",
+      "Eylül",
+      "İntibah",
+      "İçimizdeki Şeytan",
       "Makber"
     ],
     "correctIndex": 4,
@@ -1083,105 +1145,99 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-018",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Abdülhak Hamit Tarhan aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Sahra",
-      "Aşk-ı Memnu",
-      "Kırık Hayatlar",
+      "Cezmi",
       "Eylül",
-      "Felâtun Bey ile Râkım Efendi"
+      "İntibah",
+      "İçimizdeki Şeytan",
+      "Sahra"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Abdülhak Hamit Tarhan tarafından yazılan eserlerden biri Sahra’dır."
   },
   {
     "id": "q-yazar-ayt-019",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Namık Kemal aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Zehra",
-      "Hürriyet Kasidesi",
-      "Sergüzeşt",
-      "Taaşşuk-ı Talat ve Fitnat",
-      "Karabibik"
+      "Beş Şehir",
+      "Cezmi",
+      "Eylül",
+      "İntibah",
+      "Hürriyet Kasidesi"
     ],
-    "correctIndex": 1,
+    "correctIndex": 4,
     "explanation": "Namık Kemal tarafından yazılan eserlerden biri Hürriyet Kasidesi’dır."
   },
   {
     "id": "q-yazar-ayt-020",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Ziya Paşa aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Hürriyet Kasidesi",
-      "Sahra",
-      "Terkibibent",
-      "Vatan Yahut Silistre",
-      "Makber"
+      "Araba Sevdası",
+      "Aşk-ı Memnu",
+      "Ateşten Gömlek",
+      "Ankara",
+      "Terkibibent"
     ],
-    "correctIndex": 2,
+    "correctIndex": 4,
     "explanation": "Ziya Paşa tarafından yazılan eserlerden biri Terkibibent’dır."
   },
   {
     "id": "q-yazar-ayt-021",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Zor",
     "stem": "Ziya Paşa aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Harabat",
-      "Haluk'un Defteri",
-      "Rübab-ı Şikeste",
-      "Sis",
-      "Kendi Gök Kubbemiz"
+      "Araba Sevdası",
+      "Aşk-ı Memnu",
+      "Ateşten Gömlek",
+      "Ankara",
+      "Harabat"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Ziya Paşa tarafından yazılan eserlerden biri Harabat’dır."
   },
   {
     "id": "q-yazar-ayt-022",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Tevfik Fikret aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Kaldırımlar",
-      "Çile",
-      "Han Duvarları",
-      "Rübab-ı Şikeste",
-      "Safahat"
+      "Araba Sevdası",
+      "Aşk-ı Memnu",
+      "Ateşten Gömlek",
+      "Ankara",
+      "Rübab-ı Şikeste"
     ],
-    "correctIndex": 3,
+    "correctIndex": 4,
     "explanation": "Tevfik Fikret tarafından yazılan eserlerden biri Rübab-ı Şikeste’dır."
   },
   {
     "id": "q-yazar-ayt-023",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Tevfik Fikret aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "835 Satır",
-      "Vazgeçemediğim",
-      "Memleketimden İnsan Manzaraları",
-      "Garip",
+      "Araba Sevdası",
+      "Aşk-ı Memnu",
+      "Ateşten Gömlek",
+      "Ankara",
       "Haluk'un Defteri"
     ],
     "correctIndex": 4,
@@ -1191,195 +1247,184 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-024",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Tevfik Fikret aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Yaban",
-      "Sis",
-      "Sinekli Bakkal",
+      "Araba Sevdası",
+      "Aşk-ı Memnu",
       "Ateşten Gömlek",
-      "Ankara"
+      "Ankara",
+      "Sis"
     ],
-    "correctIndex": 1,
+    "correctIndex": 4,
     "explanation": "Tevfik Fikret tarafından yazılan eserlerden biri Sis’dır."
   },
   {
     "id": "q-yazar-ayt-025",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Zor",
     "stem": "Yahya Kemal Beyatlı aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
       "Araba Sevdası",
-      "İntibah",
-      "Şair Evlenmesi",
-      "Kendi Gök Kubbemiz",
-      "Cezmi"
+      "Aşk-ı Memnu",
+      "Ateşten Gömlek",
+      "Ankara",
+      "Kendi Gök Kubbemiz"
     ],
-    "correctIndex": 3,
+    "correctIndex": 4,
     "explanation": "Yahya Kemal Beyatlı tarafından yazılan eserlerden biri Kendi Gök Kubbemiz’dır."
   },
   {
     "id": "q-yazar-ayt-026",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Yahya Kemal Beyatlı aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Eylül",
-      "Felâtun Bey ile Râkım Efendi",
-      "Sessiz Gemi",
+      "Araba Sevdası",
       "Aşk-ı Memnu",
-      "Kırık Hayatlar"
+      "Ateşten Gömlek",
+      "Ankara",
+      "Sessiz Gemi"
     ],
-    "correctIndex": 2,
+    "correctIndex": 4,
     "explanation": "Yahya Kemal Beyatlı tarafından yazılan eserlerden biri Sessiz Gemi’dır."
   },
   {
     "id": "q-yazar-ayt-027",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Necip Fazıl Kısakürek aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Taaşşuk-ı Talat ve Fitnat",
-      "Karabibik",
-      "Çile",
-      "Zehra",
-      "Sergüzeşt"
+      "Araba Sevdası",
+      "Aşk-ı Memnu",
+      "Ateşten Gömlek",
+      "Ankara",
+      "Çile"
     ],
-    "correctIndex": 2,
+    "correctIndex": 4,
     "explanation": "Necip Fazıl Kısakürek tarafından yazılan eserlerden biri Çile’dır."
   },
   {
     "id": "q-yazar-ayt-028",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Necip Fazıl Kısakürek aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Sahra",
-      "Kaldırımlar",
-      "Vatan Yahut Silistre",
-      "Makber",
-      "Hürriyet Kasidesi"
+      "Araba Sevdası",
+      "Aşk-ı Memnu",
+      "Ateşten Gömlek",
+      "Ankara",
+      "Kaldırımlar"
     ],
-    "correctIndex": 1,
+    "correctIndex": 4,
     "explanation": "Necip Fazıl Kısakürek tarafından yazılan eserlerden biri Kaldırımlar’dır."
   },
   {
     "id": "q-yazar-ayt-029",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Zor",
     "stem": "Mehmet Akif Ersoy aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Harabat",
-      "Haluk'un Defteri",
-      "Rübab-ı Şikeste",
-      "Safahat",
-      "Sis"
+      "Araba Sevdası",
+      "Aşk-ı Memnu",
+      "Ateşten Gömlek",
+      "Ankara",
+      "Safahat"
     ],
-    "correctIndex": 3,
+    "correctIndex": 4,
     "explanation": "Mehmet Akif Ersoy tarafından yazılan eserlerden biri Safahat’dır."
   },
   {
     "id": "q-yazar-ayt-030",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Faruk Nafiz Çamlıbel aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Çile",
-      "Han Duvarları",
-      "Sessiz Gemi",
-      "Safahat",
-      "Kaldırımlar"
+      "Araba Sevdası",
+      "Aşk-ı Memnu",
+      "Ateşten Gömlek",
+      "Ankara",
+      "Han Duvarları"
     ],
-    "correctIndex": 1,
+    "correctIndex": 4,
     "explanation": "Faruk Nafiz Çamlıbel tarafından yazılan eserlerden biri Han Duvarları’dır."
   },
   {
     "id": "q-yazar-ayt-031",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Faruk Nafiz Çamlıbel aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Vazgeçemediğim",
-      "Memleketimden İnsan Manzaraları",
-      "Çoban Çeşmesi",
-      "Garip",
-      "835 Satır"
+      "Şair Evlenmesi",
+      "Araba Sevdası",
+      "Aşk-ı Memnu",
+      "Ateşten Gömlek",
+      "Çoban Çeşmesi"
     ],
-    "correctIndex": 2,
+    "correctIndex": 4,
     "explanation": "Faruk Nafiz Çamlıbel tarafından yazılan eserlerden biri Çoban Çeşmesi’dır."
   },
   {
     "id": "q-yazar-ayt-032",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Nazım Hikmet aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Memleketimden İnsan Manzaraları",
-      "Yaban",
-      "Sinekli Bakkal",
-      "Ateşten Gömlek",
-      "Ankara"
+      "835 Satır",
+      "Şair Evlenmesi",
+      "Araba Sevdası",
+      "Aşk-ı Memnu",
+      "Memleketimden İnsan Manzaraları"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Nazım Hikmet tarafından yazılan eserlerden biri Memleketimden İnsan Manzaraları’dır."
   },
   {
     "id": "q-yazar-ayt-033",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Zor",
     "stem": "Nazım Hikmet aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Araba Sevdası",
       "835 Satır",
-      "İntibah",
       "Şair Evlenmesi",
-      "Cezmi"
+      "Araba Sevdası",
+      "Aşk-ı Memnu",
+      "Ateşten Gömlek"
     ],
-    "correctIndex": 1,
+    "correctIndex": 0,
     "explanation": "Nazım Hikmet tarafından yazılan eserlerden biri 835 Satır’dır."
   },
   {
     "id": "q-yazar-ayt-034",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Orhan Veli Kanık aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
+      "835 Satır",
+      "Şair Evlenmesi",
+      "Araba Sevdası",
       "Aşk-ı Memnu",
-      "Kırık Hayatlar",
-      "Eylül",
-      "Felâtun Bey ile Râkım Efendi",
       "Garip"
     ],
     "correctIndex": 4,
@@ -1389,15 +1434,14 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-035",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Orhan Veli Kanık aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Zehra",
-      "Sergüzeşt",
-      "Taaşşuk-ı Talat ve Fitnat",
-      "Karabibik",
+      "835 Satır",
+      "Şair Evlenmesi",
+      "Araba Sevdası",
+      "Aşk-ı Memnu",
       "Vazgeçemediğim"
     ],
     "correctIndex": 4,
@@ -1407,213 +1451,201 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-036",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Falih Rıfkı Atay aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Çankaya",
-      "Hürriyet Kasidesi",
-      "Sahra",
-      "Vatan Yahut Silistre",
-      "Makber"
+      "835 Satır",
+      "Şair Evlenmesi",
+      "Araba Sevdası",
+      "Aşk-ı Memnu",
+      "Çankaya"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Falih Rıfkı Atay tarafından yazılan eserlerden biri Çankaya’dır."
   },
   {
     "id": "q-yazar-ayt-037",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Zor",
     "stem": "Halide Edip Adıvar aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Harabat",
-      "Haluk'un Defteri",
-      "Rübab-ı Şikeste",
-      "Sis",
-      "Ateşten Gömlek"
+      "835 Satır",
+      "Şair Evlenmesi",
+      "Ateşten Gömlek",
+      "Araba Sevdası",
+      "Aşk-ı Memnu"
     ],
-    "correctIndex": 4,
+    "correctIndex": 2,
     "explanation": "Halide Edip Adıvar tarafından yazılan eserlerden biri Ateşten Gömlek’dır."
   },
   {
     "id": "q-yazar-ayt-038",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Halide Edip Adıvar aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Sinekli Bakkal",
-      "Sessiz Gemi",
-      "Safahat",
-      "Kaldırımlar",
-      "Çile"
+      "835 Satır",
+      "Şair Evlenmesi",
+      "Araba Sevdası",
+      "Aşk-ı Memnu",
+      "Sinekli Bakkal"
     ],
-    "correctIndex": 0,
+    "correctIndex": 4,
     "explanation": "Halide Edip Adıvar tarafından yazılan eserlerden biri Sinekli Bakkal’dır."
   },
   {
     "id": "q-yazar-ayt-039",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Yakup Kadri Karaosmanoğlu aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
       "835 Satır",
-      "Memleketimden İnsan Manzaraları",
-      "Çoban Çeşmesi",
-      "Yaban",
-      "Garip"
+      "Şair Evlenmesi",
+      "Araba Sevdası",
+      "Aşk-ı Memnu",
+      "Yaban"
     ],
-    "correctIndex": 3,
+    "correctIndex": 4,
     "explanation": "Yakup Kadri Karaosmanoğlu tarafından yazılan eserlerden biri Yaban’dır."
   },
   {
     "id": "q-yazar-ayt-040",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Yakup Kadri Karaosmanoğlu aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Çankaya",
-      "Yaban",
-      "Sinekli Bakkal",
+      "835 Satır",
+      "Şair Evlenmesi",
       "Ankara",
-      "Ateşten Gömlek"
+      "Araba Sevdası",
+      "Aşk-ı Memnu"
     ],
-    "correctIndex": 3,
+    "correctIndex": 2,
     "explanation": "Yakup Kadri Karaosmanoğlu tarafından yazılan eserlerden biri Ankara’dır."
   },
   {
     "id": "q-yazar-ayt-041",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Zor",
     "stem": "Yakup Kadri Karaosmanoğlu aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Araba Sevdası",
-      "İntibah",
+      "835 Satır",
       "Şair Evlenmesi",
-      "Kiralık Konak",
-      "Cezmi"
+      "Araba Sevdası",
+      "Aşk-ı Memnu",
+      "Kiralık Konak"
     ],
-    "correctIndex": 3,
+    "correctIndex": 4,
     "explanation": "Yakup Kadri Karaosmanoğlu tarafından yazılan eserlerden biri Kiralık Konak’dır."
   },
   {
     "id": "q-yazar-ayt-042",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Sabahattin Ali aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Eylül",
-      "Felâtun Bey ile Râkım Efendi",
+      "835 Satır",
+      "Şair Evlenmesi",
+      "Araba Sevdası",
       "Aşk-ı Memnu",
-      "Kuyucaklı Yusuf",
-      "Kırık Hayatlar"
+      "Kuyucaklı Yusuf"
     ],
-    "correctIndex": 3,
+    "correctIndex": 4,
     "explanation": "Sabahattin Ali tarafından yazılan eserlerden biri Kuyucaklı Yusuf’dır."
   },
   {
     "id": "q-yazar-ayt-043",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Sabahattin Ali aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Taaşşuk-ı Talat ve Fitnat",
-      "Kürk Mantolu Madonna",
-      "Karabibik",
-      "Zehra",
-      "Sergüzeşt"
+      "835 Satır",
+      "Şair Evlenmesi",
+      "Araba Sevdası",
+      "Aşk-ı Memnu",
+      "Kürk Mantolu Madonna"
     ],
-    "correctIndex": 1,
+    "correctIndex": 4,
     "explanation": "Sabahattin Ali tarafından yazılan eserlerden biri Kürk Mantolu Madonna’dır."
   },
   {
     "id": "q-yazar-ayt-044",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Sabahattin Ali aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Sahra",
-      "İçimizdeki Şeytan",
-      "Vatan Yahut Silistre",
-      "Makber",
-      "Hürriyet Kasidesi"
+      "835 Satır",
+      "Şair Evlenmesi",
+      "Araba Sevdası",
+      "Aşk-ı Memnu",
+      "İçimizdeki Şeytan"
     ],
-    "correctIndex": 1,
+    "correctIndex": 4,
     "explanation": "Sabahattin Ali tarafından yazılan eserlerden biri İçimizdeki Şeytan’dır."
   },
   {
     "id": "q-yazar-ayt-045",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Zor",
     "stem": "Ahmet Hamdi Tanpınar aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Harabat",
-      "Haluk'un Defteri",
-      "Rübab-ı Şikeste",
-      "Saatleri Ayarlama Enstitüsü",
-      "Sis"
+      "835 Satır",
+      "Şair Evlenmesi",
+      "Araba Sevdası",
+      "Aşk-ı Memnu",
+      "Saatleri Ayarlama Enstitüsü"
     ],
-    "correctIndex": 3,
+    "correctIndex": 4,
     "explanation": "Ahmet Hamdi Tanpınar tarafından yazılan eserlerden biri Saatleri Ayarlama Enstitüsü’dır."
   },
   {
     "id": "q-yazar-ayt-046",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Ahmet Hamdi Tanpınar aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Çile",
-      "Huzur",
-      "Sessiz Gemi",
-      "Safahat",
-      "Kaldırımlar"
+      "835 Satır",
+      "Şair Evlenmesi",
+      "Araba Sevdası",
+      "Aşk-ı Memnu",
+      "Huzur"
     ],
-    "correctIndex": 1,
+    "correctIndex": 4,
     "explanation": "Ahmet Hamdi Tanpınar tarafından yazılan eserlerden biri Huzur’dır."
   },
   {
     "id": "q-yazar-ayt-047",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Ahmet Hamdi Tanpınar aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Memleketimden İnsan Manzaraları",
-      "Çoban Çeşmesi",
-      "Garip",
       "835 Satır",
+      "Şair Evlenmesi",
+      "Araba Sevdası",
+      "Aşk-ı Memnu",
       "Beş Şehir"
     ],
     "correctIndex": 4,
@@ -1623,15 +1655,14 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-048",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Oğuz Atay aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Çankaya",
-      "Yaban",
-      "Sinekli Bakkal",
-      "Ateşten Gömlek",
+      "835 Satır",
+      "Şair Evlenmesi",
+      "Araba Sevdası",
+      "Aşk-ı Memnu",
       "Tutunamayanlar"
     ],
     "correctIndex": 4,
@@ -1641,36 +1672,34 @@ export const AUTHOR_WORK_QUESTIONS: Question[] = [
     "id": "q-yazar-ayt-049",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Zor",
     "stem": "Oğuz Atay aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
-      "Araba Sevdası",
-      "İntibah",
+      "835 Satır",
       "Şair Evlenmesi",
-      "Tehlikeli Oyunlar",
-      "Cezmi"
+      "Araba Sevdası",
+      "Aşk-ı Memnu",
+      "Tehlikeli Oyunlar"
     ],
-    "correctIndex": 3,
+    "correctIndex": 4,
     "explanation": "Oğuz Atay tarafından yazılan eserlerden biri Tehlikeli Oyunlar’dır."
   },
   {
     "id": "q-yazar-ayt-050",
     "track": "YKS-AYT",
     "subject": "edebiyat",
-   
     "topicLabel": "Yazar-Eser İlişkisi",
     "difficulty": "Orta",
     "stem": "Yusuf Atılgan aşağıdaki eserlerden hangisinin yazarıdır?",
     "options": [
+      "835 Satır",
+      "Şair Evlenmesi",
       "Aylak Adam",
-      "Aşk-ı Memnu",
-      "Kırık Hayatlar",
-      "Eylül",
-      "Felâtun Bey ile Râkım Efendi"
+      "Araba Sevdası",
+      "Aşk-ı Memnu"
     ],
-    "correctIndex": 0,
+    "correctIndex": 2,
     "explanation": "Yusuf Atılgan tarafından yazılan eserlerden biri Aylak Adam’dır."
   }
 ];
