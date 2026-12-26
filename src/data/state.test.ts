@@ -10,7 +10,7 @@ function freshState(): AppState {
 }
 
 test('accepts the current application state and restores legacy optional fields', () => {
-  const legacy = freshState() as AppState & { topicNotes?: unknown; reviewProgress?: unknown; questionReviews?: unknown };
+  const legacy = freshState() as unknown as Record<string, unknown>;
   delete legacy.topicNotes;
   delete legacy.reviewProgress;
   delete legacy.questionReviews;
