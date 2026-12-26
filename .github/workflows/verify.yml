@@ -10,7 +10,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: verify-${{ github.ref }}
+  group: verify-\${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -24,9 +24,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
       - name: Install dependencies
-        run: npm ci --no-audit --no-fund
+        run: npm install --no-audit --no-fund
       - name: Install Chromium for Playwright
         run: npx playwright install --with-deps chromium
       - name: Run lint, unit tests, audits and production build
@@ -34,9 +33,9 @@ jobs:
       - name: Run desktop and Android viewport end-to-end tests
         run: npm run test:e2e
         env:
-          VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
-          NETROTA_E2E_EMAIL: ${{ secrets.NETROTA_E2E_EMAIL }}
-          NETROTA_E2E_PASSWORD: ${{ secrets.NETROTA_E2E_PASSWORD }}
+          VITE_SENTRY_DSN: \${{ secrets.VITE_SENTRY_DSN }}
+          NETROTA_E2E_EMAIL: \${{ secrets.NETROTA_E2E_EMAIL }}
+          NETROTA_E2E_PASSWORD: \${{ secrets.NETROTA_E2E_PASSWORD }}
       - name: Upload browser evidence
         if: always()
         uses: actions/upload-artifact@v4
