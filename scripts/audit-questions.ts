@@ -1,5 +1,7 @@
 import { QUESTION_BANK } from '../src/data/questions';
 import { ADVANCED_QUESTIONS } from '../src/data/advanced-questions';
+import { EXPANDED_QUESTION_BANK } from '../src/data/expandedQuestions';
+import { EXAM_BLUEPRINTS, getBlueprintStatus } from '../src/data/examBlueprints';
 import { SUBJECTS, TOPICS } from '../src/data/topics';
 import { TOPIC_LESSONS } from '../src/data/topic-lessons';
 import { enrichQuestion } from '../src/data/question-quality';
@@ -15,7 +17,7 @@ for (const topic of TOPICS) {
 }
 const subjectMap = new Map(SUBJECTS.map((subject) => [subject.id, subject] as const));
 const validTracks = new Set(['YKS-TYT', 'YKS-AYT', 'LGS', 'KPSS']);
-const validSubjects = new Set(['matematik', 'turkce', 'fizik', 'kimya', 'biyoloji', 'tarih', 'cografya', 'edebiyat', 'ingilizce']);
+const validSubjects = new Set(SUBJECTS.map((subject) => subject.id));
 
 for (const question of ALL_QUESTIONS) {
   const label = question.id || '(id yok)';
@@ -106,6 +108,48 @@ for (const check of mathChecks) {
   }
 }
 
+const expandedAnswerChecks = [
+  { id: 'q-tyt-mat-11', expected: '1/2' },
+  { id: 'q-tyt-mat-12', expected: '3/4' },
+  { id: 'q-tyt-mat-13', expected: '10' },
+  { id: 'q-tyt-mat-14', expected: '27' },
+  { id: 'q-tyt-fiz-6', expected: '36' },
+  { id: 'q-ayt-mat-4', expected: '10' },
+  { id: 'q-ayt-mat-5', expected: '4/5' },
+  { id: 'q-ayt-mat-6', expected: '(-∞, 3)' },
+  { id: 'q-ayt-mat-7', expected: '5' },
+  { id: 'q-lgs-mat-4', expected: '350' },
+  { id: 'q-kpss-mat-2', expected: '60' },
+  { id: 'q-kpss-mat-3', expected: '576' },
+] as const;
+for (const check of expandedAnswerChecks) {
+  const question = ALL_QUESTIONS.find((item) => item.id === check.id);
+  if (!question || question.options[question.correctIndex] !== check.expected) {
+    failures.push(`${check.id}: bağımsız işlem kontrolü doğru seçenekle eşleşmiyor (beklenen ${check.expected}).`);
+  }
+}
+
+for (const blueprint of EXAM_BLUEPRINTS) {
+  const allocated = blueprint.sections.reduce((sum, section) => sum + section.questionCount, 0);
+  if (allocated !== blueprint.questionCount) {
+    failures.push(`${blueprint.title}: bölüm soru sayıları toplamı ${blueprint.questionCount} değil (${allocated}).`);
+  }
+  const sectionIds = new Set<string>();
+  for (const section of blueprint.sections) {
+    if (sectionIds.has(section.id)) failures.push(`${blueprint.title}: tekrar eden bölüm kimliği ${section.id}.`);
+    sectionIds.add(section.id);
+    if (!SUBJECTS.some((subject) => subject.id === section.subject && subject.tracks.includes(blueprint.track))) {
+      failures.push(`${blueprint.title}: ${section.title} bölümü sınav/ders kataloğunda tanımlı değil.`);
+    }
+    for (const topicId of section.topicIds ?? []) {
+      const topic = topicMap.get(topicId);
+      if (!topic || topic.track !== blueprint.track || topic.subject !== section.subject) {
+        failures.push(`${blueprint.title}: ${section.title} bölümündeki ${topicId} konu filtresi geçersiz.`);
+      }
+    }
+  }
+}
+
 const expectedLiterature = [
   ['q-ayt-edb-3', 'Halit Ziya Uşaklıgil'],
   ['q-ayt-edb-4', 'Yakup Kadri Karaosmanoğlu'],
@@ -121,11 +165,19 @@ for (const [id, expected] of expectedLiterature) {
 
 console.log(`Temel soru sayısı: ${QUESTION_BANK.length}`);
 console.log(`Yeni görsel/yorum sorusu: ${ADVANCED_QUESTIONS.length}`);
+console.log(`İlave konu sorusu: ${EXPANDED_QUESTION_BANK.length}`);
 console.log(`Toplam kontrol edilen kimlik: ${seenIds.size}`);
 console.log(`Kazanım etiketli: ${ALL_QUESTIONS.filter((question) => question.learningOutcomes?.length).length}`);
 console.log(`Görsel uyaranlı: ${ALL_QUESTIONS.filter((question) => question.visual).length}`);
 console.log(`Seçenek bazlı çözümü olan: ${ALL_QUESTIONS.filter((question) => question.optionExplanations?.length).length}`);
-console.log(`Bağımsız hesap / yazar-eser kontrolü: ${mathChecks.length + expectedLiterature.length}`);
+console.log(`Bağımsız hesap / yazar-eser kontrolü: ${mathChecks.length + expandedAnswerChecks.length + expectedLiterature.length}`);
+console.log(`Sınav dağılımı kontrolü: ${EXAM_BLUEPRINTS.length} şablon`);
+for (const blueprint of EXAM_BLUEPRINTS) {
+  const status = getBlueprintStatus(ALL_QUESTIONS, blueprint);
+  const available = status.reduce((sum, item) => sum + Math.min(item.available, item.section.questionCount), 0);
+  const ready = status.every((item) => item.missing === 0);
+  console.log(`Havuz kapsamı — ${blueprint.title}: ${available}/${blueprint.questionCount} (${ready ? 'tam deneme hazır' : 'kısmi deneme'}).`);
+}
 
 if (failures.length > 0) {
   console.error('\nSORU DENETİMİ BAŞARISIZ:');
