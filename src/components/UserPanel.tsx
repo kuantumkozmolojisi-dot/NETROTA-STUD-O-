@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createBackupText, parseBackupText } from '../data/backup';
 import {
   Download,
@@ -24,6 +24,7 @@ import { EXAM_TRACK_INFO, SUBJECT_MAP, SUBJECTS } from '../data/topics';
 import { AvatarDisplay } from './BrandMark';
 import { NetRotaCornerSeal, NetRotaWatermark } from './NetRotaWatermark';
 import studentAvatar from '../assets/images/netrota_student_avatar_1797769861274.jpg';
+import type { CloudHistoryItem } from '../lib/cloudSyncProtocol';
 
 interface UserPanelProps {
   state: AppState;
@@ -45,6 +46,8 @@ interface UserPanelProps {
   onCloudUpdatePassword: (password: string) => Promise<void>;
   onCloudSignOut: () => Promise<void>;
   onCloudSync: () => Promise<void>;
+  onGetSyncHistory: () => Promise<CloudHistoryItem[]>;
+  onRestoreSyncVersion: (version: number) => Promise<void>;
 }
 
 export const UserPanel: React.FC<UserPanelProps> = ({
@@ -67,6 +70,8 @@ export const UserPanel: React.FC<UserPanelProps> = ({
   onCloudUpdatePassword,
   onCloudSignOut,
   onCloudSync,
+  onGetSyncHistory,
+  onRestoreSyncVersion,
 }) => {
   const { profile, customQuestions } = state;
   const [activeTab, setActiveTab] = useState<'profil' | 'damga' | 'sorular' | 'veri'>('profil');
@@ -74,11 +79,24 @@ export const UserPanel: React.FC<UserPanelProps> = ({
   const [cloudEmail, setCloudEmail] = useState(profile.email);
   const [cloudPassword, setCloudPassword] = useState('');
   const [cloudFeedback, setCloudFeedback] = useState('');
+  const [cloudHistory, setCloudHistory] = useState<CloudHistoryItem[]>([]);
+  const [historyBusy, setHistoryBusy] = useState(false);
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
   const [showPassword, setShowPassword] = useState(false);
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (activeTab !== 'veri' || !cloudUser) return;
+    let active = true;
+    setHistoryBusy(true);
+    void onGetSyncHistory()
+      .then((items) => { if (active) setCloudHistory(items); })
+      .catch(() => { if (active) setCloudHistory([]); })
+      .finally(() => { if (active) setHistoryBusy(false); });
+    return () => { active = false; };
+  }, [activeTab, cloudUser?.email, onGetSyncHistory]);
 
   // Custom Question form state
   const [qTrack, setQTrack] = useState<ExamTrack>(profile.targetExam);
@@ -874,6 +892,47 @@ export const UserPanel: React.FC<UserPanelProps> = ({
             )}
             <p className="text-xs text-slate-500 dark:text-slate-400" aria-live="polite">{cloudStatus}</p>
             {cloudFeedback && <p className="text-xs text-blue-700 dark:text-blue-300" role="status">{cloudFeedback}</p>}
+            {cloudUser && (
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <div>
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-white">Bulut işlem geçmişi</h3>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400">Son 25 kayıt. Geri yükleme, geçmişi silmeden yeni bir sürüm oluşturur.</p>
+                  </div>
+                  <button type="button" disabled={historyBusy || cloudBusy} onClick={() => {
+                    setHistoryBusy(true);
+                    void onGetSyncHistory().then(setCloudHistory).catch((error: unknown) => {
+                      setCloudFeedback(error instanceof Error ? error.message : 'Geçmiş yüklenemedi.');
+                    }).finally(() => setHistoryBusy(false));
+                  }} className="text-xs font-medium text-blue-700 dark:text-blue-300 disabled:opacity-50">Yenile</button>
+                </div>
+                {historyBusy ? (
+                  <p className="text-xs text-slate-500">Geçmiş yükleniyor…</p>
+                ) : cloudHistory.length === 0 ? (
+                  <p className="text-xs text-slate-500">Henüz sürüm geçmişi bulunmuyor.</p>
+                ) : (
+                  <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                    {cloudHistory.map((item) => (
+                      <div key={item.version} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                        <div>
+                          <div className="text-xs font-semibold text-slate-800 dark:text-slate-100">Sürüm {item.version}</div>
+                          <div className="text-[10px] text-slate-500">{new Date(item.created_at).toLocaleString('tr-TR')} · {item.device_id}</div>
+                        </div>
+                        <button type="button" disabled={cloudBusy} onClick={() => {
+                          if (!window.confirm(`Sürüm ${item.version} geri yüklensin mi? Mevcut veriler geçmişte korunur.`)) return;
+                          void onRestoreSyncVersion(item.version).then(() => {
+                            setCloudFeedback(`Sürüm ${item.version} yeni sürüm olarak geri yüklendi.`);
+                            return onGetSyncHistory().then(setCloudHistory);
+                          }).catch((error: unknown) => {
+                            setCloudFeedback(error instanceof Error ? error.message : 'Geri yükleme başarısız.');
+                          });
+                        }} className="px-2.5 py-1.5 text-[11px] rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 disabled:opacity-50">Bu sürümü geri yükle</button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
             <p className="text-[11px] text-slate-400 dark:text-slate-500">Giriş yapmadan uygulamayı bu cihazda kullanabilirsiniz. Hesap açtığınızda ilerlemeniz kişisel alanınızda eşitlenir; hesabınızın verileri diğer kullanıcılardan ayrıdır.</p>
           </section>
           <div className="no-print grid grid-cols-1 md:grid-cols-3 gap-4">

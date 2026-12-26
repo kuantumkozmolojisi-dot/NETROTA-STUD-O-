@@ -599,6 +599,8 @@ export default function App() {
               onCloudUpdatePassword={cloud.updatePassword}
               onCloudSignOut={cloud.signOut}
               onCloudSync={cloud.syncNow}
+              onGetSyncHistory={cloud.getSyncHistory}
+              onRestoreSyncVersion={cloud.restoreSyncVersion}
             />
           )}
           {activeNav === 'sosyal' && (
