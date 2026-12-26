@@ -63,6 +63,21 @@ export const TopicAtlas: React.FC<TopicAtlasProps> = ({
     [readerTopic, allQuestions],
   );
 
+  const relatedTopicQuestions = useMemo(
+    () => readerTopic
+      ? allQuestions.filter((question) => question.track === readerTopic.track && question.subject === readerTopic.subject && question.topicId === readerTopic.id)
+      : [],
+    [readerTopic, allQuestions],
+  );
+  const topicOutcomes = useMemo(
+    () => [...new Set(relatedTopicQuestions.flatMap((question) => question.learningOutcomes ?? []))].slice(0, 10),
+    [relatedTopicQuestions],
+  );
+  const topicStrategies = useMemo(
+    () => [...new Set(relatedTopicQuestions.flatMap((question) => question.explanationSteps ?? []))].slice(0, 12),
+    [relatedTopicQuestions],
+  );
+
   const openReader = (topic: Topic) => {
     setReaderTopicId(topic.id);
     setMiniAnswers({});
@@ -251,6 +266,22 @@ export const TopicAtlas: React.FC<TopicAtlasProps> = ({
                 {readerTopic.keyPoints.map((point, index) => <li key={index} className="pl-2">{point}</li>)}
               </ol>
             </section>
+            {topicOutcomes.length > 0 && (
+              <section className="mb-9">
+                <h3 className="mb-3 font-display text-lg font-bold">Ölçülen kazanımlar</h3>
+                <ul className="list-disc space-y-2 pl-6 font-serif text-[0.92em]">
+                  {topicOutcomes.map((outcome) => <li key={outcome} className="pl-1">{outcome}</li>)}
+                </ul>
+              </section>
+            )}
+            {topicStrategies.length > 0 && (
+              <section className="mb-9">
+                <h3 className="mb-3 font-display text-lg font-bold">Çözüm yaklaşımı</h3>
+                <ol className="list-decimal space-y-3 pl-6 font-serif text-[0.92em]">
+                  {topicStrategies.map((step) => <li key={step} className="pl-1">{step}</li>)}
+                </ol>
+              </section>
+            )}
             {readerTopic.formula && (
               <section className={`mb-9 rounded-xl border p-5 ${readerTheme === 'dark' ? 'border-slate-700 bg-slate-900' : 'border-black/10 bg-black/[0.035]'}`}>
                 <div className="mb-2 text-xs font-bold uppercase tracking-[0.14em] opacity-60">Formül / kısa başvuru</div>
@@ -285,8 +316,14 @@ export const TopicAtlas: React.FC<TopicAtlasProps> = ({
                           const selected = miniAnswers[question.id] === optionIndex;
                           const correct = question.correctIndex === optionIndex;
                           const optionClass = miniSubmitted
-                            ? correct ? 'border-emerald-500 bg-emerald-50 text-emerald-950 dark:bg-emerald-950/40 dark:text-emerald-100' : selected ? 'border-rose-500 bg-rose-50 text-rose-950 dark:bg-rose-950/40 dark:text-rose-100' : ''
-                            : selected ? 'border-blue-600 bg-blue-50/70 dark:bg-blue-950/40' : '';
+                            ? correct
+                              ? (readerTheme === 'dark' ? 'border-emerald-500 bg-emerald-950/50 text-emerald-100' : 'border-emerald-500 bg-emerald-50 text-emerald-950')
+                              : selected
+                                ? (readerTheme === 'dark' ? 'border-rose-500 bg-rose-950/50 text-rose-100' : 'border-rose-500 bg-rose-50 text-rose-950')
+                                : ''
+                            : selected
+                              ? (readerTheme === 'dark' ? 'border-blue-500 bg-blue-950/50' : 'border-blue-600 bg-blue-50/70')
+                              : '';
                           return <button key={optionIndex} disabled={miniSubmitted} onClick={() => setMiniAnswers((answers) => ({ ...answers, [question.id]: optionIndex }))} className={`flex w-full items-start gap-3 rounded-lg border px-3 py-2.5 text-left text-sm transition-colors ${optionClass || (readerTheme === 'dark' ? 'border-slate-700 hover:bg-slate-800' : 'border-black/10 hover:bg-black/5')}`}><span className="font-mono font-bold">{String.fromCharCode(65 + optionIndex)}</span><span>{option}</span></button>;
                         })}
                       </div>
