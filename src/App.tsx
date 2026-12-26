@@ -11,6 +11,9 @@ import {
   Moon,
   Sun,
   UserCog,
+  Search,
+  Wifi,
+  WifiOff,
   X,
 } from 'lucide-react';
 import type {
@@ -34,6 +37,8 @@ import { enrichQuestion, findNearDuplicate, prepareBalancedQuestionSet, selectBl
 import { DEFAULT_APP_STATE, loadAppState, saveAppState, shuffleArray } from './data/seed';
 import { SUBJECT_MAP } from './data/topics';
 import { AvatarDisplay, NetRotaMonogram } from './components/BrandMark';
+import { GlobalSearch } from './components/GlobalSearch';
+import { useAppNavigation } from './hooks/useAppNavigation';
 import { StudentDashboard } from './components/StudentDashboard';
 import { LearningCenter } from './components/LearningCenter';
 import { TopicAtlas } from './components/TopicAtlas';
@@ -60,8 +65,10 @@ const NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ cl
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadAppState());
   const cloud = useCloudSync(state, setState);
-  const [activeNav, setActiveNav] = useState<NavSection>('panel');
+  const { activeSection: activeNav, navigate: navigateToSection } = useAppNavigation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isOnline, setIsOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine);
   const [pendingSession, setPendingSession] = useState<ActiveTestSession | null>(null);
 
   // Sync theme to <html>
@@ -79,6 +86,42 @@ export default function App() {
     saveAppState(state);
   }, [state]);
 
+  // Keep the local-first workspace usable while network connectivity changes.
+  useEffect(() => {
+    const updateConnection = () => setIsOnline(navigator.onLine);
+    window.addEventListener('online', updateConnection);
+    window.addEventListener('offline', updateConnection);
+    return () => {
+      window.removeEventListener('online', updateConnection);
+      window.removeEventListener('offline', updateConnection);
+    };
+  }, []);
+
+  // Ctrl/Cmd + K opens global search; Escape closes transient navigation surfaces.
+  useEffect(() => {
+    const handleGlobalKeys = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setIsSearchOpen(true);
+      }
+      if (event.key === 'Escape') {
+        setIsSearchOpen(false);
+        setMobileMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleGlobalKeys);
+    return () => window.removeEventListener('keydown', handleGlobalKeys);
+  }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen && !isSearchOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [mobileMenuOpen, isSearchOpen]);
+
   const allQuestions = useMemo(
     () => [...QUESTION_BANK, ...ADVANCED_QUESTIONS, ...state.customQuestions].map((question) => ({
       ...enrichQuestion(question),
@@ -93,10 +136,11 @@ export default function App() {
   );
 
   const handleNavigate = useCallback((section: NavSection) => {
-    setActiveNav(section);
+    navigateToSection(section);
     setMobileMenuOpen(false);
+    setIsSearchOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, []);
+  }, [navigateToSection]);
 
   const handleUpdateProfile = useCallback((patch: Partial<UserProfile>) => {
     setState((prev) => ({ ...prev, profile: { ...prev.profile, ...patch } }));
@@ -333,12 +377,14 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex bg-[#F6F7F9] dark:bg-[#0B1120] text-[#0F172A] dark:text-[#F1F5F9]">
+      <a href="#main-content" className="skip-link">Ana içeriğe geç</a>
       {/* Mobile Sidebar Overlay */}
       {mobileMenuOpen && (
-        <div
-          className="no-print fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[1px] lg:hidden"
+        <button
+          type="button"
+          className="no-print fixed inset-0 z-40 border-0 p-0 bg-slate-950/50 backdrop-blur-[1px] lg:hidden"
           onClick={() => setMobileMenuOpen(false)}
-          aria-hidden="true"
+          aria-label="Gezinme menüsünü kapat"
         />
       )}
 
@@ -378,6 +424,7 @@ export default function App() {
                 <button
                   key={item.id}
                   onClick={() => handleNavigate(item.id)}
+                  aria-current={isActive ? 'page' : undefined}
                   className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
                       ? 'bg-blue-700 text-white'
@@ -452,7 +499,26 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-2 text-[11px] font-medium ${isOnline ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}`}
+              role="status"
+              aria-live="polite"
+              title={isOnline ? 'Bağlantı var; yerel kayıt ve bulut eşitleme kullanılabilir.' : 'Çevrimdışısınız; bu cihazdaki kayıtlar çalışmaya devam eder.'}
+            >
+              {isOnline ? <Wifi className="w-4 h-4" aria-hidden="true" /> : <WifiOff className="w-4 h-4" aria-hidden="true" />}
+              <span className="hidden md:inline">{isOnline ? 'Çevrimiçi' : 'Çevrimdışı'}</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setIsSearchOpen(true)}
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              aria-label="Genel aramayı aç"
+              title="Genel arama (Ctrl+K)"
+            >
+              <Search className="w-4 h-4" aria-hidden="true" />
+              <span className="hidden lg:inline">Ara</span>
+            </button>
             <button
               onClick={() =>
                 handleUpdateProfile({ theme: state.profile.theme === 'dark' ? 'light' : 'dark' })
@@ -476,7 +542,7 @@ export default function App() {
         </header>
 
         {/* Active Page Viewport */}
-        <main className="flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <main id="main-content" tabIndex={-1} aria-label="Ana içerik" className="flex-1 w-full min-w-0 max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           {activeNav === 'panel' && (
             <StudentDashboard
               state={state}
@@ -570,6 +636,12 @@ export default function App() {
           </div>
         </footer>
       </div>
+      <GlobalSearch
+        open={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+        onNavigate={handleNavigate}
+        allQuestions={allQuestions}
+      />
     </div>
   );
 }

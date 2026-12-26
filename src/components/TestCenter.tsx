@@ -567,7 +567,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
     return (
       <div className={readingMode ? 'fixed inset-0 z-[100] min-h-screen overflow-y-auto bg-[#f3f0e8] dark:bg-[#09111f] px-3 py-3 sm:px-6 sm:py-5' : 'space-y-4 nr-animate-in'}>
         {/* Exam top action strip */}
-        <div className={`sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 ${readingMode ? 'max-w-[1100px] mx-auto bg-[#fbfaf6] dark:bg-[#111a2e] border-[#e3dfd5] dark:border-slate-700 shadow-sm' : 'bg-white dark:bg-[#111A2E] border-slate-200 dark:border-slate-800'} border rounded-xl px-4 py-3`}>
+        <div className={`test-session-toolbar sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 ${readingMode ? 'max-w-[1100px] mx-auto bg-[#fbfaf6] dark:bg-[#111a2e] border-[#e3dfd5] dark:border-slate-700 shadow-sm' : 'bg-white dark:bg-[#111A2E] border-slate-200 dark:border-slate-800'} border rounded-xl px-4 py-3`}>
           <div className="min-w-0">
             <div className="text-xs text-slate-500 dark:text-slate-400 font-mono">
               {activeSession.code} · {activeSession.track} · {activeSession.mode === 'sinav' ? 'Sınav Modu' : 'Alıştırma Modu'}
@@ -637,7 +637,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
         )}
         <div className={readingMode ? 'grid grid-cols-1 gap-4 max-w-[1100px] mx-auto pt-4' : 'grid grid-cols-1 lg:grid-cols-12 gap-5 items-start'}>
           {/* Main Stamped Question Paper Sheet */}
-          <div className={readingMode ? 'w-full relative rounded-2xl border border-[#e2ddd2] dark:border-slate-700 bg-[#fffdf8] dark:bg-[#111a2e] p-5 sm:p-10 min-h-[70vh] shadow-[0_16px_50px_rgba(35,40,50,0.08)] flex flex-col justify-between' : 'lg:col-span-9 relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-6 sm:p-8 min-h-[480px] flex flex-col justify-between'}>
+          <div className={readingMode ? 'w-full relative rounded-2xl border border-[#e2ddd2] dark:border-slate-700 bg-[#fffdf8] dark:bg-[#111a2e] p-4 sm:p-8 lg:p-10 min-h-[70vh] shadow-[0_16px_50px_rgba(35,40,50,0.08)] flex flex-col justify-between' : 'lg:col-span-9 relative min-w-0 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-4 sm:p-6 lg:p-8 min-h-[400px] flex flex-col justify-between'}>
             {/* BIG N NETROTA WATERMARK STAMP */}
             {!readingMode && <NetRotaWatermark
               style={profile.watermarkStyle}
@@ -821,7 +821,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
           </div>
 
           {/* Right sidebar optical navigator + stamp control */}
-          {!readingMode && <aside className="lg:col-span-3 space-y-4">
+          {!readingMode && <aside className="test-sidepanels lg:col-span-3 space-y-4">
             <div className="bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
               <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                 Optik Soru Listesi
@@ -856,7 +856,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
               </div>
             </div>
 
-            <div className="bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
+            <div className="test-secondary-settings bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 dark:text-slate-200">
                 <SlidersHorizontal className="w-3.5 h-3.5" />
                 NetRota Damga Ayarı

@@ -100,3 +100,126 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(100, 116, 139, 0.45);
 }
+
+
+/* Responsive guardrails: prevent wide learning cards, tables and controls from
+   pushing the viewport sideways on phones and small tablets. */
+@layer base {
+  html,
+  body,
+  #root {
+    min-width: 320px;
+    min-height: 100%;
+    max-width: 100%;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  img,
+  video,
+  canvas,
+  svg {
+    max-width: 100%;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  :focus-visible {
+    outline: 3px solid #2563eb;
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: rgba(37, 99, 235, 0.2);
+  }
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 200;
+  top: 0.75rem;
+  left: 0.75rem;
+  transform: translateY(-180%);
+  border-radius: 0.75rem;
+  background: #123b8a;
+  color: #fff;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  box-shadow: 0 8px 28px rgba(15, 23, 42, 0.2);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+#main-content {
+  scroll-margin-top: 5rem;
+}
+
+@media (max-width: 640px) {
+  #main-content {
+    padding-left: max(0.875rem, env(safe-area-inset-left));
+    padding-right: max(0.875rem, env(safe-area-inset-right));
+    padding-top: 1.125rem;
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  }
+
+  table {
+    min-width: 600px;
+  }
+
+  .print-sheet {
+    overflow-wrap: anywhere;
+  }
+
+  .test-session-toolbar {
+    position: relative;
+    top: auto;
+    align-items: flex-start;
+  }
+
+  .test-session-toolbar > div:last-child {
+    justify-content: flex-start;
+    width: 100%;
+  }
+
+  .test-sidepanels {
+    min-width: 0;
+  }
+
+  .test-sidepanels button {
+    min-height: 40px;
+  }
+
+  .test-sidepanels .test-secondary-settings {
+    display: none !important;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1023px) {
+  main,
+  section,
+  article,
+  aside {
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
