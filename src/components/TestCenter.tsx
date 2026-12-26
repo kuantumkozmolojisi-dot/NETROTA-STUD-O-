@@ -230,6 +230,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
       accuracy,
       questionIds: activeSession.questions.map((q) => q.id),
       answers: { ...answers },
+      questionDurations: { ...questionDurations },
       correctAnswers: Object.fromEntries(activeSession.questions.map((question) => [question.id, question.correctIndex])),
     };
 
@@ -237,11 +238,18 @@ export const TestCenter: React.FC<TestCenterProps> = ({
     onFinishTest(result, wrongList);
   };
 
-  // Timer tick
+  // Timer tick; attribute each active second to the question currently on screen.
   useEffect(() => {
     if (!activeSession || finishedResult || paused || showPrintPreview) return;
+    const activeQuestionId = activeSession.questions[currentIndex]?.id;
     const id = window.setInterval(() => {
       setElapsedSeconds((prev) => prev + 1);
+      if (activeQuestionId) {
+        setQuestionDurations((prev) => ({
+          ...prev,
+          [activeQuestionId]: (prev[activeQuestionId] ?? 0) + 1,
+        }));
+      }
       setSecondsLeft((prev) => {
         if (activeSession.mode === 'sinav' && prev <= 1) {
           window.clearInterval(id);
@@ -251,7 +259,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
       });
     }, 1000);
     return () => window.clearInterval(id);
-  }, [activeSession, finishedResult, paused, showPrintPreview]);
+  }, [activeSession, finishedResult, paused, showPrintPreview, currentIndex]);
 
   // A timed session is submitted exactly once when its clock reaches zero.
   useEffect(() => {
