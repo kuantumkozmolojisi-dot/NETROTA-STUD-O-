@@ -496,12 +496,14 @@ export default function App() {
               onResetState={() => setState(DEFAULT_APP_STATE)}
               cloudConfigured={cloud.configured}
               cloudUser={cloud.user}
+              cloudPasswordRecovery={cloud.passwordRecovery}
               cloudStatus={cloud.status}
               cloudBusy={cloud.busy}
               onCloudSignIn={cloud.signIn}
               onCloudSignUp={cloud.signUp}
               onCloudSignOut={cloud.signOut}
               onCloudPasswordReset={cloud.resetPassword}
+              onCloudUpdatePassword={cloud.updatePassword}
               onCloudSync={cloud.syncNow}
             />
           )}
