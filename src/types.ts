@@ -254,4 +254,5 @@ export interface AppState {
   errorBook: ErrorEntry[];
   studyBlocks: StudyBlock[];
   activeExamSession: PersistedExamSession | null;
+  activeExamSessionClearedAt: string | null;
 }
