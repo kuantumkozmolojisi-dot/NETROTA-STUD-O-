@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { User } from '@supabase/supabase-js';
 import type { AppState } from '../types';
 import { DEFAULT_APP_STATE, saveAppState } from '../data/seed';
 import { createInitialReview } from '../learning/engine';
+import { mergeAppStates } from '../lib/syncMerge';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
 function isAppState(value: unknown): value is AppState {
@@ -22,6 +23,44 @@ function isAppState(value: unknown): value is AppState {
   );
 }
 
+function normalizeAppState(cloudState: AppState): AppState {
+  const errorBook = Array.isArray(cloudState.errorBook) ? cloudState.errorBook : [];
+  const reviewProgress = { ...(cloudState.reviewProgress ?? {}) };
+  errorBook.filter((entry) => !entry.resolved).forEach((entry) => {
+    if (!reviewProgress[entry.questionId]) {
+      reviewProgress[entry.questionId] = createInitialReview(entry.questionId);
+    }
+  });
+  return {
+    ...DEFAULT_APP_STATE,
+    ...cloudState,
+    profile: { ...DEFAULT_APP_STATE.profile, ...(cloudState.profile ?? {}) },
+    topicProgress: { ...DEFAULT_APP_STATE.topicProgress, ...(cloudState.topicProgress ?? {}) },
+    topicNotes: { ...DEFAULT_APP_STATE.topicNotes, ...(cloudState.topicNotes ?? {}) },
+    reviewProgress,
+    questionReviews: { ...DEFAULT_APP_STATE.questionReviews, ...(cloudState.questionReviews ?? {}) },
+    customQuestions: Array.isArray(cloudState.customQuestions) ? cloudState.customQuestions : [],
+    completedTests: Array.isArray(cloudState.completedTests) ? cloudState.completedTests : [],
+    mockExams: Array.isArray(cloudState.mockExams) ? cloudState.mockExams : [],
+    errorBook,
+    studyBlocks: Array.isArray(cloudState.studyBlocks) ? cloudState.studyBlocks : [],
+    activeExamSession: cloudState.activeExamSession ?? null,
+  };
+}
+
+function getDeviceId(): string {
+  const key = 'netrota_sync_device_id_v1';
+  try {
+    const existing = window.localStorage.getItem(key);
+    if (existing) return existing;
+    const created = crypto.randomUUID();
+    window.localStorage.setItem(key, created);
+    return created;
+  } catch {
+    return 'ephemeral-' + crypto.randomUUID();
+  }
+}
+
 export function useCloudSync(
   state: AppState,
   setState: Dispatch<SetStateAction<AppState>>,
@@ -35,6 +74,60 @@ export function useCloudSync(
       ? 'Yerel kayıt etkin. Bulut yedeği için hesabınıza giriş yapın.'
       : 'Supabase ayarı bulunamadı; yalnızca bu cihazda kayıt yapılır.',
   );
+  const versionRef = useRef(0);
+  const saveQueueRef = useRef<Promise<void>>(Promise.resolve());
+
+  const persistSnapshot = useCallback((snapshot: AppState, resolvesChangeId?: string) => {
+    if (!supabase || !user) return Promise.reject(new Error('Bulut kaydı için oturum gerekli.'));
+    const client = supabase;
+    const userId = user.id;
+    const job = saveQueueRef.current.then(async () => {
+      const changeId = crypto.randomUUID();
+      const save = async (expectedVersion: number, payload: AppState, resolves?: string) => {
+        const { data, error } = await client.rpc('netrota_save_studio_state', {
+          p_expected_version: expectedVersion,
+          p_app_state: payload,
+          p_change_id: changeId,
+          p_device_id: getDeviceId(),
+          p_resolves_change_id: resolves ?? null,
+        });
+        if (error) throw error;
+        return data as {
+          saved?: boolean;
+          conflict?: boolean;
+          version?: number;
+          current_version?: number;
+          current_app_state?: unknown;
+        };
+      };
+
+      let result = await save(versionRef.current, snapshot, resolvesChangeId);
+      if (result.saved) {
+        versionRef.current = result.version ?? versionRef.current;
+        setStatus('Değişiklikler sürümlü olarak buluta kaydedildi.');
+        return;
+      }
+      if (!result.conflict) throw new Error('Bulut kaydı doğrulanamadı.');
+
+      const remote = isAppState(result.current_app_state)
+        ? normalizeAppState(result.current_app_state)
+        : DEFAULT_APP_STATE;
+      const merged = mergeAppStates(snapshot, remote);
+      const staleChangeId = changeId;
+      versionRef.current = result.current_version ?? versionRef.current;
+      saveAppState(merged);
+      setState(merged);
+      result = await save(versionRef.current, merged, staleChangeId);
+      if (!result.saved) {
+        setStatus('Senkronizasyon çakışması arşivlendi. Yerel ve bulut kopyaları korundu; yeniden eşitleme gerekli.');
+        throw new Error('Eş zamanlı cihaz değişikliği nedeniyle otomatik birleştirme tamamlanamadı.');
+      }
+      versionRef.current = result.version ?? versionRef.current;
+      setStatus('Cihazlar arası değişiklikler birleştirildi; iki özgün sürüm de kurtarma geçmişinde saklandı.');
+    });
+    saveQueueRef.current = job.catch(() => undefined);
+    return job;
+  }, [user?.id]);
 
   useEffect(() => {
     if (!supabase) {
@@ -82,7 +175,7 @@ export function useCloudSync(
     void (async () => {
       const { data, error } = await supabase
         .from('netrota_studio_state')
-        .select('app_state')
+        .select('app_state, version')
         .eq('user_id', user.id)
         .maybeSingle();
 
@@ -90,41 +183,16 @@ export function useCloudSync(
       if (!active) return;
 
       if (data?.app_state && isAppState(data.app_state)) {
-        const cloudState = data.app_state as AppState;
-        const errorBook = Array.isArray(cloudState.errorBook) ? cloudState.errorBook : [];
-        const reviewProgress = { ...(cloudState.reviewProgress ?? {}) };
-        // Migrate older cloud backups just like local device backups.
-        errorBook.filter((entry) => !entry.resolved).forEach((entry) => {
-          if (!reviewProgress[entry.questionId]) {
-            reviewProgress[entry.questionId] = createInitialReview(entry.questionId);
-          }
-        });
-        const normalizedState: AppState = {
-          ...DEFAULT_APP_STATE,
-          ...cloudState,
-          profile: { ...DEFAULT_APP_STATE.profile, ...(cloudState.profile ?? {}) },
-          topicProgress: { ...DEFAULT_APP_STATE.topicProgress, ...(cloudState.topicProgress ?? {}) },
-          topicNotes: { ...DEFAULT_APP_STATE.topicNotes, ...(cloudState.topicNotes ?? {}) },
-          reviewProgress,
-          questionReviews: { ...DEFAULT_APP_STATE.questionReviews, ...(cloudState.questionReviews ?? {}) },
-          customQuestions: Array.isArray(cloudState.customQuestions) ? cloudState.customQuestions : [],
-          completedTests: Array.isArray(cloudState.completedTests) ? cloudState.completedTests : [],
-          mockExams: Array.isArray(cloudState.mockExams) ? cloudState.mockExams : [],
-          errorBook,
-          studyBlocks: Array.isArray(cloudState.studyBlocks) ? cloudState.studyBlocks : [],
-        };
-        saveAppState(normalizedState);
-        setState(normalizedState);
-        setStatus('Bulut yedeğiniz yüklendi.');
+        versionRef.current = Number(data.version ?? 1);
+        const cloudState = normalizeAppState(data.app_state as AppState);
+        const mergedState = mergeAppStates(state, cloudState);
+        saveAppState(mergedState);
+        setState(mergedState);
+        setStatus('Bulut yedeği ve bu cihazdaki kayıtlar birleştirildi.');
       } else {
-        const { error: saveError } = await supabase
-          .from('netrota_studio_state')
-          .upsert(
-            { user_id: user.id, app_state: state, updated_at: new Date().toISOString() },
-            { onConflict: 'user_id' },
-          );
-        if (saveError) throw saveError;
-        setStatus('İlk bulut yedeğiniz oluşturuldu.');
+        versionRef.current = 0;
+        await persistSnapshot(state);
+        setStatus('Bu hesap için ilk sürümlü bulut yedeği oluşturuldu.');
       }
       setReady(true);
     })().catch((error: unknown) => {
@@ -142,23 +210,15 @@ export function useCloudSync(
   useEffect(() => {
     saveAppState(state);
     if (!supabase || !user || !ready) return;
-    const client = supabase;
-    const userId = user.id;
-
     const timer = window.setTimeout(() => {
-      void client
-        .from('netrota_studio_state')
-        .upsert(
-          { user_id: userId, app_state: state, updated_at: new Date().toISOString() },
-          { onConflict: 'user_id' },
-        )
-        .then(({ error }) => {
-          setStatus(error ? 'Bulut kaydı başarısız: ' + error.message : 'Değişiklikler buluta kaydedildi.');
-        });
-    }, 900);
+      void persistSnapshot(state).catch((error: unknown) => {
+        const message = error instanceof Error ? error.message : 'Bilinmeyen hata';
+        setStatus('Bulut kaydı beklemede: ' + message);
+      });
+    }, 700);
 
     return () => window.clearTimeout(timer);
-  }, [state, user?.id, ready]);
+  }, [state, user?.id, ready, persistSnapshot]);
 
   const signIn = useCallback(async (email: string, password: string) => {
     if (!supabase) throw new Error('Supabase yapılandırılmamış.');
@@ -232,18 +292,12 @@ export function useCloudSync(
     if (!supabase || !user) throw new Error('Önce hesabınıza giriş yapmalısınız.');
     setBusy(true);
     try {
-      const { error } = await supabase
-        .from('netrota_studio_state')
-        .upsert(
-          { user_id: user.id, app_state: state, updated_at: new Date().toISOString() },
-          { onConflict: 'user_id' },
-        );
-      if (error) throw error;
-      setStatus('Bulut yedeği şimdi güncellendi.');
+      await persistSnapshot(state);
+      setStatus('Bulut yedeği şimdi sürümlü olarak güncellendi.');
     } finally {
       setBusy(false);
     }
-  }, [state, user?.id]);
+  }, [state, user?.id, persistSnapshot]);
 
   return {
     configured: isSupabaseConfigured,
