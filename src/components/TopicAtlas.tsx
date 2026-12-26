@@ -4,17 +4,24 @@ import {
   ChevronDown,
   ChevronUp,
   Clock,
+  Maximize2,
+  Minus,
+  Plus,
+  X,
   Play,
   RotateCcw,
   Search,
 } from 'lucide-react';
-import type { AppState, ExamTrack, SubjectId, Topic, TopicStatus } from '../types';
+import type { AppState, CompletedTest, ExamTrack, Question, SubjectId, Topic, TopicStatus } from '../types';
 import { EXAM_TRACK_INFO, SUBJECT_MAP, SUBJECTS, TOPICS } from '../data/topics';
+import { calcNet } from '../data/seed';
 
 interface TopicAtlasProps {
   state: AppState;
   onUpdateStatus: (topicId: string, status: TopicStatus) => void;
   onUpdateNote: (topicId: string, note: string) => void;
+  allQuestions: Question[];
+  onCompleteMiniAssessment: (result: CompletedTest, wrongQuestions: { questionId: string; selectedIndex?: number }[]) => void;
   onStartTopicTest: (track: ExamTrack, subject: SubjectId, topicId: string, topicTitle: string) => void;
 }
 
@@ -29,12 +36,71 @@ export const TopicAtlas: React.FC<TopicAtlasProps> = ({
   state,
   onUpdateStatus,
   onUpdateNote,
+  allQuestions,
+  onCompleteMiniAssessment,
   onStartTopicTest,
 }) => {
   const [selectedTrack, setSelectedTrack] = useState<ExamTrack>(state.profile.targetExam);
   const [selectedSubject, setSelectedSubject] = useState<SubjectId | 'all'>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [readerTopicId, setReaderTopicId] = useState<string | null>(null);
+  const [readerSize, setReaderSize] = useState(18);
+  const [readerLineHeight, setReaderLineHeight] = useState(1.8);
+  const [readerTheme, setReaderTheme] = useState<'paper' | 'sepia' | 'dark'>('paper');
+  const [miniAnswers, setMiniAnswers] = useState<Record<string, number>>({});
+  const [miniSubmitted, setMiniSubmitted] = useState(false);
+  const [miniStartedAt, setMiniStartedAt] = useState(0);
+
+  const readerTopic = useMemo(
+    () => TOPICS.find((topic) => topic.id === readerTopicId) ?? null,
+    [readerTopicId],
+  );
+  const miniQuestions = useMemo(
+    () => readerTopic
+      ? allQuestions.filter((question) => question.track === readerTopic.track && question.subject === readerTopic.subject && question.topicId === readerTopic.id).slice(0, 3)
+      : [],
+    [readerTopic, allQuestions],
+  );
+
+  const openReader = (topic: Topic) => {
+    setReaderTopicId(topic.id);
+    setMiniAnswers({});
+    setMiniSubmitted(false);
+    setMiniStartedAt(0);
+    setReaderSize(18);
+    setReaderLineHeight(1.8);
+    setReaderTheme('paper');
+  };
+
+  const submitMiniAssessment = () => {
+    if (!readerTopic || !miniQuestions.length || miniSubmitted) return;
+    const correct = miniQuestions.filter((question) => miniAnswers[question.id] === question.correctIndex).length;
+    const wrongQuestions = miniQuestions
+      .filter((question) => miniAnswers[question.id] !== undefined && miniAnswers[question.id] !== question.correctIndex)
+      .map((question) => ({ questionId: question.id, selectedIndex: miniAnswers[question.id] }));
+    const wrong = wrongQuestions.length;
+    const blank = miniQuestions.length - correct - wrong;
+    const result: CompletedTest = {
+      id: `mini-${Date.now()}`,
+      presetTitle: `${readerTopic.title} · Mini Değerlendirme`,
+      code: `MINI-${readerTopic.subject.toUpperCase()}-${Date.now().toString().slice(-5)}`,
+      track: readerTopic.track,
+      subject: readerTopic.subject,
+      date: new Date().toISOString().slice(0, 10),
+      durationSeconds: Math.max(1, Math.round((Date.now() - miniStartedAt) / 1000)),
+      totalQuestions: miniQuestions.length,
+      correct,
+      wrong,
+      blank,
+      net: calcNet(correct, wrong, readerTopic.track),
+      accuracy: Math.round((correct / miniQuestions.length) * 100),
+      questionIds: miniQuestions.map((question) => question.id),
+      answers: { ...miniAnswers },
+    };
+    onCompleteMiniAssessment(result, wrongQuestions);
+    setMiniSubmitted(true);
+  };
 
   const availableSubjects = useMemo(() => {
     const ids = new Set(TOPICS.filter((t) => t.track === selectedTrack).map((t) => t.subject));
@@ -139,6 +205,103 @@ export const TopicAtlas: React.FC<TopicAtlasProps> = ({
         </div>
       </div>
 
+      {readerTopic && (
+        <section className={`fixed inset-0 z-[120] overflow-y-auto ${readerTheme === 'dark' ? 'bg-[#0B1120] text-slate-100' : readerTheme === 'sepia' ? 'bg-[#F1E7D4] text-[#3B3023]' : 'bg-[#FCFBF7] text-slate-900'}`} aria-label={`${readerTopic.title} tam ekran okuma`}>
+          <div className={`sticky top-0 z-10 border-b backdrop-blur-md ${readerTheme === 'dark' ? 'border-slate-700 bg-[#111827]/95' : readerTheme === 'sepia' ? 'border-[#D8C9AC] bg-[#F1E7D4]/95' : 'border-slate-200 bg-[#FCFBF7]/95'}`}>
+            <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-8">
+              <div className="min-w-0">
+                <div className="text-[10px] font-semibold uppercase tracking-[0.16em] opacity-60">NetRota · Okuma modu</div>
+                <h2 className="truncate font-display text-base font-semibold sm:text-lg">{readerTopic.title}</h2>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className={`inline-flex items-center rounded-lg border p-1 ${readerTheme === 'dark' ? 'border-slate-700' : 'border-black/10'}`}>
+                  <button onClick={() => setReaderSize((size) => Math.max(15, size - 1))} className="rounded p-1.5" aria-label="Yazıyı küçült"><Minus className="h-4 w-4" /></button>
+                  <span className="min-w-9 text-center font-mono text-[11px]">{readerSize}px</span>
+                  <button onClick={() => setReaderSize((size) => Math.min(26, size + 1))} className="rounded p-1.5" aria-label="Yazıyı büyüt"><Plus className="h-4 w-4" /></button>
+                </div>
+                <label className="flex items-center gap-2 text-[11px]">
+                  Satır
+                  <select value={readerLineHeight} onChange={(event) => setReaderLineHeight(Number(event.target.value))} className={`rounded-lg border px-2 py-1.5 text-xs ${readerTheme === 'dark' ? 'border-slate-700 bg-slate-900' : 'border-black/10 bg-white/70'}`}>
+                    <option value={1.5}>1.5</option><option value={1.7}>1.7</option><option value={1.8}>1.8</option><option value={2}>2.0</option><option value={2.2}>2.2</option>
+                  </select>
+                </label>
+                <label className="flex items-center gap-2 text-[11px]">
+                  Tema
+                  <select value={readerTheme} onChange={(event) => setReaderTheme(event.target.value as 'paper' | 'sepia' | 'dark')} className={`rounded-lg border px-2 py-1.5 text-xs ${readerTheme === 'dark' ? 'border-slate-700 bg-slate-900' : 'border-black/10 bg-white/70'}`}>
+                    <option value="paper">Kâğıt</option><option value="sepia">Sepya</option><option value="dark">Koyu</option>
+                  </select>
+                </label>
+                <button onClick={() => setReaderTopicId(null)} className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold ${readerTheme === 'dark' ? 'border-slate-700 hover:bg-slate-800' : 'border-black/10 hover:bg-black/5'}`}><X className="h-4 w-4" /> Kapat</button>
+              </div>
+            </div>
+          </div>
+
+          <article className="mx-auto max-w-3xl px-5 py-8 sm:px-8 sm:py-12" style={{ fontSize: `${readerSize}px`, lineHeight: readerLineHeight }}>
+            <div className="mb-8 flex flex-wrap items-center gap-2 text-xs opacity-60">
+              <span>{EXAM_TRACK_INFO[readerTopic.track].label}</span><span>·</span><span>{SUBJECT_MAP[readerTopic.subject].label}</span><span>·</span><span>{readerTopic.estimatedMinutes} dakikalık çalışma</span>
+            </div>
+            <section className="mb-9">
+              <div className="mb-2 text-xs font-bold uppercase tracking-[0.14em] opacity-60">Konuya genel bakış</div>
+              <h1 className="mb-4 font-display text-2xl font-bold sm:text-3xl">{readerTopic.title}</h1>
+              <p className="font-serif">{readerTopic.summary}</p>
+            </section>
+            <section className="mb-9">
+              <h3 className="mb-3 font-display text-lg font-bold">Temel bilgiler ve kazanım noktaları</h3>
+              <ol className="list-decimal space-y-4 pl-6 font-serif">
+                {readerTopic.keyPoints.map((point, index) => <li key={index} className="pl-2">{point}</li>)}
+              </ol>
+            </section>
+            {readerTopic.formula && (
+              <section className={`mb-9 rounded-xl border p-5 ${readerTheme === 'dark' ? 'border-slate-700 bg-slate-900' : 'border-black/10 bg-black/[0.035]'}`}>
+                <div className="mb-2 text-xs font-bold uppercase tracking-[0.14em] opacity-60">Formül / kısa başvuru</div>
+                <p className="font-mono text-base">{readerTopic.formula}</p>
+              </section>
+            )}
+            {state.topicNotes[readerTopic.id]?.trim() && (
+              <section className={`mb-9 rounded-xl border p-5 ${readerTheme === 'dark' ? 'border-slate-700 bg-slate-900' : 'border-black/10 bg-black/[0.035]'}`}>
+                <div className="mb-2 text-xs font-bold uppercase tracking-[0.14em] opacity-60">Kişisel çalışma notun</div>
+                <p className="whitespace-pre-wrap font-serif">{state.topicNotes[readerTopic.id]}</p>
+              </section>
+            )}
+            <section className={`mt-12 border-t pt-8 ${readerTheme === 'dark' ? 'border-slate-700' : 'border-black/10'}`}>
+              <div className="mb-2 text-xs font-bold uppercase tracking-[0.14em] opacity-60">Mini değerlendirme</div>
+              <h3 className="font-display text-xl font-bold">Okuduğunu ne kadar öğrendin?</h3>
+              <p className="mb-5 mt-2 text-sm opacity-70">Konuya özel üç soru ile bilgini kontrol et. Sonuç öğrenme seviyene ve tekrar planına eklenir.</p>
+              {miniQuestions.length === 0 ? (
+                <div className={`rounded-xl border p-5 text-sm ${readerTheme === 'dark' ? 'border-slate-700' : 'border-black/10'}`}>
+                  Bu konu için henüz doğrudan etiketlenmiş mini test sorusu bulunmuyor.
+                  <button onClick={() => { setReaderTopicId(null); onStartTopicTest(readerTopic.track, readerTopic.subject, readerTopic.id, readerTopic.title); }} className="mt-3 block rounded-lg bg-blue-700 px-4 py-2 text-xs font-semibold text-white">Konu testini aç</button>
+                </div>
+              ) : (
+                <div className="space-y-5">
+                  {!miniStartedAt && !miniSubmitted && <button onClick={() => setMiniStartedAt(Date.now())} className="rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white">Mini testi başlat</button>}
+                  {miniStartedAt > 0 && miniQuestions.map((question, index) => (
+                    <div key={question.id} className={`rounded-xl border p-4 ${readerTheme === 'dark' ? 'border-slate-700 bg-slate-900/60' : 'border-black/10 bg-white/50'}`}>
+                      <div className="mb-3 text-xs font-bold opacity-60">Soru {index + 1} · {question.difficulty}</div>
+                      {question.passage && <p className="mb-3 whitespace-pre-line text-sm opacity-80">{question.passage}</p>}
+                      <p className="mb-4 font-semibold">{question.stem}</p>
+                      <div className="space-y-2">
+                        {question.options.map((option, optionIndex) => {
+                          const selected = miniAnswers[question.id] === optionIndex;
+                          const correct = question.correctIndex === optionIndex;
+                          const optionClass = miniSubmitted
+                            ? correct ? 'border-emerald-500 bg-emerald-50 text-emerald-950 dark:bg-emerald-950/40 dark:text-emerald-100' : selected ? 'border-rose-500 bg-rose-50 text-rose-950 dark:bg-rose-950/40 dark:text-rose-100' : ''
+                            : selected ? 'border-blue-600 bg-blue-50/70 dark:bg-blue-950/40' : '';
+                          return <button key={optionIndex} disabled={miniSubmitted} onClick={() => setMiniAnswers((answers) => ({ ...answers, [question.id]: optionIndex }))} className={`flex w-full items-start gap-3 rounded-lg border px-3 py-2.5 text-left text-sm transition-colors ${optionClass || (readerTheme === 'dark' ? 'border-slate-700 hover:bg-slate-800' : 'border-black/10 hover:bg-black/5')}`}><span className="font-mono font-bold">{String.fromCharCode(65 + optionIndex)}</span><span>{option}</span></button>;
+                        })}
+                      </div>
+                      {miniSubmitted && <p className="mt-3 rounded-lg bg-black/5 p-3 text-sm">{question.explanation}</p>}
+                    </div>
+                  ))}
+                  {miniStartedAt > 0 && !miniSubmitted && <button onClick={submitMiniAssessment} disabled={Object.keys(miniAnswers).length === 0} className="rounded-lg bg-blue-700 px-5 py-3 text-sm font-semibold text-white disabled:opacity-40">Değerlendirmeyi tamamla</button>}
+                  {miniSubmitted && <div className={`rounded-xl border p-5 ${readerTheme === 'dark' ? 'border-slate-700' : 'border-black/10'}`}><div className="text-lg font-bold">Sonuç: {miniQuestions.filter((question) => miniAnswers[question.id] === question.correctIndex).length} / {miniQuestions.length} doğru</div><p className="mt-1 text-sm opacity-70">Performansın konu öğrenme seviyene kaydedildi. Yanlışların tekrar kuyruğuna eklendi.</p></div>}
+                </div>
+              )}
+            </section>
+          </article>
+        </section>
+      )}
+
       {/* Topic List */}
       <div className="bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl divide-y divide-slate-100 dark:divide-slate-800">
         {filteredTopics.length === 0 ? (
@@ -215,6 +378,11 @@ export const TopicAtlas: React.FC<TopicAtlasProps> = ({
 
                 {isOpen && (
                   <div className="px-5 pb-5 sm:pl-14 space-y-4 nr-animate-in">
+                    <div className="flex justify-end border-t border-slate-100 pt-3 dark:border-slate-800">
+                      <button onClick={() => openReader(topic)} className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-800 transition-colors hover:bg-blue-100 dark:border-blue-900/60 dark:bg-blue-950/30 dark:text-blue-200 dark:hover:bg-blue-950/60">
+                        <Maximize2 className="h-3.5 w-3.5" /> Tam ekran okuma modu
+                      </button>
+                    </div>
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-2 border-t border-slate-100 dark:border-slate-800">
                       <div className="lg:col-span-7 space-y-3">
                         <div className="text-xs font-semibold text-slate-700 dark:text-slate-300">
