@@ -1,6 +1,7 @@
 import { QUESTION_BANK } from '../src/data/questions';
 
 const failures: string[] = [];
+if (QUESTION_BANK.length !== 50) failures.push(`Soru havuzu 50 soru olmalı; bulunan: ${QUESTION_BANK.length}.`);
 const seenIds = new Set<string>();
 const seenStems = new Map<string, string>();
 const validTracks = new Set(['YKS-TYT', 'YKS-AYT', 'LGS', 'KPSS']);
