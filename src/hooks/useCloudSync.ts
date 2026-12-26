@@ -82,6 +82,10 @@ export function useCloudSync(
     const client = supabase;
     const userId = user.id;
     const job = saveQueueRef.current.then(async () => {
+      const { data: authData, error: authError } = await client.auth.getUser();
+      if (authError || authData.user?.id !== userId) {
+        throw new Error('Oturum değişti; önceki hesaba ait veri yeni hesaba gönderilmedi.');
+      }
       const changeId = crypto.randomUUID();
       const save = async (expectedVersion: number, payload: AppState, resolves?: string) => {
         const { data, error } = await client.rpc('netrota_save_studio_state', {
@@ -185,13 +189,23 @@ export function useCloudSync(
       if (data?.app_state && isAppState(data.app_state)) {
         versionRef.current = Number(data.version ?? 1);
         const cloudState = normalizeAppState(data.app_state as AppState);
-        const mergedState = mergeAppStates(state, cloudState);
+        const localBelongsToAccount = !state.profile.email ||
+          state.profile.email.trim().toLowerCase() === (user.email ?? '').trim().toLowerCase();
+        const localState = localBelongsToAccount ? state : DEFAULT_APP_STATE;
+        const mergedState = mergeAppStates(localState, cloudState);
+        mergedState.profile.email = user.email ?? mergedState.profile.email;
         saveAppState(mergedState);
         setState(mergedState);
         setStatus('Bulut yedeği ve bu cihazdaki kayıtlar birleştirildi.');
       } else {
         versionRef.current = 0;
-        await persistSnapshot(state);
+        const localBelongsToAccount = !state.profile.email ||
+          state.profile.email.trim().toLowerCase() === (user.email ?? '').trim().toLowerCase();
+        const initialState = localBelongsToAccount ? state : DEFAULT_APP_STATE;
+        initialState.profile.email = user.email ?? initialState.profile.email;
+        saveAppState(initialState);
+        setState(initialState);
+        await persistSnapshot(initialState);
         setStatus('Bu hesap için ilk sürümlü bulut yedeği oluşturuldu.');
       }
       setReady(true);
