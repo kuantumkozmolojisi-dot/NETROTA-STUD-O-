@@ -28,6 +28,7 @@ export function useCloudSync(
   const [user, setUser] = useState<User | null>(null);
   const [ready, setReady] = useState(!isSupabaseConfigured);
   const [busy, setBusy] = useState(false);
+  const [passwordRecovery, setPasswordRecovery] = useState(false);
   const [status, setStatus] = useState(
     isSupabaseConfigured
       ? 'Yerel kayıt etkin. Bulut yedeği için hesabınıza giriş yapın.'
@@ -52,7 +53,8 @@ export function useCloudSync(
       if (!data.session) setReady(true);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);
       setUser(session?.user ?? null);
       if (session) {
         setReady(false);
@@ -147,11 +149,42 @@ export function useCloudSync(
     if (!supabase) throw new Error('Supabase yapılandırılmamış.');
     setBusy(true);
     try {
-      const { data, error } = await supabase.auth.signUp({ email, password });
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { emailRedirectTo: window.location.origin },
+      });
       if (error) throw error;
       if (!data.session) {
         setStatus('Kayıt oluşturuldu. E-posta doğrulaması istenirse gelen kutunuzu kontrol edin.');
       }
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
+  const resetPassword = useCallback(async (email: string) => {
+    if (!supabase) throw new Error('Supabase yapılandırılmamış.');
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin,
+      });
+      if (error) throw error;
+      setStatus('Parola yenileme bağlantısı e-posta adresinize gönderildiyse gelen kutunuzu kontrol edin.');
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
+  const updatePassword = useCallback(async (password: string) => {
+    if (!supabase) throw new Error('Supabase yapılandırılmamış.');
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) throw error;
+      setPasswordRecovery(false);
+      setStatus('Parolanız güvenli biçimde güncellendi.');
     } finally {
       setBusy(false);
     }
@@ -163,6 +196,7 @@ export function useCloudSync(
     try {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
+      setPasswordRecovery(false);
     } finally {
       setBusy(false);
     }
@@ -190,8 +224,11 @@ export function useCloudSync(
     user,
     status,
     busy,
+    passwordRecovery,
     signIn,
     signUp,
+    resetPassword,
+    updatePassword,
     signOut,
     syncNow,
   };
