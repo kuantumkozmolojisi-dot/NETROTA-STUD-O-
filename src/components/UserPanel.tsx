@@ -35,12 +35,14 @@ interface UserPanelProps {
   onResetState: () => void;
   cloudConfigured: boolean;
   cloudUser: { email?: string | null } | null;
+  cloudPasswordRecovery: boolean;
   cloudStatus: string;
   cloudBusy: boolean;
   onCloudSignIn: (email: string, password: string) => Promise<void>;
   onCloudSignUp: (email: string, password: string) => Promise<void>;
   onCloudSignOut: () => Promise<void>;
   onCloudPasswordReset: (email: string) => Promise<void>;
+  onCloudUpdatePassword: (password: string) => Promise<void>;
   onCloudSync: () => Promise<void>;
 }
 
@@ -53,12 +55,14 @@ export const UserPanel: React.FC<UserPanelProps> = ({
   onResetState,
   cloudConfigured,
   cloudUser,
+  cloudPasswordRecovery,
   cloudStatus,
   cloudBusy,
   onCloudSignIn,
   onCloudSignUp,
   onCloudSignOut,
   onCloudPasswordReset,
+  onCloudUpdatePassword,
   onCloudSync,
 }) => {
   const { profile, customQuestions } = state;
@@ -67,6 +71,8 @@ export const UserPanel: React.FC<UserPanelProps> = ({
   const [cloudEmail, setCloudEmail] = useState(profile.email);
   const [cloudPassword, setCloudPassword] = useState('');
   const [cloudFeedback, setCloudFeedback] = useState('');
+  const [newCloudPassword, setNewCloudPassword] = useState('');
+  const [confirmCloudPassword, setConfirmCloudPassword] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   // Custom Question form state
@@ -132,6 +138,21 @@ export const UserPanel: React.FC<UserPanelProps> = ({
       setCloudPassword('');
     } catch (error) {
       setCloudFeedback(error instanceof Error ? error.message : 'Kimlik doğrulama başarısız.');
+    }
+  };
+
+  const handleCloudUpdatePassword = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setCloudFeedback('');
+    try {
+      if (newCloudPassword.length < 8) throw new Error('Yeni parola en az 8 karakter olmalıdır.');
+      if (newCloudPassword !== confirmCloudPassword) throw new Error('Parola tekrarları eşleşmiyor.');
+      await onCloudUpdatePassword(newCloudPassword);
+      setNewCloudPassword('');
+      setConfirmCloudPassword('');
+      setCloudFeedback('Parolanız güncellendi.');
+    } catch (error) {
+      setCloudFeedback(error instanceof Error ? error.message : 'Parola güncellenemedi.');
     }
   };
 
@@ -677,16 +698,37 @@ export const UserPanel: React.FC<UserPanelProps> = ({
             {!cloudConfigured ? (
               <p className="text-sm text-amber-700 dark:text-amber-300">Supabase bağlantı ayarları bulunamadı. Yerel kayıt çalışmaya devam eder.</p>
             ) : cloudUser ? (
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <div className="text-sm font-medium text-slate-900 dark:text-white">{cloudUser.email || 'Supabase hesabı'}</div>
-                  <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">Hesap açık · otomatik eşitleme etkin</div>
+              cloudPasswordRecovery ? (
+                <form onSubmit={handleCloudUpdatePassword} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="sm:col-span-2">
+                    <div className="text-sm font-semibold text-slate-900 dark:text-white">Yeni parola belirleyin</div>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">E-posta bağlantısı doğrulandı. Hesabınız için yeni bir parola oluşturun.</p>
+                  </div>
+                  <label className="text-xs text-slate-600 dark:text-slate-300">
+                    Yeni parola
+                    <input type="password" required minLength={8} value={newCloudPassword} onChange={(event) => setNewCloudPassword(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-white" placeholder="En az 8 karakter" />
+                  </label>
+                  <label className="text-xs text-slate-600 dark:text-slate-300">
+                    Yeni parola (tekrar)
+                    <input type="password" required minLength={8} value={confirmCloudPassword} onChange={(event) => setConfirmCloudPassword(event.target.value)} className="mt-1 w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-sm text-slate-900 dark:text-white" placeholder="Parolayı yeniden yazın" />
+                  </label>
+                  <div className="sm:col-span-2 flex flex-wrap gap-2">
+                    <button type="submit" disabled={cloudBusy} className="px-4 py-2 text-xs font-medium rounded-lg bg-blue-700 text-white disabled:opacity-50">Parolayı güncelle</button>
+                    <button type="button" disabled={cloudBusy} onClick={handleCloudSignOut} className="px-4 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 disabled:opacity-50">İptal ve çıkış</button>
+                  </div>
+                </form>
+              ) : (
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div className="text-sm font-medium text-slate-900 dark:text-white">{cloudUser.email || 'Supabase hesabı'}</div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">Hesap açık · otomatik eşitleme etkin</div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" disabled={cloudBusy} onClick={handleCloudSync} className="px-3 py-2 text-xs font-medium rounded-lg bg-blue-700 text-white disabled:opacity-50">{cloudBusy ? 'İşleniyor…' : 'Şimdi eşitle'}</button>
+                    <button type="button" disabled={cloudBusy} onClick={handleCloudSignOut} className="px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 disabled:opacity-50">Çıkış yap</button>
+                  </div>
                 </div>
-                <div className="flex flex-wrap gap-2">
-                  <button type="button" disabled={cloudBusy} onClick={handleCloudSync} className="px-3 py-2 text-xs font-medium rounded-lg bg-blue-700 text-white disabled:opacity-50">{cloudBusy ? 'İşleniyor…' : 'Şimdi eşitle'}</button>
-                  <button type="button" disabled={cloudBusy} onClick={handleCloudSignOut} className="px-3 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 disabled:opacity-50">Çıkış yap</button>
-                </div>
-              </div>
+              )
             ) : (
               <form onSubmit={(event) => { event.preventDefault(); void handleCloudAuth('signin'); }} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <label className="text-xs text-slate-600 dark:text-slate-300">
