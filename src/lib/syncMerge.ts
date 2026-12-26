@@ -31,7 +31,7 @@ function mergeExamSession(local: PersistedExamSession | null, remote: PersistedE
     answers: { ...remote.answers, ...local.answers },
     flagged: { ...remote.flagged, ...local.flagged },
     questionDurations: Object.fromEntries(
-      new Set([...Object.keys(remote.questionDurations), ...Object.keys(local.questionDurations)]).values()
+      [...new Set([...Object.keys(remote.questionDurations), ...Object.keys(local.questionDurations)])]
         .map((id) => [id, Math.max(remote.questionDurations[id] ?? 0, local.questionDurations[id] ?? 0)]),
     ),
     secondsLeft: Math.min(local.secondsLeft, remote.secondsLeft),
