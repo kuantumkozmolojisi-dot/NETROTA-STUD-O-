@@ -5,6 +5,7 @@ import { EXAM_BLUEPRINTS, getBlueprintStatus } from '../src/data/examBlueprints'
 import { SUBJECTS, TOPICS } from '../src/data/topics';
 import { TOPIC_LESSONS } from '../src/data/topic-lessons';
 import { enrichQuestion } from '../src/data/question-quality';
+import { isQuestionPublishable, validateQuestionStructure } from '../src/data/question-integrity';
 
 const ALL_QUESTIONS = [...QUESTION_BANK, ...ADVANCED_QUESTIONS, ...EXPANDED_QUESTION_BANK].map(enrichQuestion);
 const failures: string[] = [];
@@ -20,6 +21,7 @@ const validTracks = new Set(['YKS-TYT', 'YKS-AYT', 'LGS', 'KPSS']);
 const validSubjects = new Set(SUBJECTS.map((subject) => subject.id));
 
 for (const question of ALL_QUESTIONS) {
+  for (const issue of validateQuestionStructure(question)) failures.push(`${question.id}: şema doğrulaması — ${issue.message}`);
   const label = question.id || '(id yok)';
   if (!question.id || seenIds.has(question.id)) failures.push(`${label}: soru kimliği boş veya tekrar ediyor.`);
   seenIds.add(question.id);
@@ -167,6 +169,8 @@ console.log(`Temel soru sayısı: ${QUESTION_BANK.length}`);
 console.log(`Yeni görsel/yorum sorusu: ${ADVANCED_QUESTIONS.length}`);
 console.log(`İlave konu sorusu: ${EXPANDED_QUESTION_BANK.length}`);
 console.log(`Toplam kontrol edilen kimlik: ${seenIds.size}`);
+console.log(`Akademik yayın koşullarını karşılayan soru: ${ALL_QUESTIONS.filter(isQuestionPublishable).length}`);
+console.log(`Bağımsız doğrulama beklediği için öğrenciye kapalı soru: ${ALL_QUESTIONS.filter((question) => !isQuestionPublishable(question)).length}`);
 console.log(`Kazanım etiketli: ${ALL_QUESTIONS.filter((question) => question.learningOutcomes?.length).length}`);
 console.log(`Görsel uyaranlı: ${ALL_QUESTIONS.filter((question) => question.visual).length}`);
 console.log(`Seçenek bazlı çözümü olan: ${ALL_QUESTIONS.filter((question) => question.optionExplanations?.length).length}`);
