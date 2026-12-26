@@ -532,7 +532,7 @@ export const QUESTION_BANK: Question[] = [
   {
     id: 'q-tyt-mat-7', track: 'YKS-TYT', subject: 'matematik', topicId: 'tyt-mat-2', topicLabel: 'Küme Problemleri', difficulty: 'Orta',
     passage: 'Bir okulun 120 öğrencisiyle yapılan ankette 68 öğrencinin e-kitap, 54 öğrencinin basılı kitap kullandığı görülmüştür. Her iki türü de kullanan öğrenci sayısı 22’dir.',
-    stem: 'Ankete katılan öğrencilerden hiçbirini bu iki grubun dışında bırakmayan bir sınıflandırma yapıldığına göre yalnızca e-kitap kullanan kaç öğrenci vardır?',
+    stem: 'Ankete göre yalnızca e-kitap kullanan kaç öğrenci vardır?',
     options: ['32','20','46','52','68'], correctIndex: 2,
     explanation: 'E-kitap kullanan 68 öğrencinin 22’si aynı zamanda basılı kitap da kullanır. Yalnızca e-kitap kullanan öğrenci sayısı 68 − 22 = 46’dır. Toplam öğrenci sayısı bu işlemde gerekli değildir.',
     optionExplanations: ['32, yalnızca basılı kitap kullananların sayısıdır: 54 − 22.','20, iki grubun hiçbirine girmeyen öğrenci sayısıdır: 120 − (68 + 54 − 22).','Doğru. E-kitap grubundan iki türü birlikte kullanan 22 kişi çıkarılır: 68 − 22 = 46.','52, verilen nicelikleri karşılayan bir tekli grup sayısı değildir.','68, yalnızca e-kitap kullananları değil, e-kitap kullanan herkesin toplamını gösterir.']
@@ -588,7 +588,7 @@ export const QUESTION_BANK: Question[] = [
   {
     id: 'q-ayt-edb-6', track: 'YKS-AYT', subject: 'edebiyat', topicId: 'ayt-edb-3', topicLabel: 'Cumhuriyet Dönemi Romanı', difficulty: 'Orta',
     passage: 'Çalıkuşu’nda Feride’nin Anadolu’daki öğretmenlik deneyimini, Yaprak Dökümü’nde bir ailenin toplumsal değişim karşısında çözülüşünü, Dudaktan Kalbe’de ise aşk ve hayal kırıklığını anlatan roman yazarı...',
-    stem: 'Aşağıdakilerden hangisidir?',
+    stem: 'Parçada sözü edilen roman yazarı aşağıdakilerden hangisidir?',
     options: ['Halit Ziya Uşaklıgil','Yakup Kadri Karaosmanoğlu','Reşat Nuri Güntekin','Peyami Safa','Memduh Şevket Esendal'], correctIndex: 2,
     explanation: 'Çalıkuşu, Yaprak Dökümü ve Dudaktan Kalbe Reşat Nuri Güntekin’in eserleridir.',
     optionExplanations: ['Halit Ziya’nın öne çıkan romanları Mai ve Siyah, Aşk-ı Memnu ve Kırık Hayatlar’dır.','Yakup Kadri; Yaban, Ankara ve Kiralık Konak gibi eserleriyle tanınır.','Doğru. Üç roman da Reşat Nuri Güntekin’e aittir.','Peyami Safa, Dokuzuncu Hariciye Koğuşu ve Matmazel Noraliya’nın Koltuğu gibi eserleriyle bilinir.','Memduh Şevket Esendal daha çok durum hikâyeciliğiyle anılır; bu üç roman ona ait değildir.']
