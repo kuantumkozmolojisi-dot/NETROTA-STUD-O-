@@ -25,7 +25,7 @@ export const EXPANDED_QUESTION_BANK: Question[] = [
   // TYT MATEMATİK
   q('q-tyt-mat-11', 'YKS-TYT', 'matematik', 'tyt-mat-2', 'Kesir Problemleri', 'Orta',
     'Bir işin önce ⅓’ü, sonra kalan kısmının ¼’ü tamamlanıyor. İşin tamamlanması için geriye kalan kısım, işin tamamının kaçta kaçıdır?',
-    ['1/4', '1/3', '1/2', '5/8', '2/3'], 3,
+    ['1/4', '1/3', '1/2', '5/8', '2/3'], 2,
     'İlk aşamada 1/3 biter ve 2/3 kalır. Kalanın 1/4’ü, toplam işin 1/6’sıdır. Toplam biten 1/3 + 1/6 = 1/2; geriye 1/2 kalır. Doğru seçenek C olmalıdır.',
   ),
   q('q-tyt-mat-12', 'YKS-TYT', 'matematik', 'tyt-mat-5', 'Olasılık ve Veri', 'Orta',
