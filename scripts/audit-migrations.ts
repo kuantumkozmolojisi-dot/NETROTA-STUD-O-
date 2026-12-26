@@ -18,9 +18,14 @@ for (let index = 0; index < names.length; index += 1) {
   const sql = migrations[index];
   assert.ok(!/\bTRUNCATE\b/i.test(sql), name + ': toplu veri silen TRUNCATE yasak.');
 
-  // Dollar-quoted PL/pgSQL bodies must use balanced $$ or $tag$ delimiters.
-  const withoutDollarQuotes = sql.replace(/\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$/g, '');
-  assert.ok(!withoutDollarQuotes.includes('$'), name + ': eşleşmeyen PostgreSQL dollar-quote sınırlayıcısı.');
+  // Dollar-quoted PL/pgSQL bodies must use balanced $ or $tag$ delimiters.
+  const dollarTags = [...sql.matchAll(/\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$/g)].map((match) => match[0]);
+  for (const tag of new Set(dollarTags)) {
+    assert.equal(dollarTags.filter((item) => item === tag).length % 2, 0,
+      name + ': eşleşmeyen PostgreSQL dollar-quote sınırlayıcısı ' + tag + '.');
+  }
+  assert.doesNotMatch(sql, /\bdo\s+\$(?!\$)/i, name + ': PL/pgSQL DO bloğunda hatalı tek dolar sınırlayıcısı.');
+  assert.doesNotMatch(sql, /\bend\s+\$(?!\$)\s*;/i, name + ': PL/pgSQL bloğu hatalı dolar sınırlayıcısıyla kapatılmış.');
 
   const droppedTables = [...sql.matchAll(/\bdrop\s+table(?:\s+if\s+exists)?\s+public\.([a-z0-9_]+)/gi)].map((m) => m[1]);
   if (droppedTables.length) {
