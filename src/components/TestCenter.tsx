@@ -50,6 +50,15 @@ interface TestCenterProps {
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
+function shuffleItems<T>(items: T[]): T[] {
+  const shuffled = [...items];
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+  }
+  return shuffled;
+}
+
 function formatTimer(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));
   const m = Math.floor(s / 60);
@@ -131,7 +140,11 @@ export const TestCenter: React.FC<TestCenterProps> = ({
       }
       chosen = subjectPicks.flat().sort(() => Math.random() - 0.5);
     } else {
-      chosen = [...source].sort(() => Math.random() - 0.5).slice(0, preset.questionCount);
+      if (source.length < preset.questionCount) {
+        setBuilderError(`Bu deneme ${preset.questionCount} soru gerektiriyor; havuzda yalnızca ${source.length} uygun soru var.`);
+        return;
+      }
+      chosen = shuffleItems(source).slice(0, preset.questionCount);
     }
     if (chosen.length === 0) {
       setBuilderError('Bu test için uygun soru bulunamadı.');
@@ -160,7 +173,11 @@ export const TestCenter: React.FC<TestCenterProps> = ({
       setBuilderError('Seçilen filtrelerde soru bulunamadı. Farklı ders veya zorluk deneyin.');
       return;
     }
-    const shuffled = [...pool].sort(() => Math.random() - 0.5).slice(0, customCount);
+    if (pool.length < customCount) {
+      setBuilderError(`Bu filtrelerde ${customCount} soru isteniyor ancak yalnızca ${pool.length} soru var. Daha az soru seçin veya filtreleri genişletin.`);
+      return;
+    }
+    const shuffled = shuffleItems(pool).slice(0, customCount);
     const subjLabel = customSubject === 'karma' ? 'Karma' : SUBJECT_MAP[customSubject].label;
     startSession({
       title: `${customTrack} ${subjLabel} Özel Test`,
@@ -194,8 +211,9 @@ export const TestCenter: React.FC<TestCenterProps> = ({
     });
 
     const net = calcNet(correct, wrong, activeSession.track);
-    const accuracy = activeSession.questions.length > 0
-      ? Math.round((correct / activeSession.questions.length) * 100)
+    const attemptedCount = correct + wrong;
+    const accuracy = attemptedCount > 0
+      ? Math.round((correct / attemptedCount) * 100)
       : 0;
 
     const result: CompletedTest = {
