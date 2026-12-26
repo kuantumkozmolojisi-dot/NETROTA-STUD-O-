@@ -20,6 +20,7 @@ import type {
   WatermarkStyle,
 } from '../types';
 import { EXAM_TRACK_INFO, SUBJECT_MAP, SUBJECTS } from '../data/topics';
+import { validateAndMigrateBackup, validateQuestionStructure } from '../data/question-integrity';
 import { AvatarDisplay } from './BrandMark';
 import { NetRotaCornerSeal, NetRotaWatermark } from './NetRotaWatermark';
 import studentAvatar from '../assets/images/netrota_student_avatar_1797769861274.jpg';
@@ -244,7 +245,12 @@ export const UserPanel: React.FC<UserPanelProps> = ({
   };
 
   const handleExportJSON = () => {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const integrityIssues = state.customQuestions.flatMap((question, index) => validateQuestionStructure(question, `customQuestions[${index}]`));
+    if (integrityIssues.length) {
+      showToast(`Yedek dışa aktarılamadı: ${integrityIssues.length} veri bütünlüğü sorunu var.`);
+      return;
+    }
+    const blob = new Blob([JSON.stringify({ ...state, backupVersion: 2 }, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -257,15 +263,24 @@ export const UserPanel: React.FC<UserPanelProps> = ({
   const handleImportJSON = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > 10 * 1024 * 1024) { showToast('Yedek dosyası 10 MB sınırını aşıyor.'); e.target.value = ''; return; }
     const reader = new FileReader();
+    reader.onerror = () => showToast('Yedek dosyası okunamadı.');
     reader.onload = () => {
       try {
-        const parsed = JSON.parse(String(reader.result)) as AppState;
-        if (parsed && parsed.profile && parsed.topicProgress) {
-          onImportState(parsed);
-          showToast('Yedek dosyası başarıyla yüklendi.');
+        if (file.size > 10 * 1024 * 1024) {
+          showToast('Yedek dosyası 10 MB sınırını aşıyor.');
+          return;
+        }
+        const parsed: unknown = JSON.parse(String(reader.result));
+        const reservedIds = new Set(allQuestions.filter((question) => !question.isCustom).map((question) => question.id));
+        const validation = validateAndMigrateBackup(parsed, state, reservedIds);
+        if (validation.ok && validation.state) {
+          onImportState(validation.state);
+          showToast('Yedek doğrulandı ve güvenli biçimde yüklendi. İçe aktarılan özel sorular yeniden inceleme bekliyor.');
         } else {
-          showToast('Geçersiz yedek dosyası formatı.');
+          const firstIssue = validation.issues[0];
+          showToast(`Yedek reddedildi: ${firstIssue?.path ?? 'veri'} — ${firstIssue?.message ?? 'geçersiz veri'}`);
         }
       } catch {
         showToast('Dosya okunamadı. Lütfen geçerli bir JSON dosyası seçin.');
