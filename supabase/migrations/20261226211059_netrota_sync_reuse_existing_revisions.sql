@@ -43,14 +43,17 @@ grant execute on function public.netrota_sync_history() to authenticated;
 drop function if exists public.netrota_sync_apply(uuid,bigint,jsonb,text);
 drop function if exists private.netrota_sync_apply_internal(uuid,bigint,jsonb,text);
 
--- The newly introduced duplicate history table is removed only while empty.
--- If it ever contains data, abort rather than discard it.
-do $$
+-- Consolidate any rows from the short-lived duplicate history table into the
+-- canonical revision log before dropping it. ON CONFLICT keeps existing revisions.
+do $
 begin
   if to_regclass('public.netrota_sync_history') is not null then
-    if exists (select 1 from public.netrota_sync_history limit 1) then
-      raise exception 'Duplicate sync history contains data; preserve and migrate it before removal.';
-    end if;
+    insert into public.netrota_studio_state_revisions(
+      user_id,version,change_id,device_id,app_state,created_at
+    )
+    select user_id,version,change_id,device_id,state,created_at
+    from public.netrota_sync_history
+    on conflict do nothing;
     drop table public.netrota_sync_history;
   end if;
-end $$;
+end $;
