@@ -26,6 +26,7 @@ for (const question of QUESTION_BANK) {
   }
   if (!question.topicLabel?.trim()) failures.push(`${label}: konu etiketi eksik.`);
   if (!question.stem?.trim()) failures.push(`${label}: soru kökü boş.`);
+  if (/Bu parçada|Bu parçadan|Parçada sözü edilen/.test(question.stem) && !question.passage?.trim()) failures.push(`${label}: paragraf sorusunda bağlam metni eksik.`);
   if (!question.explanation?.trim()) failures.push(`${label}: çözüm açıklaması boş.`);
   if (!Array.isArray(question.options) || ![4, 5].includes(question.options.length)) {
     failures.push(`${label}: seçenek sayısı 4 veya 5 olmalı.`);
