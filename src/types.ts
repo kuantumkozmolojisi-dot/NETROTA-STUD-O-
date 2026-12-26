@@ -124,6 +124,7 @@ export interface CompletedTest {
   accuracy: number;
   questionIds: string[];
   answers: Record<string, number | undefined>;
+  correctAnswers?: Record<string, number>;
 }
 
 export interface MockSubjectScore {
