@@ -126,7 +126,7 @@ export const QUESTION_BANK: Question[] = [
       'Toplantıda önemli kararlar alındı.',
       'Kütüphane de sessizce ders çalışan öğrenciler vardı.',
       'Yeni kitapları çantama koydum, evde unutmayayım.',
-      'Deneme analizi yapmak netleri hızla artırır da.',
+      'Deneme analizi de çalışma planının bir parçasıdır.',
     ],
     correctIndex: 2,
     explanation: '"Kütüphane de" ifadesindeki "de" bulunma hâl ekidir ve bitişik yazılmalıdır ("Kütüphanede"). Cümleden çıkarıldığında anlam bozulur.',
@@ -194,7 +194,7 @@ export const QUESTION_BANK: Question[] = [
     topicId: 'tyt-fiz-1',
     topicLabel: 'Hareket Grafikleri',
     difficulty: 'Orta',
-    stem: 'Hız-zaman grafiğinin altında kalan alan aşağıdakilerden hangisini verir?',
+    stem: 'Bir boyutta hareket eden cismin işaretli hız-zaman grafiğinde zaman ekseni ile grafik arasında kalan cebirsel alan aşağıdakilerden hangisini verir?',
     options: ['İvme', 'Yer değiştirme', 'Net kuvvet', 'Ağırlık', 'Güç'],
     correctIndex: 1,
     explanation: 'Hız-zaman (v-t) grafiğinde eğim ivmeyi, eksen ile grafik arasında kalan alan ise yer değiştirmeyi (Δx) verir.',
@@ -497,6 +497,118 @@ export const QUESTION_BANK: Question[] = [
     options: ['60', '80', '100', '120', '150'],
     correctIndex: 2,
     explanation: '3k + 4k + 5k = 12k = 240 ⇒ k = 20. En büyük pay 5k = 5 × 20 = 100 TL’dir.',
+  },
+  {
+    id: 'q-tyt-tr-6', track: 'YKS-TYT', subject: 'turkce', topicId: 'tyt-tr-2', topicLabel: 'Paragrafta Çıkarım', difficulty: 'Zor',
+    passage: 'Bir kentin eski yapıları yalnızca geçmişte nasıl yaşandığını göstermez; bugün hangi değerleri korumayı seçtiğini de anlatır. Bu nedenle koruma çalışması, yapıyı ilk günkü hâline döndürmekten ibaret değildir. Yapının geçirdiği değişimleri görünür kılmak, yeni kullanımını çevresiyle uyumlu tasarlamak ve onu kentlinin gündelik yaşamına katmak gerekir.',
+    stem: 'Bu parçadan hareketle aşağıdakilerden hangisine ulaşılabilir?',
+    options: ['Tarihî yapıların tamamı özgün işleviyle kullanılmalıdır.','Bir yapının korunması, değişim izlerini silmekten çok onları bilinçli biçimde yaşatmayı gerektirir.','Kent belleği yalnızca anıtsal yapılardan oluşur.','Yeni kullanım verilen tarihî yapılar kısa sürede değerini kaybeder.','Koruma çalışmalarında çevrede yaşayanların ihtiyaçları dikkate alınmamalıdır.'],
+    correctIndex: 1, explanation: 'Parça, korumayı yapıyı dondurmak ya da bütün değişimleri silmek olarak tanımlamıyor. Geçmiş katmanlarının görünür kalmasını ve yapının bugünkü kent yaşamına uyumlu biçimde katılmasını savunuyor.',
+    optionExplanations: ['Metin özgün işlevin mutlaka sürmesini istemiyor; yeni bir kullanımın mümkün olduğunu açıkça belirtiyor.','Doğru. Değişim izlerini görünür tutmak ve yapıyı bugünkü yaşama katmak parçanın ana düşüncesidir.','Kent belleği yalnızca anıtsal yapılarla sınırlandırılmıyor; böyle bir daraltma yok.','Yeni kullanımın değer kaybettirdiği söylenmiyor; tam tersine uyumlu kullanım öneriliyor.','Çevreyle uyum ve gündelik yaşama katılma vurgusu, kullanıcı ihtiyaçlarının dikkate alınmasını gerektirir.']
+  },
+  {
+    id: 'q-tyt-tr-7', track: 'YKS-TYT', subject: 'turkce', topicId: 'tyt-tr-2', topicLabel: 'Yazarın Tutumu', difficulty: 'Zor',
+    passage: 'Bir araştırmanın çok sayıda veri içermesi, tek başına güçlü olduğu anlamına gelmez. Verinin hangi yöntemle toplandığı, hangi grubu temsil ettiği ve hangi soruya cevap vermek için kullanıldığı açıklanmadığında rakamlar ikna edici görünse de sağlam bir sonuca götürmeyebilir.',
+    stem: 'Bu parçada yazarın araştırmalardaki sayısal verilere yaklaşımı aşağıdakilerden hangisidir?',
+    options: ['Veri sayısı arttıkça araştırmanın güvenilirliği kendiliğinden artar.','Sayısal veriler, yöntem ve kapsam açıklanmadığında yanıltıcı bir kesinlik oluşturabilir.','Nitel gözlemler bilimsel çalışmalarda hiçbir biçimde kullanılmamalıdır.','Araştırma sonuçları yalnızca örneklem büyüklüğüne göre değerlendirilmelidir.','Rakamlarla desteklenen her iddia nesnel kabul edilmelidir.'],
+    correctIndex: 1, explanation: 'Yazar, veriyi reddetmiyor; verinin yöntemi, temsil ettiği grup ve araştırma sorusuyla ilişkisi açıklanmadığında rakamların tek başına yeterli olmayacağını söylüyor.',
+    optionExplanations: ['Parça veri sayısının tek başına yeterli olmadığını özellikle vurgular.','Doğru. Yöntem, temsil gücü ve araştırma sorusu açıklanmadığında sayılar sahte bir ikna gücü yaratabilir.','Nitel gözlemler hakkında herhangi bir dışlayıcı ifade bulunmuyor.','Örneklem büyüklüğü tek ölçüt değildir; yöntem ve kapsam da değerlendirilmelidir.','Yazar, rakamların otomatik olarak nesnellik sağlamadığını anlatır.']
+  },
+  {
+    id: 'q-tyt-tr-8', track: 'YKS-TYT', subject: 'turkce', topicId: 'tyt-tr-2', topicLabel: 'Paragrafın Yapısı', difficulty: 'Orta',
+    passage: 'I. Bu nedenle bir not arşivinin işe yaraması, yalnızca çok sayıda not biriktirmesine bağlı değildir. II. Okuma sırasında alınan kısa notlar, zamanla kişinin düşünme biçimini görünür kılan bir haritaya dönüşebilir. III. Notların konu ve anahtar kavramlarla ilişkilendirilmesi, aranan bilgiye yeniden ulaşmayı kolaylaştırır. IV. Aksi durumda arşiv, içinden çıkılması güç bir belge yığınına dönüşür.',
+    stem: 'Bu parçanın anlamlı bir bütün oluşturması için numaralanmış cümlelerin sıralaması aşağıdakilerden hangisi olmalıdır?',
+    options: ['II - I - III - IV','I - II - IV - III','III - II - I - IV','II - III - I - IV','IV - I - II - III'],
+    correctIndex: 0, explanation: 'II. cümle notların işlevini tanıtır. I. cümledeki “Bu nedenle” bu düşünceden sonuç çıkarır. III. cümle işe yarar arşivin nasıl düzenleneceğini açıklar; IV. cümledeki “Aksi durumda” ise bu düzen kurulmadığında ortaya çıkacak sonucu verir.',
+    optionExplanations: ['Doğru. Tanıtım → sonuç/ana yargı → çözüm yolu → karşıt durum sırası hem bağlaçları hem anlam akışını karşılar.','I. cümledeki “Bu nedenle” kendisinden önce bir gerekçe ister; başlangıçta kullanılamaz.','III. cümle düzenleme yöntemini, not arşivinin ne olduğundan önce verir; II. cümleyle kurulacak akış bozulur.','II-III-I sıralaması, I. cümledeki “Bu nedenle”nin gerekçesini sonradan verir.','IV. cümledeki “Aksi durumda” daha önce açıklanmış bir koşula gönderme yapar; ilk sırada olamaz.']
+  },
+  {
+    id: 'q-tyt-tr-9', track: 'YKS-TYT', subject: 'turkce', topicId: 'tyt-tr-2', topicLabel: 'Bilgi ve Yorum', difficulty: 'Zor',
+    passage: 'Bir müze, ziyaretçi sayısını artırmak amacıyla akşam saatlerinde ücretsiz giriş uygulamasına geçmiştir. İlk ayın sonunda ziyaretçi sayısı yüzde 18 artmış; ancak ölçüm yalnızca turnikeden geçen kişi sayısına dayanmıştır. Ziyaretçilerin müzede ne kadar kaldığına veya sergileri ne ölçüde incelediğine ilişkin veri toplanmamıştır.',
+    stem: 'Bu bilgilere dayanarak aşağıdaki yargılardan hangisi kesin olarak söylenebilir?',
+    options: ['Ücretsiz giriş, ziyaretçilerin sergilere ayırdığı süreyi artırmıştır.','Müzenin eğitimsel etkisi ilk ayda yükselmiştir.','Uygulama sonrasında ölçülen ziyaretçi sayısı önceki döneme göre artmıştır.','Ziyaretçilerin çoğu ücretsiz saatlerde gelmiştir.','Müze gelirleri ziyaretçi artışıyla aynı oranda yükselmiştir.'],
+    correctIndex: 2, explanation: 'Verilen tek ölçüm turnikeden geçen kişi sayısıdır ve bu sayının yüzde 18 arttığı açıkça belirtilmiştir. Ziyaret süresi, öğrenme etkisi, ücretsiz saatlerin payı ve gelir hakkında veri yoktur.',
+    optionExplanations: ['Müzede geçirilen süre ölçülmediği için bu sonuç çıkarılamaz.','Eğitimsel etkiyi ölçen bir veri sunulmamıştır.','Doğru. Turnike kayıtlarına göre ilk ayın ziyaretçi sayısı yüzde 18 artmıştır.','Ücretsiz saatleri tercih edenlerin oranı belirtilmemiştir.','Gelir bilgisi verilmediği gibi ücretsiz giriş gelirleri azaltmış da olabilir.']
+  },
+  {
+    id: 'q-tyt-mat-7', track: 'YKS-TYT', subject: 'matematik', topicId: 'tyt-mat-2', topicLabel: 'Küme Problemleri', difficulty: 'Orta',
+    passage: 'Bir okulun 120 öğrencisiyle yapılan ankette 68 öğrencinin e-kitap, 54 öğrencinin basılı kitap kullandığı görülmüştür. Her iki türü de kullanan öğrenci sayısı 22’dir.',
+    stem: 'Ankete katılan öğrencilerden hiçbirini bu iki grubun dışında bırakmayan bir sınıflandırma yapıldığına göre yalnızca e-kitap kullanan kaç öğrenci vardır?',
+    options: ['32','40','46','52','68'], correctIndex: 2,
+    explanation: 'E-kitap kullanan 68 öğrencinin 22’si aynı zamanda basılı kitap da kullanır. Yalnızca e-kitap kullanan öğrenci sayısı 68 − 22 = 46’dır. Toplam öğrenci sayısı bu işlemde gerekli değildir.',
+    optionExplanations: ['32, yalnızca basılı kitap kullananların sayısıdır: 54 − 22.','40, iki grubun birleşiminden kalan öğrenci sayısıdır: 120 − (68 + 54 − 22).','Doğru. E-kitap grubundan iki türü birlikte kullanan 22 kişi çıkarılır: 68 − 22 = 46.','52, verilen nicelikleri karşılayan bir tekli grup sayısı değildir.','68, yalnızca e-kitap kullananları değil, e-kitap kullanan herkesin toplamını gösterir.']
+  },
+  {
+    id: 'q-tyt-mat-8', track: 'YKS-TYT', subject: 'matematik', topicId: 'tyt-mat-2', topicLabel: 'Doğrusal Değişim', difficulty: 'Orta',
+    passage: 'Bir su deposunda başlangıçta 120 litre su vardır. İlk 8 dakika boyunca depoya dakikada 12 litre su girerken dakikada 5 litre su çıkmaktadır. Sonraki 6 dakikada giriş hızı aynı kalmış, çıkış hızı dakikada 4 litreye düşmüştür.',
+    stem: '14 dakikanın sonunda depodaki su miktarı kaç litredir?',
+    options: ['196','204','216','224','232'], correctIndex: 3,
+    explanation: 'İlk 8 dakikadaki net artış (12 − 5) × 8 = 56 litredir. Sonraki 6 dakikadaki net artış (12 − 4) × 6 = 48 litredir. Son miktar 120 + 56 + 48 = 224 litredir.',
+    optionExplanations: ['196 litre, ilk ya da ikinci aralıktaki net debinin hatalı hesaplanmasıyla bulunabilir.','204 litre, ilk aralıktaki net artışın yanlış alınmasıyla oluşur.','216 litre, iki aralıktan birinde süre veya net debi hatası içerir.','Doğru. İki aralıktaki net artışlar 56 ve 48 litredir; 120 + 56 + 48 = 224.','232 litre, ikinci aralıkta çıkış debisinin hesaba katılmadığı hatalı yaklaşıma yakındır.']
+  },
+  {
+    id: 'q-tyt-mat-9', track: 'YKS-TYT', subject: 'matematik', topicId: 'tyt-mat-2', topicLabel: 'Doğrusal İlişki', difficulty: 'Orta',
+    passage: 'Bir taksi işletmesi açılış ücreti olarak 32 TL, gidilen her kilometre için 14,50 TL almaktadır. Yolculuk boyunca başka bir ücret eklenmemektedir.',
+    stem: 'Bu taksiyle 5 kilometrelik bir yolculuğun ücreti kaç TL olur?',
+    options: ['72,50','92,00','104,50','112,50','145,00'], correctIndex: 2,
+    explanation: 'Ücret = açılış ücreti + kilometre başına ücret × yol. 32 + 14,50 × 5 = 32 + 72,50 = 104,50 TL.',
+    optionExplanations: ['72,50 TL yalnızca kilometre ücretidir; açılış ücreti eklenmemiştir.','92 TL, kilometre ücretinin 4 km için hesaplanmasına karşılık gelir; yol 5 km’dir.','Doğru. 32 + 5 × 14,50 = 104,50 TL.','112,50 TL, kilometre ücretinin yanlış çarpılması veya açılış ücretinin hatalı eklenmesiyle oluşabilir.','145 TL, 10 kilometreye ait kilometre ücretidir; verilen 5 km yolculuk değildir.']
+  },
+  {
+    id: 'q-tyt-mat-10', track: 'YKS-TYT', subject: 'matematik', topicId: 'tyt-mat-2', topicLabel: 'Yüzde Problemleri', difficulty: 'Orta',
+    passage: 'Bir okul kantini sabah satışında 240 sandviçin yüzde 35’ini satmıştır. Öğleden sonra sabah satışından sonra kalan sandviçlerin üçte biri satılmıştır.',
+    stem: 'Günün sonunda başlangıçtaki sandviçlerin yüzde kaçı kalmıştır?',
+    options: ['35','40','43⅓','45','50'], correctIndex: 2,
+    explanation: 'Sabah 240 × 0,35 = 84 sandviç satılır; 156 kalır. Öğleden sonra 156 ÷ 3 = 52 satılır ve 104 kalır. 104/240 × 100 = 43⅓%.',
+    optionExplanations: ['%35 sabah satılan orandır; gün sonunda kalan oran değildir.','%40, öğleden sonraki satışın başlangıç miktarına yanlış oranlanmasıyla bulunabilir.','Doğru. 104 sandviç kalır; 104/240 × 100 = %43⅓.','%45, iki satışın oranlarını toplarken taban miktarını karıştıran bir sonuçtur.','%50, toplam satışın 120 olduğu varsayımına dayanır; gerçek toplam satış 136’dır.']
+  },
+  {
+    id: 'q-ayt-edb-3', track: 'YKS-AYT', subject: 'edebiyat', topicId: 'ayt-edb-2', topicLabel: 'Servetifünun Romanı', difficulty: 'Orta',
+    passage: 'Bir roman yazarı; Mai ve Siyah’ta sanatçı hayalleri ile hayatın gerçekleri arasındaki çatışmayı, Aşk-ı Memnu’da yasak ilişki çevresinde gelişen aile dramını, Kırık Hayatlar’da ise aydın çevrelerin çözülüşünü işler.',
+    stem: 'Bu üç romanın ortak yazarı aşağıdakilerden hangisidir?',
+    options: ['Namık Kemal','Recaizade Mahmut Ekrem','Halit Ziya Uşaklıgil','Yakup Kadri Karaosmanoğlu','Reşat Nuri Güntekin'], correctIndex: 2,
+    explanation: 'Mai ve Siyah, Aşk-ı Memnu ve Kırık Hayatlar Halit Ziya Uşaklıgil’in romanlarıdır. Yazar, Servetifünun romanının öne çıkan isimlerindendir.',
+    optionExplanations: ['Namık Kemal, İntibah ve Cezmi gibi eserleriyle tanınır; verilen üç romanın yazarı değildir.','Recaizade Mahmut Ekrem’in Araba Sevdası romanı önemlidir; listedeki üç eser ona ait değildir.','Doğru. Üç roman da Halit Ziya Uşaklıgil tarafından yazılmıştır.','Yakup Kadri’nin Yaban, Kiralık Konak ve Ankara gibi romanları vardır.','Reşat Nuri’nin Çalıkuşu ve Yaprak Dökümü gibi eserleri bulunur.']
+  },
+  {
+    id: 'q-ayt-edb-4', track: 'YKS-AYT', subject: 'edebiyat', topicId: 'ayt-edb-2', topicLabel: 'Millî Edebiyat Romanı', difficulty: 'Orta',
+    passage: 'Bir yazar, Kiralık Konak’ta kuşaklar arasındaki değer çatışmasını; Yaban’da aydın ile köylü arasındaki uzaklığı; Ankara’da ise Cumhuriyet’in farklı dönemlerdeki toplumsal dönüşümünü ele alır.',
+    stem: 'Parçada sözü edilen yazar aşağıdakilerden hangisidir?',
+    options: ['Refik Halit Karay','Yakup Kadri Karaosmanoğlu','Halide Edip Adıvar','Reşat Nuri Güntekin','Peyami Safa'], correctIndex: 1,
+    explanation: 'Kiralık Konak, Yaban ve Ankara Yakup Kadri Karaosmanoğlu’nun romanlarıdır. Üç eser farklı toplumsal dönem ve çatışmaları yansıtır.',
+    optionExplanations: ['Refik Halit Karay, Memleket Hikâyeleri ve Gurbet Hikâyeleri ile tanınır.','Doğru. Parçada sayılan üç roman da Yakup Kadri Karaosmanoğlu’na aittir.','Halide Edip’in Ateşten Gömlek ve Sinekli Bakkal gibi romanları vardır.','Reşat Nuri; Çalıkuşu, Yaprak Dökümü ve Acımak ile tanınır.','Peyami Safa’nın Dokuzuncu Hariciye Koğuşu ve Fatih-Harbiye gibi eserleri bulunur.']
+  },
+  {
+    id: 'q-ayt-edb-5', track: 'YKS-AYT', subject: 'edebiyat', topicId: 'ayt-edb-1', topicLabel: 'İslamiyet Etkisindeki İlk Eserler', difficulty: 'Orta',
+    passage: 'Türk edebiyatının İslamiyet etkisindeki ilk ürünlerinden olan bu eser, hükümdara devlet yönetimi ve ahlak konusunda öğütler verir. Mesnevi nazım biçimiyle yazılmış, aruz ölçüsü kullanılmıştır.',
+    stem: 'Özellikleri verilen eserin yazarı aşağıdakilerden hangisidir?',
+    options: ['Kaşgarlı Mahmut','Edip Ahmet Yükneki','Ahmet Yesevi','Yusuf Has Hacip','Ali Şir Nevai'], correctIndex: 3,
+    explanation: 'Kutadgu Bilig, 11. yüzyılda Yusuf Has Hacip tarafından yazılmıştır. Siyasetname niteliğindeki eser hükümdara ve devlet yönetimine ilişkin öğütler içerir.',
+    optionExplanations: ['Kaşgarlı Mahmut, Türkçenin söz varlığını tanıtan Divânu Lügâti’t-Türk’ü yazmıştır.','Edip Ahmet Yükneki’nin eseri Atabetü’l-Hakayık’tır.','Ahmet Yesevi, hikmetleriyle tanınır; Divan-ı Hikmet ona atfedilir.','Doğru. Kutadgu Bilig’in yazarı Yusuf Has Hacip’tir.','Ali Şir Nevai, Çağatay Türkçesi ve Muhakemetü’l-Lügateyn ile ilişkilidir.']
+  },
+  {
+    id: 'q-ayt-edb-6', track: 'YKS-AYT', subject: 'edebiyat', topicId: 'ayt-edb-2', topicLabel: 'Cumhuriyet Dönemi Romanı', difficulty: 'Orta',
+    passage: 'Çalıkuşu’nda Feride’nin Anadolu’daki öğretmenlik deneyimini, Yaprak Dökümü’nde bir ailenin toplumsal değişim karşısında çözülüşünü, Dudaktan Kalbe’de ise aşk ve hayal kırıklığını anlatan roman yazarı...',
+    stem: 'Aşağıdakilerden hangisidir?',
+    options: ['Halit Ziya Uşaklıgil','Yakup Kadri Karaosmanoğlu','Reşat Nuri Güntekin','Peyami Safa','Memduh Şevket Esendal'], correctIndex: 2,
+    explanation: 'Çalıkuşu, Yaprak Dökümü ve Dudaktan Kalbe Reşat Nuri Güntekin’in eserleridir.',
+    optionExplanations: ['Halit Ziya’nın öne çıkan romanları Mai ve Siyah, Aşk-ı Memnu ve Kırık Hayatlar’dır.','Yakup Kadri; Yaban, Ankara ve Kiralık Konak gibi eserleriyle tanınır.','Doğru. Üç roman da Reşat Nuri Güntekin’e aittir.','Peyami Safa, Dokuzuncu Hariciye Koğuşu ve Matmazel Noraliya’nın Koltuğu gibi eserleriyle bilinir.','Memduh Şevket Esendal daha çok durum hikâyeciliğiyle anılır; bu üç roman ona ait değildir.']
+  },
+  {
+    id: 'q-tyt-fiz-5', track: 'YKS-TYT', subject: 'fizik', topicId: 'tyt-fiz-1', topicLabel: 'Hâl Değişimi ve Isı', difficulty: 'Orta',
+    passage: 'Saf bir katı madde, sabit basınç altında ısıtılırken sıcaklığının zamana göre değişimi ölçülüyor. Ölçümün bir bölümünde madde ısı almaya devam ettiği hâlde sıcaklık bir süre sabit kalıyor.',
+    stem: 'Bu gözlem, maddenin hangi süreçte bulunduğunu en güçlü biçimde gösterir?',
+    options: ['Katının sıcaklığının artarak tanecik hızının yükseldiği süreçte','Erime sıcaklığında katı-sıvı hâl değişimi gerçekleşirken','Sıvının kaynama noktasının altında soğuduğu süreçte','Gazın genleşerek çevreye ısı verdiği süreçte','Maddenin ısı alışverişi olmadan sıcaklığını koruduğu süreçte'], correctIndex: 1,
+    explanation: 'Saf maddelerde sabit basınçta hâl değişimi sürerken alınan enerji sıcaklığı artırmak yerine tanecikler arası etkileşimleri değiştirmeye harcanır. Katıdan sıvıya geçişte bu sıcaklık sabitliği erime sıcaklığında görülür.',
+    optionExplanations: ['Katı tek fazda ısıtılırken sıcaklık artar; sabit sıcaklık gözlemiyle uyuşmaz.','Doğru. Isı alınmasına rağmen sıcaklık sabitse ve madde katıdan sıvıya geçiyorsa erime gerçekleşmektedir.','Soğuma sırasında madde ısı almaz; ayrıca verilen durum ısıtma sürecidir.','Gazın genleşmesi ve çevreye ısı vermesi anlatılan katı örneğiyle örtüşmez.','Madde ısı almaya devam ettiği için ısı alışverişi yok değildir.']
+  },
+  {
+    id: 'q-tyt-biy-3', track: 'YKS-TYT', subject: 'biyoloji', topicId: 'tyt-biy-1', topicLabel: 'Enzim Etkinliği', difficulty: 'Zor',
+    passage: 'Aynı sıcaklık ve pH koşullarında iki deney tüpüne eşit miktarda substrat konuluyor. İkinci tüpteki enzim miktarı birinci tüpün iki katına çıkarılıyor. Başlangıçta substratın enzimlere göre bol olduğu kabul ediliyor.',
+    stem: 'Bu düzenekte başlangıç tepkime hızına ilişkin en uygun beklenti aşağıdakilerden hangisidir?',
+    options: ['İkinci tüpte hız yaklaşık iki katına çıkar; çünkü yeterli substrat varken aktif merkez sayısı artmıştır.','İkinci tüpte hız yarıya iner; çünkü enzimler birbirlerinin etkinliğini azaltır.','Her iki tüpte de hız kesinlikle aynı kalır; çünkü substrat miktarı eşittir.','İkinci tüpte tepkime durur; çünkü enzim miktarının artması dengeyi bozar.','İkinci tüpte yalnızca ürün miktarı azalır, başlangıç hızı değişmez.'], correctIndex: 0,
+    explanation: 'Substratın bol ve diğer koşulların aynı olduğu başlangıç bölgesinde enzim miktarının artırılması toplam aktif merkez sayısını artırır. Bu nedenle başlangıç hızı yaklaşık iki katına çıkabilir; hızın tam iki kat olması ideal koşul varsayımına dayanır.',
+    optionExplanations: ['Doğru. Substrat sınırlayıcı değilken enzim miktarını iki katına çıkarmak etkin aktif merkez sayısını artırır.','Enzimlerin verilen koşullarda birbirini baskıladığına ilişkin veri yoktur; beklenen yön tersidir.','Substratın eşit olması tek başına hızı sabitlemez; enzim derişimi de başlangıç hızını etkiler.','Enzim miktarını artırmak tepkimeyi durdurmaz ve dengeyi bu biçimde bozmaz.','Enzim miktarı başlangıç hızını etkiler; yalnızca son ürün miktarıyla sınırlı bir değişim beklenmez.']
   },
 ];
 
