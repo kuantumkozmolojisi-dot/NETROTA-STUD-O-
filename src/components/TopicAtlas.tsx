@@ -59,7 +59,7 @@ export const TopicAtlas: React.FC<TopicAtlasProps> = ({
   );
   const miniQuestions = useMemo(
     () => readerTopic
-      ? allQuestions.filter((question) => question.track === readerTopic.track && question.subject === readerTopic.subject && (question.topicId === readerTopic.id || question.topicLabel.trim().toLocaleLowerCase('tr-TR') === readerTopic.title.trim().toLocaleLowerCase('tr-TR'))).slice(0, 3)
+      ? allQuestions.filter((question) => question.reviewStatus === 'approved' && question.track === readerTopic.track && question.subject === readerTopic.subject && (question.topicId === readerTopic.id || question.topicLabel.trim().toLocaleLowerCase('tr-TR') === readerTopic.title.trim().toLocaleLowerCase('tr-TR'))).slice(0, 3)
       : [],
     [readerTopic, allQuestions],
   );
