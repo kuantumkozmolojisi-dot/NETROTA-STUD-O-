@@ -38,6 +38,7 @@ export const DEFAULT_APP_STATE: AppState = {
   errorBook: [],
   studyBlocks: [],
   activeExamSession: null,
+  activeExamSessionClearedAt: null,
 };
 
 export const STORAGE_KEY = 'netrota_studio_state_v1';
@@ -80,6 +81,7 @@ export function loadAppState(): AppState {
       errorBook,
       studyBlocks: Array.isArray(parsed.studyBlocks) ? parsed.studyBlocks : DEFAULT_APP_STATE.studyBlocks,
       activeExamSession: parsed.activeExamSession && typeof parsed.activeExamSession === 'object' ? parsed.activeExamSession : null,
+      activeExamSessionClearedAt: typeof parsed.activeExamSessionClearedAt === 'string' ? parsed.activeExamSessionClearedAt : null,
     };
   } catch {
     return DEFAULT_APP_STATE;
