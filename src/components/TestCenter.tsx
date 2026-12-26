@@ -89,6 +89,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
   const [flagged, setFlagged] = useState<Record<string, boolean>>({});
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [questionDurations, setQuestionDurations] = useState<Record<string, number>>({});
   const [paused, setPaused] = useState(false);
   const [finishedResult, setFinishedResult] = useState<CompletedTest | null>(null);
   const [builderError, setBuilderError] = useState('');
@@ -108,6 +109,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
     setFlagged({});
     setSecondsLeft(session.durationMinutes * 60);
     setElapsedSeconds(0);
+    setQuestionDurations({});
     setPaused(false);
     setFinishedResult(null);
     setShowPrintPreview(false);
