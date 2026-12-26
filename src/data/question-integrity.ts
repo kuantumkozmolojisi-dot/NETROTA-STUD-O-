@@ -2,7 +2,7 @@ import type { AppState, Question } from '../types';
 import { SUBJECTS, TOPICS } from './topics';
 
 const TRACKS = new Set(['YKS-TYT', 'YKS-AYT', 'LGS', 'KPSS']);
-const SUBJECT_IDS = new Set(SUBJECTS.map((subject) => subject.id));
+const SUBJECT_IDS = new Set<string>(SUBJECTS.map((subject) => subject.id));
 const TOPIC_BY_ID = new Map(TOPICS.map((topic) => [topic.id, topic] as const));
 const REVIEW_STATUSES = new Set(['pending', 'approved', 'rejected']);
 const VERIFICATION_STATUSES = new Set(['needs-review', 'author-checked', 'independently-verified']);
@@ -134,7 +134,7 @@ export function validateAndMigrateBackup(input: unknown, current: AppState, rese
   const questionReviews = isRecord(input.questionReviews) ? input.questionReviews : {};
   const safeReviews = Object.fromEntries(Object.entries(questionReviews).filter(([id, status]) =>
     !ids.has(id) && typeof status === 'string' && REVIEW_STATUSES.has(status)
-  ));
+  )) as AppState['questionReviews'];
   const state: AppState = {
     ...current,
     ...input,
