@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { createBackupText, parseBackupText } from '../data/backup';
 import {
   Download,
   Moon,
@@ -244,14 +245,14 @@ export const UserPanel: React.FC<UserPanelProps> = ({
   };
 
   const handleExportJSON = () => {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const blob = new Blob([createBackupText(state)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = `netrota-yedek-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
-    URL.revokeObjectURL(url);
-    showToast('Tüm verileriniz JSON olarak indirildi.');
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast('Sürümlü JSON yedeğiniz indirildi.');
   };
 
   const handleImportJSON = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -259,18 +260,15 @@ export const UserPanel: React.FC<UserPanelProps> = ({
     if (!file) return;
     const reader = new FileReader();
     reader.onload = () => {
-      try {
-        const parsed = JSON.parse(String(reader.result)) as AppState;
-        if (parsed && parsed.profile && parsed.topicProgress) {
-          onImportState(parsed);
-          showToast('Yedek dosyası başarıyla yüklendi.');
-        } else {
-          showToast('Geçersiz yedek dosyası formatı.');
-        }
-      } catch {
-        showToast('Dosya okunamadı. Lütfen geçerli bir JSON dosyası seçin.');
+      const parsed = parseBackupText(String(reader.result ?? ''));
+      if (parsed) {
+        onImportState(parsed);
+        showToast('Yedek dosyası başarıyla doğrulandı ve yüklendi.');
+      } else {
+        showToast('Yedek doğrulanamadı. Mevcut verileriniz değiştirilmedi.');
       }
     };
+    reader.onerror = () => showToast('Yedek dosyası okunamadı. Mevcut verileriniz korundu.');
     reader.readAsText(file);
     e.target.value = '';
   };
