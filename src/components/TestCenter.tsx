@@ -33,7 +33,8 @@ import { EXAM_BLUEPRINTS, getBlueprintStatus, getSectionQuestions } from '../dat
 import { TEST_PRESETS } from '../data/questions';
 import { calcNet, shuffleArray } from '../data/seed';
 import { localDateKey } from '../learning/engine';
-import { isRecoverableExamSession, remainingExamSeconds, safeQuestionIndex } from '../lib/examRecovery';
+import { checkpointFingerprint, isRecoverableExamSession, remainingExamSeconds, safeQuestionIndex } from '../lib/examRecovery';
+import { mergeExamSessions } from '../lib/syncMerge';
 import { getCalibratedDifficulty, getReinforcementQuestions, personalizedQuestionHint, prepareBalancedQuestionSet, selectBlueprintBalancedQuestions } from '../data/question-quality';
 import { QuestionMetadata, QuestionVisualView } from './QuestionVisual';
 import { NetRotaCornerSeal, NetRotaWatermark } from './NetRotaWatermark';
@@ -88,6 +89,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
   const [activeSession, setActiveSession] = useState<ActiveTestSession | null>(null);
   const [sessionId, setSessionId] = useState('');
   const [deadlineAt, setDeadlineAt] = useState<number | null>(null);
+  const lastLocalSnapshotRef = useRef('');
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number | undefined>>({});
   const [flagged, setFlagged] = useState<Record<string, boolean>>({});
@@ -155,16 +157,18 @@ export const TestCenter: React.FC<TestCenterProps> = ({
       localSnapshot = null;
     }
     const cloudSnapshot = state.activeExamSession;
-    const savedCandidate = localSnapshot && (!cloudSnapshot || Date.parse(localSnapshot.updatedAt) >= Date.parse(cloudSnapshot.updatedAt))
-      ? localSnapshot
-      : cloudSnapshot;
+    const savedCandidate = localSnapshot && cloudSnapshot
+      ? localSnapshot.sessionId === cloudSnapshot.sessionId
+        ? mergeExamSessions(localSnapshot, cloudSnapshot)
+        : Date.parse(localSnapshot.updatedAt) >= Date.parse(cloudSnapshot.updatedAt) ? localSnapshot : cloudSnapshot
+      : localSnapshot ?? cloudSnapshot;
     const saved = isRecoverableExamSession(savedCandidate) ? savedCandidate : null;
     if (!saved) return;
     if ((state.completedExamSessionIds ?? []).includes(saved.sessionId)) {
       try { window.localStorage.removeItem(sessionStorageKey); } catch { /* ignore unavailable storage */ }
       return;
     }
-    if (activeSession) return;
+    if (activeSession && (saved.sessionId !== sessionId || checkpointFingerprint(saved) === lastLocalSnapshotRef.current)) return;
     setActiveSession(saved.session);
     setSessionId(saved.sessionId);
     setCurrentIndex(safeQuestionIndex(saved.currentIndex, saved.session.questions.length));
@@ -179,7 +183,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
     setQuestionDurations(saved.questionDurations ?? {});
     setPaused(Boolean(saved.paused));
     setFinishedResult(null);
-  }, [state.activeExamSession?.sessionId, state.completedExamSessionIds, sessionStorageKey]);
+  }, [state.activeExamSession, state.completedExamSessionIds, sessionStorageKey, activeSession, sessionId]);
 
   useEffect(() => {
     if (!activeSession || !sessionId || finishedResult) return;
@@ -196,6 +200,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
       deadlineAt,
       updatedAt: new Date().toISOString(),
     };
+    lastLocalSnapshotRef.current = checkpointFingerprint(snapshot);
     try {
       window.localStorage.setItem(sessionStorageKey, JSON.stringify(snapshot));
     } catch {
