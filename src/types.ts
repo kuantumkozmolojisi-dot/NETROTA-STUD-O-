@@ -26,7 +26,8 @@ export type NavSection =
   | 'denemeler'
   | 'hatadefteri'
   | 'program'
-  | 'kullanici';
+  | 'kullanici'
+  | 'yazareser';
 
 export interface SubjectMeta {
   id: SubjectId;
