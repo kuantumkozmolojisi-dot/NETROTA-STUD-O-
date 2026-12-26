@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import {
   Award, BookOpen, Check, ChevronRight, Crown, Gamepad2, Globe2, Loader2,
   MessageCircle, Plus, RefreshCw, Send, ShieldCheck, Swords, Trophy, Users,
@@ -16,7 +16,6 @@ type Duel = { id: string; challenger_id: string; opponent_id: string; status: st
 type Room = { id: string; invite_code: string; title: string; host_id: string; max_players: number; status: string; question_set: GameQuestion[]; created_at: string };
 type Group = { id: string; invite_code: string; title: string; description: string; owner_id: string; member_count?: number };
 type CommunityPost = { id: string; author_id: string; content: string; like_count: number; comment_count: number; created_at: string; author_name?: string };
-type PointEvent = { user_id: string; points: number; created_at: string };
 type MapPoint = { name: string; x: number; y: number };
 
 const WRITERS = [
@@ -179,7 +178,7 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
   const [groupMessages, setGroupMessages] = useState<any[]>([]);
   const [posts, setPosts] = useState<CommunityPost[]>([]);
   const [postComments, setPostComments] = useState<Record<string, any[]>>({});
-  const [points, setPoints] = useState<PointEvent[]>([]);
+  const [myTotalXp, setMyTotalXp] = useState(0);
   const [badges, setBadges] = useState<string[]>([]);
   const [myResults, setMyResults] = useState<any[]>([]);
   const [eventCheckins, setEventCheckins] = useState<string[]>([]);
@@ -205,7 +204,7 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
     const uid = user.id;
     const [
       profileRes, requestRes, duelRes, roomRes, groupRes, postRes,
-      pointRes, badgeRes, resultRes, checkinRes,
+      xpRes, badgeRes, resultRes, checkinRes,
     ] = await Promise.all([
       supabase.from('profiles').select('user_id,username,display_name,bio').eq('user_id', uid).maybeSingle(),
       supabase.from('netrota_friend_requests').select('*').or('requester_id.eq.' + uid + ',recipient_id.eq.' + uid).order('created_at', { ascending: false }),
@@ -213,7 +212,7 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
       supabase.from('netrota_competition_rooms').select('*').in('status', ['waiting', 'running']).order('created_at', { ascending: false }).limit(30),
       supabase.from('netrota_study_groups').select('*').eq('is_public', true).order('created_at', { ascending: false }).limit(30),
       supabase.from('community_posts').select('id,author_id,content,like_count,comment_count,created_at').eq('status', 'published').order('created_at', { ascending: false }).limit(30),
-      supabase.from('netrota_point_events').select('user_id,points,created_at').order('created_at', { ascending: false }).limit(1000),
+      supabase.rpc('netrota_get_my_total_xp'),
       supabase.from('netrota_user_badges').select('badge_key').eq('user_id', uid),
       supabase.from('netrota_game_results').select('game_type,correct_count,total_count,points,created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(100),
       supabase.from('netrota_event_checkins').select('event_key,period_key').eq('user_id', uid),
@@ -227,7 +226,7 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
     if (roomRes.data) setRooms(roomRes.data as Room[]);
     if (groupRes.data) setGroups(groupRes.data as Group[]);
     if (postRes.data) setPosts(postRes.data as CommunityPost[]);
-    if (pointRes.data) setPoints(pointRes.data as PointEvent[]);
+    if (xpRes.data !== null && !xpRes.error) setMyTotalXp(Number(xpRes.data));
     if (badgeRes.data) setBadges(badgeRes.data.map((x: any) => x.badge_key));
     if (resultRes.data) setMyResults(resultRes.data);
     if (checkinRes.data) setEventCheckins(checkinRes.data.map((x: any) => x.event_key + ':' + x.period_key));
@@ -581,7 +580,7 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
     }
   };
 
-  const myScore = useMemo(() => points.filter((x) => x.user_id === user?.id).reduce((sum, x) => sum + x.points, 0), [points, user?.id]);
+  const myScore = myTotalXp;
   const dailyGames = myResults.filter((x) => x.created_at?.slice(0, 10) === todayKey()).length;
   const weeklyGames = myResults.filter((x) => new Date(x.created_at) >= new Date(Date.now() - 7 * 86400000)).length;
 
@@ -641,7 +640,7 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
       if (active) setError(cause instanceof Error ? cause.message : 'Liderlik tablosu yüklenemedi.');
     });
     return () => { active = false; };
-  }, [user?.id, points]);
+  }, [user?.id, myTotalXp]);
   const playerDuel = (duel: Duel) => {
     const isPlayer = duel.challenger_id === user?.id || duel.opponent_id === user?.id;
     if (!isPlayer) return null;
