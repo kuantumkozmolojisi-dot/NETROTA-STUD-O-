@@ -42,11 +42,12 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
       const nextUser = session?.user ?? null;
       const nextUserId = nextUser?.id ?? null;
       setUser(nextUser);
-      if (nextUserId !== activeUserIdRef.current) {
+      const userChanged = nextUserId !== activeUserIdRef.current;
+      if (userChanged) {
         activeUserIdRef.current = nextUserId;
         setHydratedUserId(null);
       }
-      if (nextUser && nextUserId !== activeUserIdRef.current) setStatus('Hesap bulundu; kişisel veriler yükleniyor.');
+      if (nextUser && userChanged) setStatus('Hesap bulundu; kişisel veriler yükleniyor.');
       else if (!nextUser && event === 'SIGNED_OUT') {
         setStatus('Oturum kapalı. Bu cihazdaki yerel kayıt kullanılıyor.');
         setState(DEFAULT_APP_STATE);
