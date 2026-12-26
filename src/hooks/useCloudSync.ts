@@ -1,83 +1,150 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { User } from '@supabase/supabase-js';
 import type { AppState } from '../types';
 import { DEFAULT_APP_STATE, saveAppState } from '../data/seed';
-import { createInitialReview } from '../learning/engine';
+import { mergeAppStates, normalizeAppState } from '../data/state';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
-function isAppState(value: unknown): value is AppState {
-  if (!value || typeof value !== 'object') return false;
-  const candidate = value as Partial<AppState>;
-  return Boolean(
-    candidate.profile &&
-    typeof candidate.profile === 'object' &&
-    candidate.topicProgress &&
-    typeof candidate.topicProgress === 'object' &&
-    Array.isArray(candidate.customQuestions) &&
-    Array.isArray(candidate.completedTests) &&
-    Array.isArray(candidate.mockExams) &&
-    Array.isArray(candidate.errorBook) &&
-    Array.isArray(candidate.studyBlocks)
-  );
+const PENDING_SYNC_PREFIX = 'netrota_studio_pending_sync_v1:';
+
+function pendingKey(userId: string): string {
+  return PENDING_SYNC_PREFIX + userId;
 }
 
-export function useCloudSync(
-  state: AppState,
-  setState: Dispatch<SetStateAction<AppState>>,
-) {
+function readPendingState(userId: string): AppState | null {
+  try {
+    const raw = window.localStorage.getItem(pendingKey(userId));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { state?: unknown };
+    return normalizeAppState(parsed.state);
+  } catch {
+    return null;
+  }
+}
+
+function savePendingState(userId: string, snapshot: AppState): void {
+  try {
+    window.localStorage.setItem(
+      pendingKey(userId),
+      JSON.stringify({ state: snapshot, queuedAt: new Date().toISOString() }),
+    );
+  } catch {
+    // A cloud write is still attempted even when browser storage is unavailable.
+  }
+}
+
+function clearPendingStateIfUnchanged(userId: string, snapshot: AppState): void {
+  try {
+    const key = pendingKey(userId);
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return;
+    const parsed = JSON.parse(raw) as { state?: unknown };
+    if (JSON.stringify(parsed.state) === JSON.stringify(snapshot)) {
+      window.localStorage.removeItem(key);
+    }
+  } catch {
+    // Keep an unreadable recovery copy rather than deleting it.
+  }
+}
+
+export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<AppState>>) {
   const [user, setUser] = useState<User | null>(null);
-  const [ready, setReady] = useState(!isSupabaseConfigured);
+  const [hydratedUserId, setHydratedUserId] = useState<string | null>(null);
+  const [writableUserId, setWritableUserId] = useState<string | null>(null);
+  const [authReady, setAuthReady] = useState(!isSupabaseConfigured);
   const [busy, setBusy] = useState(false);
   const [passwordRecovery, setPasswordRecovery] = useState(false);
+  const [networkTick, setNetworkTick] = useState(0);
   const [status, setStatus] = useState(
     isSupabaseConfigured
       ? 'Yerel kayıt etkin. Bulut yedeği için hesabınıza giriş yapın.'
       : 'Supabase ayarı bulunamadı; yalnızca bu cihazda kayıt yapılır.',
   );
 
+  const stateRef = useRef(state);
+  const guestStateRef = useRef(state);
+  const activeUserIdRef = useRef<string | null>(null);
+  const userRef = useRef<User | null>(user);
+  stateRef.current = state;
+  userRef.current = user;
+
+  const uploadSnapshot = useCallback(async (userId: string, snapshot: AppState) => {
+    if (!supabase) throw new Error('Supabase yapılandırılmamış.');
+    savePendingState(userId, snapshot);
+    const { error } = await supabase.from('netrota_studio_state').upsert(
+      { user_id: userId, app_state: snapshot, updated_at: new Date().toISOString() },
+      { onConflict: 'user_id' },
+    );
+    if (error) throw error;
+    clearPendingStateIfUnchanged(userId, snapshot);
+  }, []);
+
+  // Authentication is resolved before any account snapshot is allowed to write.
   useEffect(() => {
     if (!supabase) {
-      setReady(true);
+      setAuthReady(true);
       return;
     }
 
     let active = true;
-    void supabase.auth.getSession().then(({ data, error }) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
-      if (error) {
-        setStatus('Oturum kontrol edilemedi: ' + error.message);
-        setReady(true);
-        return;
+      const nextUser = session?.user ?? null;
+      const nextUserId = nextUser?.id ?? null;
+      const previousUserId = activeUserIdRef.current;
+
+      if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);
+      if (event === 'SIGNED_IN') setPasswordRecovery(false);
+
+      if (nextUserId !== previousUserId) {
+        activeUserIdRef.current = nextUserId;
+        setHydratedUserId(null);
+        setWritableUserId(null);
+        if (previousUserId && nextUserId) {
+          // Do not carry one account's data into another account on a shared device.
+          setState(guestStateRef.current);
+          saveAppState(guestStateRef.current);
+        }
+        if (nextUser) setStatus('Hesap bulundu; bulut verileri güvenli biçimde yükleniyor.');
       }
-      setUser(data.session?.user ?? null);
-      if (!data.session) setReady(true);
+
+      if (!nextUser && previousUserId && event === 'SIGNED_OUT') {
+        setState(guestStateRef.current);
+        saveAppState(guestStateRef.current);
+        setStatus('Oturum kapatıldı. Bu cihazdaki misafir verileri korundu.');
+      }
+      setUser(nextUser);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);
-      setUser(session?.user ?? null);
-      if (session) {
-        setReady(false);
-        setStatus('Hesap bulundu; bulut verileri yükleniyor.');
-      } else {
-        setReady(true);
-        setStatus('Yerel kayıt etkin. Bulut yedeği için giriş yapın.');
-      }
-    });
+    void supabase.auth.getSession()
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) setStatus('Oturum kontrol edilemedi: ' + error.message);
+        const currentUser = data.session?.user ?? null;
+        activeUserIdRef.current = currentUser?.id ?? null;
+        setUser(currentUser);
+        setAuthReady(true);
+      })
+      .catch((error: unknown) => {
+        if (!active) return;
+        setStatus('Oturum kontrol edilemedi: ' + (error instanceof Error ? error.message : 'Bilinmeyen hata'));
+        setAuthReady(true);
+      });
 
     return () => {
       active = false;
       subscription.unsubscribe();
     };
-  }, []);
+  }, [setState]);
 
+  // Read/validate the remote record before enabling writes. Invalid cloud data is
+  // deliberately not overwritten automatically; the student can export locally.
   useEffect(() => {
-    if (!supabase || !user) return;
+    if (!supabase || !authReady || !user || hydratedUserId === user.id) return;
 
     let active = true;
-    setReady(false);
-    setStatus('Supabase bulut verileri yükleniyor.');
+    setStatus('Hesap verileri yükleniyor; yerel ilerlemeniz korunuyor.');
 
     void (async () => {
       const { data, error } = await supabase
@@ -89,82 +156,77 @@ export function useCloudSync(
       if (error) throw error;
       if (!active) return;
 
-      if (data?.app_state && isAppState(data.app_state)) {
-        const cloudState = data.app_state as AppState;
-        const errorBook = Array.isArray(cloudState.errorBook) ? cloudState.errorBook : [];
-        const reviewProgress = { ...(cloudState.reviewProgress ?? {}) };
-        // Migrate older cloud backups just like local device backups.
-        errorBook.filter((entry) => !entry.resolved).forEach((entry) => {
-          if (!reviewProgress[entry.questionId]) {
-            reviewProgress[entry.questionId] = createInitialReview(entry.questionId);
-          }
-        });
-        const normalizedState: AppState = {
-          ...DEFAULT_APP_STATE,
-          ...cloudState,
-          profile: { ...DEFAULT_APP_STATE.profile, ...(cloudState.profile ?? {}) },
-          topicProgress: { ...DEFAULT_APP_STATE.topicProgress, ...(cloudState.topicProgress ?? {}) },
-          topicNotes: { ...DEFAULT_APP_STATE.topicNotes, ...(cloudState.topicNotes ?? {}) },
-          reviewProgress,
-          questionReviews: { ...DEFAULT_APP_STATE.questionReviews, ...(cloudState.questionReviews ?? {}) },
-          customQuestions: Array.isArray(cloudState.customQuestions) ? cloudState.customQuestions : [],
-          completedTests: Array.isArray(cloudState.completedTests) ? cloudState.completedTests : [],
-          mockExams: Array.isArray(cloudState.mockExams) ? cloudState.mockExams : [],
-          errorBook,
-          studyBlocks: Array.isArray(cloudState.studyBlocks) ? cloudState.studyBlocks : [],
-        };
-        saveAppState(normalizedState);
-        setState(normalizedState);
-        setStatus('Bulut yedeğiniz yüklendi.');
-      } else {
-        const { error: saveError } = await supabase
-          .from('netrota_studio_state')
-          .upsert(
-            { user_id: user.id, app_state: state, updated_at: new Date().toISOString() },
-            { onConflict: 'user_id' },
-          );
-        if (saveError) throw saveError;
-        setStatus('İlk bulut yedeğiniz oluşturuldu.');
+      const pending = readPendingState(user.id);
+      const hasRemoteState = data?.app_state !== undefined && data?.app_state !== null;
+      const remoteState = hasRemoteState ? normalizeAppState(data.app_state) : null;
+
+      if (hasRemoteState && !remoteState) {
+        setHydratedUserId(user.id);
+        setStatus('Bulut kaydı doğrulanamadı; üzerine yazılmadı. Yerel yedeğinizi indirip destek için saklayın.');
+        return;
       }
-      setReady(true);
+
+      const nextState = remoteState
+        ? (pending ? mergeAppStates(remoteState, pending) : remoteState)
+        : mergeAppStates(guestStateRef.current, pending ?? DEFAULT_APP_STATE);
+
+      if (!active) return;
+      setState(nextState);
+      setHydratedUserId(user.id);
+      setWritableUserId(user.id);
+
+      try {
+        await uploadSnapshot(user.id, nextState);
+        if (active) setStatus('Hesap verileri eşitlendi; yerel ve bulut kayıtları güvence altında.');
+      } catch (uploadError) {
+        if (active) {
+          setStatus('Veriler birleştirildi ve cihazda sıraya alındı. İnternet geldiğinde yeniden eşitlenecek: ' +
+            (uploadError instanceof Error ? uploadError.message : 'Bağlantı hatası'));
+        }
+      }
     })().catch((error: unknown) => {
       if (!active) return;
-      const message = error instanceof Error ? error.message : 'Bilinmeyen hata';
-      setStatus('Bulut verisi yüklenemedi: ' + message);
-      setReady(true);
+      setStatus('Bulut verisi yüklenemedi; cihazdaki verileriniz korundu. Bağlantı gelince yeniden denenir: ' +
+        (error instanceof Error ? error.message : 'Bilinmeyen hata'));
     });
 
-    return () => {
-      active = false;
-    };
-  }, [user?.id]);
+    return () => { active = false; };
+  }, [authReady, user?.id, hydratedUserId, networkTick, setState, uploadSnapshot]);
 
+  // Guest data remains in the local slot. Signed-in data is stored in an account-
+  // scoped pending queue until the server confirms the write.
   useEffect(() => {
-    saveAppState(state);
-    if (!supabase || !user || !ready) return;
-    const client = supabase;
-    const userId = user.id;
+    if (!user || hydratedUserId !== user.id || writableUserId !== user.id) {
+      guestStateRef.current = state;
+      saveAppState(state);
+      return;
+    }
 
+    const snapshot = state;
+    savePendingState(user.id, snapshot);
     const timer = window.setTimeout(() => {
-      void client
-        .from('netrota_studio_state')
-        .upsert(
-          { user_id: userId, app_state: state, updated_at: new Date().toISOString() },
-          { onConflict: 'user_id' },
-        )
-        .then(({ error }) => {
-          setStatus(error ? 'Bulut kaydı başarısız: ' + error.message : 'Değişiklikler buluta kaydedildi.');
+      void uploadSnapshot(user.id, snapshot)
+        .then(() => setStatus('Değişiklikler hesabınıza kaydedildi.'))
+        .catch((error: unknown) => {
+          setStatus('Bulut eşitlemesi beklemede; değişiklikler bu cihazda sıraya alındı. ' +
+            (error instanceof Error ? error.message : 'Bağlantı hatası'));
         });
     }, 900);
 
     return () => window.clearTimeout(timer);
-  }, [state, user?.id, ready]);
+  }, [state, user?.id, hydratedUserId, writableUserId, networkTick, uploadSnapshot]);
+
+  useEffect(() => {
+    const retryWhenOnline = () => setNetworkTick((value) => value + 1);
+    window.addEventListener('online', retryWhenOnline);
+    return () => window.removeEventListener('online', retryWhenOnline);
+  }, []);
 
   const signIn = useCallback(async (email: string, password: string) => {
     if (!supabase) throw new Error('Supabase yapılandırılmamış.');
     setBusy(true);
     try {
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
       if (error) throw error;
     } finally {
       setBusy(false);
@@ -175,15 +237,13 @@ export function useCloudSync(
     if (!supabase) throw new Error('Supabase yapılandırılmamış.');
     setBusy(true);
     try {
-      const { data, error } = await supabase.auth.signUp({
-        email,
+      const { error } = await supabase.auth.signUp({
+        email: email.trim(),
         password,
-        options: { emailRedirectTo: window.location.origin },
+        options: { emailRedirectTo: window.location.origin + window.location.pathname },
       });
       if (error) throw error;
-      if (!data.session) {
-        setStatus('Kayıt oluşturuldu. E-posta doğrulaması istenirse gelen kutunuzu kontrol edin.');
-      }
+      setStatus('Hesap oluşturma isteği alındı. E-posta doğrulaması isteniyorsa gelen kutunuzu kontrol edin.');
     } finally {
       setBusy(false);
     }
@@ -191,11 +251,11 @@ export function useCloudSync(
 
   const resetPassword = useCallback(async (email: string) => {
     if (!supabase) throw new Error('Supabase yapılandırılmamış.');
+    if (!email.trim()) throw new Error('Parola sıfırlama bağlantısı için e-posta adresinizi girin.');
     setBusy(true);
     try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin,
-      });
+      const redirectTo = window.location.origin + window.location.pathname;
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
       if (error) throw error;
       setStatus('Parola yenileme bağlantısı e-posta adresinize gönderildiyse gelen kutunuzu kontrol edin.');
     } finally {
@@ -222,28 +282,32 @@ export function useCloudSync(
     try {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
+      activeUserIdRef.current = null;
+      setHydratedUserId(null);
+      setWritableUserId(null);
+      setUser(null);
+      setState(guestStateRef.current);
+      saveAppState(guestStateRef.current);
       setPasswordRecovery(false);
+      setStatus('Oturum kapatıldı. Bu cihazdaki misafir verileri korundu.');
     } finally {
       setBusy(false);
     }
-  }, []);
+  }, [setState]);
 
   const syncNow = useCallback(async () => {
-    if (!supabase || !user) throw new Error('Önce hesabınıza giriş yapmalısınız.');
+    const currentUser = userRef.current;
+    if (!currentUser || hydratedUserId !== currentUser.id || writableUserId !== currentUser.id) {
+      throw new Error('Bulut hesabı henüz güvenli eşitlemeye hazır değil.');
+    }
     setBusy(true);
     try {
-      const { error } = await supabase
-        .from('netrota_studio_state')
-        .upsert(
-          { user_id: user.id, app_state: state, updated_at: new Date().toISOString() },
-          { onConflict: 'user_id' },
-        );
-      if (error) throw error;
+      await uploadSnapshot(currentUser.id, stateRef.current);
       setStatus('Bulut yedeği şimdi güncellendi.');
     } finally {
       setBusy(false);
     }
-  }, [state, user?.id]);
+  }, [hydratedUserId, writableUserId, uploadSnapshot]);
 
   return {
     configured: isSupabaseConfigured,
