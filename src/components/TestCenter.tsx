@@ -5,6 +5,8 @@ import {
   CheckCircle2,
   Clock,
   Flag,
+  Maximize2,
+  Minimize2,
   Pause,
   Play,
   Printer,
@@ -82,6 +84,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [finishedResult, setFinishedResult] = useState<CompletedTest | null>(null);
   const [builderError, setBuilderError] = useState('');
 
@@ -101,6 +104,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
     setSecondsLeft(session.durationMinutes * 60);
     setElapsedSeconds(0);
     setPaused(false);
+    setIsFullscreen(false);
     setFinishedResult(null);
     setShowPrintPreview(false);
     setBuilderError('');
@@ -201,6 +205,33 @@ export const TestCenter: React.FC<TestCenterProps> = ({
 
     setFinishedResult(result);
     onFinishTest(result, wrongList);
+  };
+
+  useEffect(() => {
+    const syncFullscreen = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !document.fullscreenElement) setIsFullscreen(false);
+    };
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    window.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('fullscreenchange', syncFullscreen);
+      window.removeEventListener('keydown', handleEscape);
+    };
+  }, []);
+
+  const toggleFullscreen = async () => {
+    if (isFullscreen) {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        try { await document.exitFullscreen(); } catch { /* CSS fallback */ }
+      }
+      setIsFullscreen(false);
+      return;
+    }
+    setIsFullscreen(true);
+    if (document.documentElement.requestFullscreen) {
+      try { await document.documentElement.requestFullscreen(); } catch { /* CSS fallback */ }
+    }
   };
 
   // Timer tick
@@ -505,7 +536,8 @@ export const TestCenter: React.FC<TestCenterProps> = ({
     const isPracticeRevealed = activeSession.mode === 'alistirma' && selectedOpt !== undefined;
 
     return (
-      <div className="space-y-4 nr-animate-in">
+      <div className={`${isFullscreen ? "fixed inset-0 z-[100] h-[100dvh] overflow-y-auto bg-slate-50 dark:bg-[#0b1220] p-3 sm:p-5" : "space-y-4"} nr-animate-in`}>
+        <div className={isFullscreen ? "mx-auto max-w-6xl space-y-4" : "contents"}>
         {/* Exam top action strip */}
         <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3">
           <div className="min-w-0">
@@ -522,6 +554,15 @@ export const TestCenter: React.FC<TestCenterProps> = ({
               <Clock className="w-4 h-4 text-blue-700 dark:text-blue-400" />
               {formatTimer(activeSession.mode === 'sinav' ? secondsLeft : elapsedSeconds)}
             </div>
+            <button
+              onClick={toggleFullscreen}
+              className="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              title={isFullscreen ? 'Tam ekrandan çık' : 'Tam ekran çözüm modu'}
+              aria-label={isFullscreen ? 'Tam ekrandan çık' : 'Tam ekran çözüm modu'}
+            >
+              {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+              <span className="hidden sm:inline">{isFullscreen ? 'Ekranı küçült' : 'Tam ekran'}</span>
+            </button>
             <button
               onClick={() => setPaused((p) => !p)}
               className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
@@ -545,9 +586,9 @@ export const TestCenter: React.FC<TestCenterProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className={`grid grid-cols-1 ${isFullscreen ? "lg:grid-cols-1" : "lg:grid-cols-12"} gap-5 items-start`}>
           {/* Main Stamped Question Paper Sheet */}
-          <div className="lg:col-span-9 relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-6 sm:p-8 min-h-[480px] flex flex-col justify-between">
+          <div className={`${isFullscreen ? "lg:col-span-1" : "lg:col-span-9"} relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-6 sm:p-8 min-h-[480px] flex flex-col justify-between">
             {/* BIG N NETROTA WATERMARK STAMP */}
             <NetRotaWatermark
               style={profile.watermarkStyle}
@@ -700,7 +741,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
           </div>
 
           {/* Right sidebar optical navigator + stamp control */}
-          <aside className="lg:col-span-3 space-y-4">
+          {!isFullscreen && <aside className="lg:col-span-3 space-y-4">
             <div className="bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
               <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                 Optik Soru Listesi
@@ -774,7 +815,8 @@ export const TestCenter: React.FC<TestCenterProps> = ({
             >
               Sınavdan Çık
             </button>
-          </aside>
+          </aside>}
+        </div>
         </div>
       </div>
     );
