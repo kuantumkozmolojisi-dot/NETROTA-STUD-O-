@@ -173,6 +173,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
 
   // Restore an unfinished exam before allowing autosave to write anything.
   useEffect(() => {
+    if (persistenceReady) return;
     try {
       if (!pendingSession) {
         const raw = window.localStorage.getItem(storageKey);
@@ -779,6 +780,9 @@ export const TestCenter: React.FC<TestCenterProps> = ({
               <Clock className="w-4 h-4 text-blue-700 dark:text-blue-400" />
               {formatTimer(activeSession.mode === 'sinav' ? secondsLeft : elapsedSeconds)}
             </div>
+            <span role="status" aria-live="polite" className={`text-[10px] font-medium ${saveStatus === 'error' ? 'text-red-600 dark:text-red-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
+              {saveStatus === 'error' ? 'Kayıt başarısız' : 'Otomatik kaydediliyor'}
+            </span>
             <button
               onClick={() => setPaused((p) => !p)}
               className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
