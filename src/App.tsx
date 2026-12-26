@@ -27,6 +27,7 @@ import type {
   WatermarkStyle,
 } from './types';
 import { QUESTION_BANK } from './data/questions';
+import { EXPANDED_QUESTION_BANK } from './data/expandedQuestions';
 import { DEFAULT_APP_STATE, loadAppState, saveAppState, shuffleArray } from './data/seed';
 import { SUBJECT_MAP } from './data/topics';
 import { AvatarDisplay, NetRotaMonogram } from './components/BrandMark';
@@ -73,7 +74,7 @@ export default function App() {
   }, [state]);
 
   const allQuestions = useMemo(
-    () => [...QUESTION_BANK, ...state.customQuestions],
+    () => [...QUESTION_BANK, ...EXPANDED_QUESTION_BANK, ...state.customQuestions],
     [state.customQuestions],
   );
 
