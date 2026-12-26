@@ -31,6 +31,7 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
       : 'Supabase ayarı bulunamadı; yalnızca bu cihazda kayıt yapılır.'
   );
   const stateRef = useRef(state);
+  const activeUserIdRef = useRef<string | null>(null);
   stateRef.current = state;
 
   useEffect(() => {
@@ -39,10 +40,14 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
       const nextUser = session?.user ?? null;
+      const nextUserId = nextUser?.id ?? null;
       setUser(nextUser);
-      setHydratedUserId(null);
-      if (nextUser) setStatus('Hesap bulundu; kişisel veriler yükleniyor.');
-      else if (event === 'SIGNED_OUT') {
+      if (nextUserId !== activeUserIdRef.current) {
+        activeUserIdRef.current = nextUserId;
+        setHydratedUserId(null);
+      }
+      if (nextUser && nextUserId !== activeUserIdRef.current) setStatus('Hesap bulundu; kişisel veriler yükleniyor.');
+      else if (!nextUser && event === 'SIGNED_OUT') {
         setStatus('Oturum kapalı. Bu cihazdaki yerel kayıt kullanılıyor.');
         setState(DEFAULT_APP_STATE);
         saveAppState(DEFAULT_APP_STATE);
