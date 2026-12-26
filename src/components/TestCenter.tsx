@@ -160,6 +160,10 @@ export const TestCenter: React.FC<TestCenterProps> = ({
       : cloudSnapshot;
     const saved = isRecoverableExamSession(savedCandidate) ? savedCandidate : null;
     if (!saved) return;
+    if ((state.completedExamSessionIds ?? []).includes(saved.sessionId)) {
+      try { window.localStorage.removeItem(sessionStorageKey); } catch { /* ignore unavailable storage */ }
+      return;
+    }
     if (activeSession) return;
     setActiveSession(saved.session);
     setSessionId(saved.sessionId);
@@ -175,7 +179,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
     setQuestionDurations(saved.questionDurations ?? {});
     setPaused(Boolean(saved.paused));
     setFinishedResult(null);
-  }, [state.activeExamSession?.sessionId, sessionStorageKey]);
+  }, [state.activeExamSession?.sessionId, state.completedExamSessionIds, sessionStorageKey]);
 
   useEffect(() => {
     if (!activeSession || !sessionId || finishedResult) return;
