@@ -5,7 +5,7 @@ import type { AppState } from '../types';
 import { DEFAULT_APP_STATE, saveAppState } from '../data/seed';
 import { mergeAppStates, normalizeAppState } from '../data/state';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
-import { readCloudHistory, readCloudSnapshot, restoreCloudVersion, syncCloudSnapshot } from '../lib/cloudSyncProtocol';
+import { getLastAcknowledgedVersion, readCloudHistory, readCloudSnapshot, restoreCloudVersion, syncCloudSnapshot } from '../lib/cloudSyncProtocol';
 
 const PENDING_SYNC_PREFIX = 'netrota_studio_pending_sync_v1:';
 
@@ -74,8 +74,9 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
   const uploadSnapshot = useCallback(async (userId: string, snapshot: AppState) => {
     if (!supabase) throw new Error('Supabase yapılandırılmamış.');
     savePendingState(userId, snapshot);
-    await syncCloudSnapshot(userId, snapshot);
+    const synced = await syncCloudSnapshot(userId, snapshot);
     clearPendingStateIfUnchanged(userId, snapshot);
+    return synced;
   }, []);
 
   // Authentication is resolved before any account snapshot is allowed to write.
@@ -165,8 +166,18 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
       setWritableUserId(user.id);
 
       try {
-        await uploadSnapshot(user.id, nextState);
-        if (active) setStatus('Hesap verileri eşitlendi; yerel ve bulut kayıtları güvence altında.');
+        const synced = await uploadSnapshot(user.id, nextState);
+        if (active) {
+          const current = stateRef.current;
+          const merged = JSON.stringify(current) === JSON.stringify(nextState)
+            ? synced.state
+            : mergeAppStates(synced.state, current);
+          if (JSON.stringify(current) !== JSON.stringify(merged)) {
+            skipNextUploadRef.current = JSON.stringify(merged);
+            setState(merged);
+          }
+          setStatus('Hesap verileri eşitlendi; yerel ve bulut kayıtları güvence altında.');
+        }
       } catch (uploadError) {
         skipNextUploadRef.current = null;
         setNetworkTick((value) => value + 1);
@@ -202,7 +213,17 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
     savePendingState(user.id, snapshot);
     const timer = window.setTimeout(() => {
       void uploadSnapshot(user.id, snapshot)
-        .then(() => setStatus('Değişiklikler hesabınıza kaydedildi.'))
+        .then((synced) => {
+          const current = stateRef.current;
+          const next = JSON.stringify(current) === JSON.stringify(snapshot)
+            ? synced.state
+            : mergeAppStates(synced.state, current);
+          if (JSON.stringify(current) !== JSON.stringify(next)) {
+            skipNextUploadRef.current = JSON.stringify(next);
+            setState(next);
+          }
+          setStatus('Değişiklikler hesabınıza kaydedildi.');
+        })
         .catch((error: unknown) => {
           setStatus('Bulut eşitlemesi beklemede; değişiklikler bu cihazda sıraya alındı. ' +
             (error instanceof Error ? error.message : 'Bağlantı hatası'));
@@ -233,9 +254,14 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
             if (!active || !cloud) return;
             const localSnapshot = stateRef.current;
             if (JSON.stringify(localSnapshot) === JSON.stringify(cloud.state)) return;
-            // Submit against this device's last acknowledged version. If another
-            // device has advanced, the database archives both branches first.
-            const reconciled = await syncCloudSnapshot(user.id, localSnapshot);
+            // If the cloud has advanced beyond this device's acknowledged base,
+            // submit the untouched local branch so the database archives both sides.
+            // If versions match, the local snapshot is based on the current cloud version.
+            const acknowledged = getLastAcknowledgedVersion(user.id);
+            const branchToSubmit = acknowledged !== null && acknowledged < cloud.version
+              ? localSnapshot
+              : localSnapshot;
+            const reconciled = await syncCloudSnapshot(user.id, branchToSubmit);
             if (!active) return;
             clearPendingStateIfUnchanged(user.id, localSnapshot);
             if (JSON.stringify(stateRef.current) !== JSON.stringify(reconciled.state)) {
@@ -336,7 +362,16 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
     }
     setBusy(true);
     try {
-      await uploadSnapshot(currentUser.id, stateRef.current);
+      const snapshot = stateRef.current;
+      const synced = await uploadSnapshot(currentUser.id, snapshot);
+      const current = stateRef.current;
+      const merged = JSON.stringify(current) === JSON.stringify(snapshot)
+        ? synced.state
+        : mergeAppStates(synced.state, current);
+      if (JSON.stringify(current) !== JSON.stringify(merged)) {
+        skipNextUploadRef.current = JSON.stringify(merged);
+        setState(merged);
+      }
       setStatus('Bulut yedeği şimdi güncellendi.');
     } finally {
       setBusy(false);
