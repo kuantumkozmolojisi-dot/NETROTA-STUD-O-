@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2,
   ChevronDown,
@@ -59,7 +59,7 @@ export const TopicAtlas: React.FC<TopicAtlasProps> = ({
   );
   const miniQuestions = useMemo(
     () => readerTopic
-      ? allQuestions.filter((question) => question.track === readerTopic.track && question.subject === readerTopic.subject && question.topicId === readerTopic.id).slice(0, 3)
+      ? allQuestions.filter((question) => question.track === readerTopic.track && question.subject === readerTopic.subject && (question.topicId === readerTopic.id || question.topicLabel.trim().toLocaleLowerCase('tr-TR') === readerTopic.title.trim().toLocaleLowerCase('tr-TR'))).slice(0, 3)
       : [],
     [readerTopic, allQuestions],
   );
@@ -78,6 +78,15 @@ export const TopicAtlas: React.FC<TopicAtlasProps> = ({
     () => [...new Set(relatedTopicQuestions.flatMap((question) => question.explanationSteps ?? []))].slice(0, 12),
     [relatedTopicQuestions],
   );
+
+  useEffect(() => {
+    if (!readerTopicId) return;
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setReaderTopicId(null);
+    };
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [readerTopicId]);
 
   const openReader = (topic: Topic) => {
     setReaderTopicId(topic.id);
@@ -298,7 +307,7 @@ export const TopicAtlas: React.FC<TopicAtlasProps> = ({
             <section className={`mt-12 border-t pt-8 ${readerTheme === 'dark' ? 'border-slate-700' : 'border-black/10'}`}>
               <div className="mb-2 text-xs font-bold uppercase tracking-[0.14em] opacity-60">Mini değerlendirme</div>
               <h3 className="font-display text-xl font-bold">Okuduğunu ne kadar öğrendin?</h3>
-              <p className="mb-5 mt-2 text-sm opacity-70">Konuya özel üç soru ile bilgini kontrol et. Sonuç öğrenme seviyene ve tekrar planına eklenir.</p>
+              <p className="mb-5 mt-2 text-sm opacity-70">Konuya etiketlenmiş {miniQuestions.length} soru ile bilgini kontrol et. Sonuç öğrenme seviyene ve tekrar planına eklenir.</p>
               {miniQuestions.length === 0 ? (
                 <div className={`rounded-xl border p-5 text-sm ${readerTheme === 'dark' ? 'border-slate-700' : 'border-black/10'}`}>
                   Bu konu için henüz doğrudan etiketlenmiş mini test sorusu bulunmuyor.
