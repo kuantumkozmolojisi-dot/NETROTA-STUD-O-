@@ -1,7 +1,7 @@
 import { QUESTION_BANK } from '../src/data/questions';
 import { ADVANCED_QUESTIONS } from '../src/data/advanced-questions';
 import { EXPANDED_QUESTION_BANK } from '../src/data/expandedQuestions';
-import { EXAM_BLUEPRINTS } from '../src/data/examBlueprints';
+import { EXAM_BLUEPRINTS, getBlueprintStatus } from '../src/data/examBlueprints';
 import { SUBJECTS, TOPICS } from '../src/data/topics';
 
 const ALL_QUESTIONS = [...QUESTION_BANK, ...ADVANCED_QUESTIONS, ...EXPANDED_QUESTION_BANK];
@@ -166,6 +166,12 @@ console.log(`Görsel uyaranlı: ${ALL_QUESTIONS.filter((question) => question.vi
 console.log(`Seçenek bazlı çözümü olan: ${ALL_QUESTIONS.filter((question) => question.optionExplanations?.length).length}`);
 console.log(`Bağımsız hesap / yazar-eser kontrolü: ${mathChecks.length + expandedAnswerChecks.length + expectedLiterature.length}`);
 console.log(`Sınav dağılımı kontrolü: ${EXAM_BLUEPRINTS.length} şablon`);
+for (const blueprint of EXAM_BLUEPRINTS) {
+  const status = getBlueprintStatus(ALL_QUESTIONS, blueprint);
+  const available = status.reduce((sum, item) => sum + Math.min(item.available, item.section.questionCount), 0);
+  const ready = status.every((item) => item.missing === 0);
+  console.log(`Havuz kapsamı — ${blueprint.title}: ${available}/${blueprint.questionCount} (${ready ? 'tam deneme hazır' : 'kısmi deneme'}).`);
+}
 
 if (failures.length > 0) {
   console.error('\nSORU DENETİMİ BAŞARISIZ:');
