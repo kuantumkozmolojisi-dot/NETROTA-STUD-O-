@@ -86,6 +86,9 @@ begin
     raise exception 'Invalid sync payload' using errcode = '22023';
   end if;
 
+  -- Serialize first-write and concurrent device saves per account, including when no row exists yet.
+  perform pg_advisory_xact_lock(hashtextextended(v_user::text, 0));
+
   select r.version into v_saved_version
   from public.netrota_studio_state_revisions r
   where r.user_id = v_user and r.change_id = p_change_id;
