@@ -112,7 +112,9 @@ export const TestCenter: React.FC<TestCenterProps> = ({
       const subjPool = pool.filter((q) => q.subject === preset.subject);
       if (subjPool.length > 0) pool = subjPool;
     }
-    const chosen = pool.slice(0, preset.questionCount);
+    const eligible = preset.difficulty === 'Karma' ? pool : pool.filter((q) => q.difficulty === preset.difficulty);
+    const source = eligible.length >= preset.questionCount ? eligible : pool;
+    const chosen = [...source].sort(() => Math.random() - 0.5).slice(0, preset.questionCount);
     if (chosen.length === 0) {
       setBuilderError('Bu test için uygun soru bulunamadı.');
       return;
@@ -164,6 +166,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
       const ans = answers[q.id];
       if (ans === undefined) {
         blank += 1;
+        wrongList.push({ questionId: q.id });
       } else if (ans === q.correctIndex) {
         correct += 1;
       } else {
@@ -183,7 +186,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
       code: activeSession.code,
       track: activeSession.track,
       subject: activeSession.subject,
-      date: new Date().toISOString().slice(0, 10),
+      date: (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })(),
       durationSeconds: elapsedSeconds,
       totalQuestions: activeSession.questions.length,
       correct,
@@ -214,6 +217,12 @@ export const TestCenter: React.FC<TestCenterProps> = ({
     }, 1000);
     return () => window.clearInterval(id);
   }, [activeSession, finishedResult, paused, showPrintPreview]);
+
+  useEffect(() => {
+    if (activeSession?.mode === 'sinav' && secondsLeft === 0 && !finishedResult && !paused && !showPrintPreview) {
+      finishCurrentTest();
+    }
+  }, [secondsLeft, activeSession, finishedResult, paused, showPrintPreview]);
 
   // Keyboard shortcuts during active test
   useEffect(() => {
