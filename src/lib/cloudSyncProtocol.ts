@@ -32,18 +32,16 @@ function deviceId(): string {
 
 export async function readCloudSnapshot(userId: string): Promise<CloudSnapshot | null> {
   if (!supabase) throw new Error('Supabase yapılandırılmamış.');
-  const { data, error } = await supabase
-    .from('netrota_sync_documents')
-    .select('state,version,updated_at')
-    .eq('user_id', userId)
-    .maybeSingle();
+  void userId; // Ownership is derived from auth.uid() inside the database RPC.
+  const { data, error } = await supabase.rpc('netrota_sync_get');
   if (error) throw error;
-  if (!data) return null;
-  const state = normalizeAppState(data.state);
-  if (!state || !Number.isSafeInteger(Number(data.version)) || Number(data.version) < 1) {
+  const row = data as { state?: unknown; version?: number | string; updated_at?: string } | null;
+  if (!row) return null;
+  const state = normalizeAppState(row.state);
+  if (!state || !Number.isSafeInteger(Number(row.version)) || Number(row.version) < 1) {
     throw new Error('Bulut senkronizasyon kaydı doğrulanamadı; üzerine yazılmadı.');
   }
-  return { state, version: Number(data.version), updatedAt: data.updated_at ?? undefined };
+  return { state, version: Number(row.version), updatedAt: row.updated_at ?? undefined };
 }
 
 /**
@@ -100,14 +98,11 @@ export async function syncCloudSnapshot(
 
 export async function readCloudHistory(userId: string): Promise<CloudHistoryItem[]> {
   if (!supabase) throw new Error('Supabase yapılandırılmamış.');
-  const { data, error } = await supabase
-    .from('netrota_sync_history')
-    .select('version,created_at,device_id')
-    .eq('user_id', userId)
-    .order('version', { ascending: false })
-    .limit(25);
+  void userId;
+  const { data, error } = await supabase.rpc('netrota_sync_history');
   if (error) throw error;
-  return (data ?? []).map((row) => ({
+  const rows = (data ?? []) as { version: number | string; created_at: string; device_id: string }[];
+  return rows.map((row) => ({
     version: Number(row.version),
     created_at: row.created_at,
     device_id: row.device_id,
@@ -116,14 +111,11 @@ export async function readCloudHistory(userId: string): Promise<CloudHistoryItem
 
 export async function restoreCloudVersion(userId: string, version: number): Promise<CloudSnapshot> {
   if (!supabase) throw new Error('Supabase yapılandırılmamış.');
-  const { data, error } = await supabase
-    .from('netrota_sync_history')
-    .select('state')
-    .eq('user_id', userId)
-    .eq('version', version)
-    .maybeSingle();
+  void userId;
+  const { data, error } = await supabase.rpc('netrota_sync_get_version', { p_version: version });
   if (error) throw error;
-  const historicalState = normalizeAppState(data?.state);
+  const row = data as { state?: unknown } | null;
+  const historicalState = normalizeAppState(row?.state);
   if (!historicalState) throw new Error('Seçilen geçmiş sürüm bulunamadı veya doğrulanamadı.');
   // Restoring is a new versioned operation; old history is never rewritten.
   return syncCloudSnapshot(userId, historicalState, true);
