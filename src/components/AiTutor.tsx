@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { AppState, DayOfWeek, Question, StudyBlock, SubjectId } from '../types';
 import { SUBJECT_MAP, SUBJECTS } from '../data/topics';
+import { isQuestionPublishable } from '../data/question-integrity';
 import { invokeNetRotaAI, fileToBase64, type AiMode, type AiTutorResponse } from '../lib/aiTutor';
 import { validateGeneratedQuestionDrafts } from '../lib/aiValidation';
 
