@@ -124,12 +124,12 @@ export const QUESTION_BANK: Question[] = [
     options: [
       'Bu konuyu da haftalık programa ekledik.',
       'Toplantıda önemli kararlar alındı.',
-      'Kütüphane de sessizce ders çalışan öğrenciler vardı.',
+      'Arkadaşımda bizimle gelecek.',
       'Yeni kitapları çantama koydum, evde unutmayayım.',
       'Deneme analizi de çalışma planının bir parçasıdır.',
     ],
     correctIndex: 2,
-    explanation: '"Kütüphane de" ifadesindeki "de" bulunma hâl ekidir ve bitişik yazılmalıdır ("Kütüphanede"). Cümleden çıkarıldığında anlam bozulur.',
+    explanation: '"Arkadaşım da bizimle gelecek." cümlesinde "da" bağlaçtır ve ayrı yazılmalıdır. "Arkadaşımda" biçimi, burada bulunma hâl eki gibi farklı bir anlam oluşturur; cümlenin vermek istediği "o da gelecek" anlamını karşılamaz.',
   },
   {
     id: 'q-tyt-tr-4',
