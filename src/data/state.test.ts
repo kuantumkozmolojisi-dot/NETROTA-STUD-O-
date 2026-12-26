@@ -29,6 +29,21 @@ test('rejects incomplete or malformed application states', () => {
   assert.equal(parseBackupText('{not-json'), null);
 });
 
+test('rejects malformed nested records before backup or cloud state can be applied', () => {
+  const invalidQuestion = freshState();
+  invalidQuestion.customQuestions = [{ id: 'broken-question' }] as unknown as AppState['customQuestions'];
+  assert.equal(normalizeAppState(invalidQuestion), null);
+
+  const invalidTest = freshState();
+  invalidTest.completedTests = [{ id: 'broken-test' }] as unknown as AppState['completedTests'];
+  assert.equal(normalizeAppState(invalidTest), null);
+
+  const invalidTopicStatus = freshState();
+  invalidTopicStatus.topicProgress.topic1 = 'finished' as AppState['topicProgress'][string];
+  assert.equal(isAppState(invalidTopicStatus), false);
+  assert.equal(parseBackupText(JSON.stringify(invalidQuestion)), null);
+});
+
 test('merges local-only and cloud-only progress without dropping either side', () => {
   const local = freshState();
   const remote = freshState();
