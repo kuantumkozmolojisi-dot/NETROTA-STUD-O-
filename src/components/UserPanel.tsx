@@ -26,7 +26,9 @@ import studentAvatar from '../assets/images/netrota_student_avatar_1797769861274
 
 interface UserPanelProps {
   state: AppState;
+  allQuestions: Question[];
   onUpdateProfile: (patch: Partial<UserProfile>) => void;
+  onReviewQuestion: (id: string, status: 'approved' | 'rejected') => void;
   onAddCustomQuestion: (q: Question) => void;
   onDeleteCustomQuestion: (id: string) => void;
   onImportState: (next: AppState) => void;
@@ -46,7 +48,9 @@ interface UserPanelProps {
 
 export const UserPanel: React.FC<UserPanelProps> = ({
   state,
+  allQuestions,
   onUpdateProfile,
+  onReviewQuestion,
   onAddCustomQuestion,
   onDeleteCustomQuestion,
   onImportState,
@@ -79,6 +83,8 @@ export const UserPanel: React.FC<UserPanelProps> = ({
   const [qTrack, setQTrack] = useState<ExamTrack>(profile.targetExam);
   const [qSubject, setQSubject] = useState<SubjectId>('matematik');
   const [qTopic, setQTopic] = useState('');
+  const [qOutcome, setQOutcome] = useState('');
+  const [qSourceUrl, setQSourceUrl] = useState('');
   const [qDiff, setQDiff] = useState<Difficulty>('Orta');
   const [qStem, setQStem] = useState('');
   const [qOpts, setQOpts] = useState(['', '', '', '', '']);
@@ -93,28 +99,65 @@ export const UserPanel: React.FC<UserPanelProps> = ({
   const handleAddQuestion = (e: React.FormEvent) => {
     e.preventDefault();
     const validOpts = qOpts.map((o) => o.trim()).filter(Boolean);
-    if (!qStem.trim() || validOpts.length < 4) {
-      showToast('Lütfen soru metnini ve en az 4 seçeneği doldurun.');
+    if (!qStem.trim() || validOpts.length < 4 || !qExp.trim() || !qOutcome.trim()) {
+      showToast('Soru, en az 4 seçenek, kazanım ve açıklamalı çözüm alanlarını doldurun.');
+      return;
+    }
+    const normalizedOptions = validOpts.map((option) => option.toLocaleLowerCase('tr-TR'));
+    if (new Set(normalizedOptions).size !== normalizedOptions.length) {
+      showToast('Aynı veya tekrar eden seçenekler kullanılamaz.');
+      return;
+    }
+    if (qSourceUrl.trim() && !/^https?:\/\//i.test(qSourceUrl.trim())) {
+      showToast('Kaynak bağlantısı http:// veya https:// ile başlamalıdır.');
+      return;
+    }
+    const duplicate = allQuestions.find((question) =>
+      question.track === qTrack &&
+      question.subject === qSubject &&
+      question.stem.trim().toLocaleLowerCase('tr-TR') === qStem.trim().toLocaleLowerCase('tr-TR'),
+    );
+    if (duplicate) {
+      showToast('Bu soru soru havuzunda zaten bulunuyor.');
       return;
     }
     const newQ: Question = {
       id: `q-custom-${Date.now()}`,
       track: qTrack,
       subject: qSubject,
+      topicId: undefined,
       topicLabel: qTopic.trim() || 'Özel Soru',
       difficulty: qDiff,
       stem: qStem.trim(),
       options: validOpts,
       correctIndex: Math.min(qCorrect, validOpts.length - 1),
-      explanation: qExp.trim() || 'Bu soru kullanıcı tarafından NetRota Studio soru bankasına eklendi.',
+      explanation: qExp.trim(),
+      explanationSteps: qExp.split('\n').map((step) => step.trim()).filter(Boolean),
+      topicTags: [qTopic.trim() || 'Özel Soru'],
+      learningOutcomes: [qOutcome.trim()],
+      assessmentSkills: ['editör tarafından sınıflandırılacak'],
+      hints: ['Soruda verilen bilgileri kazanımla ilişkilendirip istenen niceliği belirleyin.'],
+      source: {
+        title: qSourceUrl.trim() || 'Kaynak bilgisi girilmedi',
+        publisher: 'Kullanıcı tarafından bildirilen kaynak',
+        url: qSourceUrl.trim() || undefined,
+        note: 'Editör kaynak erişilebilirliğini, özgünlüğü ve kazanımla uyumunu doğrulamalıdır.',
+      },
+      verification: {
+        status: 'needs-review',
+        note: 'Editörün doğru cevap, çözüm, kaynak ve kazanım kontrolü bekleniyor.',
+      },
+      reviewStatus: 'pending',
       isCustom: true,
     };
     onAddCustomQuestion(newQ);
     setQStem('');
     setQTopic('');
+    setQOutcome('');
+    setQSourceUrl('');
     setQOpts(['', '', '', '', '']);
     setQExp('');
-    showToast('Soru NetRota Studio soru bankasına eklendi.');
+    showToast('Soru editör kuyruğuna eklendi; onaylanana kadar öğrenci testlerinde görünmez.');
   };
 
   const handleCloudAuth = async (mode: 'signin' | 'signup') => {
@@ -553,6 +596,7 @@ export const UserPanel: React.FC<UserPanelProps> = ({
             <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">
               Soru Bankasına Özel Soru Ekle
             </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">Yeni soru önce editör kuyruğuna alınır. Kaynak, kazanım ve çözüm kontrol edilmeden öğrenci testlerine eklenmez.</p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <select
                 value={qTrack}
@@ -588,6 +632,14 @@ export const UserPanel: React.FC<UserPanelProps> = ({
               value={qTopic}
               onChange={(e) => setQTopic(e.target.value)}
               placeholder="Konu başlığı (örn. Problemler)"
+              className="w-full text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
+            />
+            <input
+              required
+              type="text"
+              value={qOutcome}
+              onChange={(e) => setQOutcome(e.target.value)}
+              placeholder="Ölçülen kazanım (ör. Yüzde verisini problem bağlamında yorumlar)"
               className="w-full text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
             />
             <textarea
@@ -626,11 +678,19 @@ export const UserPanel: React.FC<UserPanelProps> = ({
                 </div>
               ))}
             </div>
-            <input
-              type="text"
+            <textarea
+              required
+              rows={4}
               value={qExp}
               onChange={(e) => setQExp(e.target.value)}
-              placeholder="Çözüm açıklaması (opsiyonel)"
+              placeholder="Adım adım çözüm (her adımı ayrı satıra yazabilirsiniz)"
+              className="w-full text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
+            />
+            <input
+              type="url"
+              value={qSourceUrl}
+              onChange={(e) => setQSourceUrl(e.target.value)}
+              placeholder="Kaynak URL (varsa)"
               className="w-full text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
             />
             <button
@@ -655,7 +715,7 @@ export const UserPanel: React.FC<UserPanelProps> = ({
                   <div key={q.id} className="py-3 flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                        {q.track} · {SUBJECT_MAP[q.subject].label} · {q.difficulty}
+                        {q.track} · {SUBJECT_MAP[q.subject].label} · {q.difficulty} · {q.reviewStatus === 'approved' ? 'Onaylandı' : q.reviewStatus === 'rejected' ? 'Reddedildi' : 'Editör bekliyor'}
                       </div>
                       <p className="text-xs text-slate-800 dark:text-slate-200 line-clamp-2 mt-0.5">
                         {q.stem}
@@ -674,6 +734,41 @@ export const UserPanel: React.FC<UserPanelProps> = ({
             )}
           </div>
         </div>
+
+        {profile.role === 'koc' && (
+          <section className="bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h2 className="font-display text-base font-semibold text-slate-900 dark:text-white">Editör onay kuyruğu</h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">Kaynak ve çözüm kontrolü tamamlanmadan sorular öğrenci havuzuna eklenmez.</p>
+              </div>
+              <span className="text-xs font-mono text-slate-500">{allQuestions.filter((question) => question.reviewStatus === 'pending').length} bekleyen</span>
+            </div>
+            <div className="rounded-lg border border-amber-200 dark:border-amber-900/60 bg-amber-50/70 dark:bg-amber-950/20 px-3 py-2 text-[11px] text-amber-900 dark:text-amber-200">
+              Güvenlik notu: Bu, uygulama içi editör görünümüdür. Rol seçimi mevcut istemci profilinden yapılır; merkezi sunucu yetkilendirmesi yerine geçmez.
+            </div>
+            {allQuestions.filter((question) => question.reviewStatus === 'pending').length === 0 ? (
+              <p className="text-sm text-slate-500 dark:text-slate-400">Onay bekleyen soru yok.</p>
+            ) : (
+              <div className="space-y-3">
+                {allQuestions.filter((question) => question.reviewStatus === 'pending').map((question) => (
+                  <article key={question.id} className="rounded-lg border border-slate-200 dark:border-slate-700 p-4 space-y-2">
+                    <div className="text-[11px] font-mono text-slate-500">{question.id} · {question.track} · {SUBJECT_MAP[question.subject].label} · {question.difficulty}</div>
+                    <p className="text-sm font-medium text-slate-900 dark:text-white">{question.stem}</p>
+                    <div className="text-xs text-slate-600 dark:text-slate-300">Kazanım: {(question.learningOutcomes ?? []).join(' / ') || 'Eksik'}</div>
+                    <div className="text-xs text-slate-600 dark:text-slate-300">Kaynak: {question.source?.url ? <a href={question.source.url} target="_blank" rel="noreferrer" className="underline">{question.source.title}</a> : question.source?.title ?? 'Eksik'}</div>
+                    <div className="text-xs text-slate-600 dark:text-slate-300">Doğrulama: {question.verification?.note ?? 'Kayıt yok'}</div>
+                    <div className="flex flex-wrap gap-2">
+                      <button type="button" onClick={() => onReviewQuestion(question.id, 'approved')} disabled={!question.source?.note || !question.explanation?.trim() || !question.learningOutcomes?.length || !question.explanationSteps?.length} className="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold disabled:opacity-40">Onayla ve yayımla</button>
+                      <button type="button" onClick={() => onReviewQuestion(question.id, 'rejected')} className="px-3 py-1.5 rounded-lg border border-rose-300 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs font-semibold">Reddet</button>
+                    </div>
+                    <p className="text-[10px] text-slate-500">Onay için kaynak notu, kazanım ve adım adım çözüm zorunludur. Görsel soruda görsel/şema da doğrulanmalıdır.</p>
+                  </article>
+                ))}
+              </div>
+            )}
+          </section>
+        )}
       )}
 
       {/* TAB: VERİ YEDEKLEME & KARNE */}
