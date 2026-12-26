@@ -78,6 +78,10 @@ for (const question of ALL_QUESTIONS) {
     if (visual.markers.some((point) => point.x < 0 || point.x > 100 || point.y < 0 || point.y > 100)) {
       failures.push(`${label}: harita işaretçisi görünür alanın dışında.`);
     }
+  } else if (visual?.kind === 'contour') {
+    if (visual.sites.length < 2 || visual.sites.some((site) => site.spacing <= 0) || visual.elevationInterval <= 0) {
+      failures.push(`${label}: izohips görselinde aralık veya yükselti bilgisi geçersiz.`);
+    }
   }
 }
 
