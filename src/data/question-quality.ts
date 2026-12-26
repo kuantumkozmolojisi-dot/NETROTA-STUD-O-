@@ -174,23 +174,20 @@ export function prepareBalancedQuestionSet(questions: Question[]): Question[] {
       .filter((item) => item.count === minCount)
       .map((item) => item.index);
     const target = candidatePositions[Math.floor(Math.random() * candidatePositions.length)];
-    const correctOption = question.options[correctIndex];
-    const distractors = shuffleArray(question.options.filter((_, index) => index !== correctIndex));
-    distractors.splice(target, 0, correctOption);
-
-    const oldIndices = question.options.map((_, index) => index).filter((index) => index !== correctIndex);
-    const distractorOrder = shuffleArray(oldIndices);
-    distractorOrder.splice(target, 0, correctIndex);
+    // Shuffle source indices once so the option text, explanations and misconception
+    // metadata always travel together after the answer position is randomized.
+    const newOrder = shuffleArray(question.options.map((_, index) => index).filter((index) => index !== correctIndex));
+    newOrder.splice(target, 0, correctIndex);
     positionCounts[target] += 1;
 
     return {
       ...question,
-      options: distractors,
+      options: newOrder.map((index) => question.options[index]),
       optionExplanations: question.optionExplanations
-        ? distractorOrder.map((index) => question.optionExplanations?.[index] ?? '')
+        ? newOrder.map((index) => question.optionExplanations?.[index] ?? '')
         : undefined,
       optionMisconceptions: question.optionMisconceptions
-        ? distractorOrder.map((index) => question.optionMisconceptions?.[index] ?? '')
+        ? newOrder.map((index) => question.optionMisconceptions?.[index] ?? '')
         : undefined,
       correctIndex: target,
     };
