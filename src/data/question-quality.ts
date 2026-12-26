@@ -241,7 +241,9 @@ export function getReinforcementQuestions(
       const sameSubject = question.subject === source.subject ? 1 : 0;
       return { question, score: score + sameTopic + sameSubject };
     })
-    .filter((item) => item.score > 0)
+    // A shared subject alone is not enough to call an item similar.
+    // Require at least a shared outcome/tag or an exact topic id.
+    .filter((item) => item.score > 1)
     .sort((a, b) => b.score - a.score)
     .slice(0, limit)
     .map((item) => item.question);
