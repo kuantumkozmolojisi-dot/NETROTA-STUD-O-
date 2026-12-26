@@ -18,6 +18,13 @@ const TRACK_SUBJECTS: Record<ExamTrack, SubjectId[]> = {
   KPSS: ['turkce', 'matematik', 'tarih', 'cografya'],
 };
 
+const TRACK_QUESTION_COUNTS: Record<ExamTrack, Partial<Record<SubjectId, number>>> = {
+  'YKS-TYT': { turkce: 40, matematik: 40, fizik: 7, kimya: 7, biyoloji: 6, tarih: 5, cografya: 5 },
+  'YKS-AYT': { matematik: 40, edebiyat: 24, fizik: 14, kimya: 13, biyoloji: 13, tarih: 10, cografya: 6 },
+  LGS: { turkce: 20, matematik: 20, tarih: 10, ingilizce: 10 },
+  KPSS: { turkce: 60, matematik: 60, tarih: 25, cografya: 18 },
+};
+
 export const MockAnalytics: React.FC<MockAnalyticsProps> = ({
   state,
   onAddMock,
@@ -71,13 +78,15 @@ export const MockAnalytics: React.FC<MockAnalyticsProps> = ({
     const subjRows = activeSubjects.map((subj) => {
       const c = Math.max(0, Number(scores[subj]?.c ?? 0));
       const w = Math.max(0, Number(scores[subj]?.w ?? 0));
-      const maxQ = SUBJECT_MAP[subj].defaultQuestionCount;
-      const b = Math.max(0, maxQ - c - w);
+      const maxQ = TRACK_QUESTION_COUNTS[track][subj] ?? SUBJECT_MAP[subj].defaultQuestionCount;
+      const safeCorrect = Math.min(c, maxQ);
+      const safeWrong = Math.min(w, Math.max(0, maxQ - safeCorrect));
+      const b = Math.max(0, maxQ - safeCorrect - safeWrong);
       const net = calcNet(c, w, track);
-      totalCorrect += c;
-      totalWrong += w;
+      totalCorrect += safeCorrect;
+      totalWrong += safeWrong;
       totalBlank += b;
-      return { subject: subj, correct: c, wrong: w, blank: b, net };
+      return { subject: subj, correct: safeCorrect, wrong: safeWrong, blank: b, net: calcNet(safeCorrect, safeWrong, track) };
     });
 
     const newExam: MockExam = {
@@ -114,7 +123,8 @@ export const MockAnalytics: React.FC<MockAnalyticsProps> = ({
       m.totalNet,
       (m.note ?? '').replace(/,/g, ';'),
     ]);
-    const csv = [header, ...rows].map((r) => r.join(',')).join('\n');
+    const escapeCsv = (value: string | number) => `"${String(value).replace(/"/g, '""')}"`;
+    const csv = [header, ...rows].map((r) => r.map(escapeCsv).join(',')).join('\r\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -232,7 +242,7 @@ export const MockAnalytics: React.FC<MockAnalyticsProps> = ({
                     <input
                       type="number"
                       min={0}
-                      max={40}
+                      max={TRACK_QUESTION_COUNTS[track][subj] ?? SUBJECT_MAP[subj].defaultQuestionCount}
                       placeholder="Doğru"
                       value={scores[subj]?.c ?? ''}
                       onChange={(e) =>
