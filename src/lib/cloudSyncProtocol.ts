@@ -49,6 +49,33 @@ export async function readCloudSnapshot(userId: string): Promise<CloudSnapshot |
  * server before the client merges and retries; a failed request never deletes
  * the local pending snapshot.
  */
+function baseVersionKey(userId: string): string {
+  return 'netrota_studio_sync_base_v1:' + userId;
+}
+
+function readBaseVersion(userId: string): number | null {
+  try {
+    const value = window.localStorage.getItem(baseVersionKey(userId));
+    if (value === null) return null;
+    const parsed = Number(value);
+    return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeBaseVersion(userId: string, version: number): void {
+  try {
+    window.localStorage.setItem(baseVersionKey(userId), String(version));
+  } catch {
+    // The server version still protects writes when browser storage is unavailable.
+  }
+}
+
+/**
+ * Compare-and-swap against the last version this device successfully observed.
+ * A stale device therefore creates a durable conflict record before rebasing.
+ */
 export async function syncCloudSnapshot(
   userId: string,
   initialState: AppState,
@@ -59,14 +86,21 @@ export async function syncCloudSnapshot(
   let candidate = normalizeAppState(initialState);
   if (!candidate) throw new Error('Yerel uygulama verisi doğrulanamadı.');
 
-  for (let attempt = 0; attempt < 6; attempt += 1) {
+  let expectedVersion = readBaseVersion(userId);
+  if (expectedVersion === null) {
     const current = await readCloudSnapshot(userId);
-    const baseVersion = current?.version ?? 0;
-    if (current) candidate = preferLocal ? mergeAppStates(current.state, candidate) : mergeAppStates(candidate, current.state);
+    expectedVersion = current?.version ?? 0;
+    if (current) {
+      candidate = preferLocal
+        ? mergeAppStates(current.state, candidate)
+        : mergeAppStates(candidate, current.state);
+    }
+  }
 
+  for (let attempt = 0; attempt < 6; attempt += 1) {
     const { data, error } = await supabase.rpc('netrota_sync_apply', {
       p_operation_id: operationId,
-      p_base_version: baseVersion,
+      p_base_version: expectedVersion,
       p_state: candidate,
       p_device_id: deviceId(),
     });
@@ -82,19 +116,27 @@ export async function syncCloudSnapshot(
       if (!confirmed || !Number.isSafeInteger(Number(result.version))) {
         throw new Error('Bulut eşitleme yanıtı doğrulanamadı; yerel yedek korundu.');
       }
+      writeBaseVersion(userId, Number(result.version));
       return { state: confirmed, version: Number(result.version) };
     }
     if (result?.status !== 'conflict') {
       throw new Error('Bulut eşitleme sonucu anlaşılamadı; yerel yedek korundu.');
     }
+
     const latest = normalizeAppState(result.state);
-    if (latest) candidate = preferLocal ? mergeAppStates(latest, candidate) : mergeAppStates(candidate, latest);
-    // A missing document is version zero; retry creates it atomically.
+    expectedVersion = Number(result.version ?? 0);
+    if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 0) {
+      throw new Error('Bulut sürüm bilgisi geçersiz; yerel yedek korundu.');
+    }
+    if (latest) {
+      candidate = preferLocal
+        ? mergeAppStates(latest, candidate)
+        : mergeAppStates(candidate, latest);
+    }
   }
 
   throw new Error('Eş zamanlı değişiklikler sürüyor. Veriler cihazda korundu; biraz sonra yeniden deneyin.');
 }
-
 
 export async function readCloudHistory(userId: string): Promise<CloudHistoryItem[]> {
   if (!supabase) throw new Error('Supabase yapılandırılmamış.');
