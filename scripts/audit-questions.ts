@@ -5,8 +5,8 @@ const failures: string[] = [];
 if (QUESTION_BANK.length !== 50) failures.push(`Soru havuzu 50 soru olmalı; bulunan: ${QUESTION_BANK.length}.`);
 const seenIds = new Set<string>();
 const seenStems = new Map<string, string>();
-const topicMap = new Map(TOPICS.map((topic) => [topic.id, topic]));
-const subjectMap = new Map(SUBJECTS.map((subject) => [subject.id, subject]));
+const topicMap = new Map(TOPICS.map((topic) => [topic.id, topic] as const));
+const subjectMap = new Map(SUBJECTS.map((subject) => [subject.id, subject] as const));
 const validTracks = new Set(['YKS-TYT', 'YKS-AYT', 'LGS', 'KPSS']);
 const validSubjects = new Set(['matematik', 'turkce', 'fizik', 'kimya', 'biyoloji', 'tarih', 'cografya', 'edebiyat', 'ingilizce']);
 
