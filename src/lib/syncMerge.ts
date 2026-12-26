@@ -71,12 +71,15 @@ export function mergeAppStates(local: AppState, remote: AppState): AppState {
     mockExams: mergeRows(local.mockExams as unknown as Row[], remote.mockExams as unknown as Row[], 'id') as unknown as AppState['mockExams'],
     errorBook: mergedErrorBook,
     studyBlocks: mergeRows(local.studyBlocks as unknown as Row[], remote.studyBlocks as unknown as Row[], 'id') as unknown as AppState['studyBlocks'],
+    completedExamSessionIds: [...new Set([...(remote.completedExamSessionIds ?? []), ...(local.completedExamSessionIds ?? [])])],
     activeExamSession: (() => {
       const mergedSession = mergeExamSession(local.activeExamSession, remote.activeExamSession);
       const clearTimes = [local.activeExamSessionClearedAt, remote.activeExamSessionClearedAt]
         .filter((value): value is string => Boolean(value))
         .map((value) => Date.parse(value));
       const newestClear = clearTimes.length ? Math.max(...clearTimes) : 0;
+      if (mergedSession && (local.completedExamSessionIds ?? []).includes(mergedSession.sessionId)) return null;
+      if (mergedSession && (remote.completedExamSessionIds ?? []).includes(mergedSession.sessionId)) return null;
       if (newestClear && (!mergedSession || newestClear >= Date.parse(mergedSession.updatedAt))) return null;
       return mergedSession;
     })(),
