@@ -50,7 +50,7 @@ export const SUBJECTS: SubjectMeta[] = [
     id: 'tarih',
     label: 'Tarih',
     shortLabel: 'TAR',
-    tracks: ['YKS-TYT', 'YKS-AYT', 'KPSS', 'LGS'],
+    tracks: ['YKS-TYT', 'YKS-AYT', 'KPSS'],
     defaultQuestionCount: 10,
     colorClass: 'text-amber-700 dark:text-amber-300',
     dotColor: '#D97706',
@@ -82,7 +82,35 @@ export const SUBJECTS: SubjectMeta[] = [
     colorClass: 'text-cyan-700 dark:text-cyan-300',
     dotColor: '#0891B2',
   },
-];
+
+  {
+    id: 'felsefe', label: 'Felsefe', shortLabel: 'FEL', tracks: ['YKS-TYT'],
+    defaultQuestionCount: 5, colorClass: 'text-violet-700 dark:text-violet-300', dotColor: '#7C3AED',
+  },
+  {
+    id: 'din', label: 'Din Kültürü', shortLabel: 'DİN', tracks: ['YKS-TYT', 'YKS-AYT', 'LGS'],
+    defaultQuestionCount: 6, colorClass: 'text-emerald-700 dark:text-emerald-300', dotColor: '#059669',
+  },
+  {
+    id: 'felsefeGrubu', label: 'Felsefe Grubu', shortLabel: 'FEL-G', tracks: ['YKS-AYT'],
+    defaultQuestionCount: 12, colorClass: 'text-purple-700 dark:text-purple-300', dotColor: '#9333EA',
+  },
+  {
+    id: 'fen', label: 'Fen Bilimleri', shortLabel: 'FEN', tracks: ['LGS'],
+    defaultQuestionCount: 20, colorClass: 'text-cyan-700 dark:text-cyan-300', dotColor: '#0891B2',
+  },
+  {
+    id: 'inkilap', label: 'T.C. İnkılap Tarihi', shortLabel: 'İNK', tracks: ['LGS'],
+    defaultQuestionCount: 10, colorClass: 'text-amber-700 dark:text-amber-300', dotColor: '#D97706',
+  },
+  {
+    id: 'vatandaslik', label: 'Vatandaşlık', shortLabel: 'VAT', tracks: ['KPSS'],
+    defaultQuestionCount: 9, colorClass: 'text-orange-700 dark:text-orange-300', dotColor: '#EA580C',
+  },
+  {
+    id: 'guncelBilgiler', label: 'Güncel Bilgiler', shortLabel: 'GÜN', tracks: ['KPSS'],
+    defaultQuestionCount: 6, colorClass: 'text-pink-700 dark:text-pink-300', dotColor: '#DB2777',
+  },];
 
 export const SUBJECT_MAP = Object.fromEntries(SUBJECTS.map((s) => [s.id, s])) as Record<
   SubjectMeta['id'],
@@ -475,4 +503,325 @@ export const TOPICS: Topic[] = [
       'En fazla güneşlenme süresi Güneydoğu Anadolu’da, en az ise Doğu Karadeniz’dedir.',
     ],
   },
-];
+
+  {
+    id: 'tyt-mat-4', track: 'YKS-TYT', subject: 'matematik', title: 'Geometri ve Üçgenler',
+    order: 1, estimatedMinutes: 60,
+    summary: 'Üçgenlerde açı-kenar ilişkileri, Pisagor bağıntısı, benzerlik ve temel geometrik çıkarımlar; şekil üzerinde verilen bilgileri oranlarla birleştirme.',
+    keyPoints: [
+      'Üçgende iç açılar toplamı 180°’dir.',
+      'Dik üçgende Pisagor bağıntısı uygulanır.',
+      'Benzer üçgenlerde karşılıklı kenar oranları eşittir.',
+    ],
+  },
+  {
+    id: 'tyt-mat-5', track: 'YKS-TYT', subject: 'matematik', title: 'Veri, Olasılık ve Grafikler',
+    order: 2, estimatedMinutes: 60,
+    summary: 'Veri tabloları, sütun ve çizgi grafikleri, aritmetik ortalama, medyan, açıklık ve temel olasılık problemlerini yorumlama.',
+    keyPoints: [
+      'Grafikte yatay ve düşey eksenlerin birimleri kontrol edilmelidir.',
+      'Aritmetik ortalama toplamın veri sayısına bölünmesidir.',
+      'Eş olasılıklı durumlarda olasılık istenen durum sayısının tüm durumlara oranıdır.',
+    ],
+  },
+  {
+    id: 'tyt-fiz-3', track: 'YKS-TYT', subject: 'fizik', title: 'İş, Enerji, Basınç ve Kaldırma',
+    order: 3, estimatedMinutes: 60,
+    summary: 'İş-enerji teoremi, mekanik enerji dönüşümleri, basınç ve kaldırma kuvveti ilişkilerini günlük yaşam örnekleri üzerinden değerlendirme.',
+    keyPoints: [
+      'Net iş kinetik enerji değişimine eşittir.',
+      'Katı basıncı kuvvetle doğru, temas alanıyla ters orantılıdır.',
+      'Durgun sıvı basıncı derinlik ve yoğunluğa bağlıdır.',
+    ],
+  },
+  {
+    id: 'tyt-kim-3', track: 'YKS-TYT', subject: 'kimya', title: 'Karışımlar, Asitler ve Bazlar',
+    order: 4, estimatedMinutes: 60,
+    summary: 'Homojen ve heterojen karışımların özellikleri, ayırma yöntemlerinin seçimi, asit-baz davranışı ve pH yorumlama.',
+    keyPoints: [
+      'Damıtma kaynama noktası farkından yararlanır.',
+      'Süzme çözünmeyen katı-sıvı karışımlarında kullanılır.',
+      '25 °C’de pH<7 asidik, pH>7 bazik ortamı gösterir.',
+    ],
+  },
+  {
+    id: 'tyt-biy-2', track: 'YKS-TYT', subject: 'biyoloji', title: 'Hücre Bölünmeleri ve Ekoloji',
+    order: 5, estimatedMinutes: 60,
+    summary: 'Mitoz ve mayozun sonuçları, kromozom davranışı, kalıtımın temel ilkeleri ve ekosistemde enerji aktarımı.',
+    keyPoints: [
+      'Mitozda kromozom sayısı korunur.',
+      'Mayoz kromozom sayısını yarıya indirir ve kalıtsal çeşitliliğe katkı sağlar.',
+      'Besin zincirinde enerji üreticilerden tüketicilere aktarılırken azalır.',
+    ],
+  },
+  {
+    id: 'tyt-tar-2', track: 'YKS-TYT', subject: 'tarih', title: 'Osmanlı ve Millî Mücadele Tarihi',
+    order: 6, estimatedMinutes: 60,
+    summary: 'Osmanlı merkez ve taşra teşkilatı, tımar sistemi, ıslahat hareketleri, Millî Mücadele kongreleri ve TBMM’nin açılış sürecini neden-sonuç ilişkisiyle inceleme.',
+    keyPoints: [
+      'Tımar sistemi askerî ve mali işlevleri birlikte yürütür.',
+      'Kongreler döneminde bölgesel direniş ulusal örgütlenmeye dönüşmüştür.',
+      'TBMM’nin açılması ulusal egemenlik ilkesini kurumsallaştırmıştır.',
+    ],
+  },
+  {
+    id: 'tyt-cog-2', track: 'YKS-TYT', subject: 'cografya', title: 'Nüfus, Yerleşme ve İklim',
+    order: 7, estimatedMinutes: 60,
+    summary: 'Nüfusun dağılışını etkileyen doğal ve beşerî faktörler, göç, yerleşme tipleri, iklim-bitki örtüsü ilişkisi ve Türkiye’de bölgesel farklılıklar.',
+    keyPoints: [
+      'Sanayi, ulaşım ve hizmetler nüfus çekebilir.',
+      'Yer şekilleri ve iklim yerleşmeyi sınırlar.',
+      'Akdeniz ikliminin doğal bitki örtüsü makidir.',
+    ],
+  },
+  {
+    id: 'tyt-fel-1', track: 'YKS-TYT', subject: 'felsefe', title: 'Felsefeye Giriş ve Felsefe Alanları',
+    order: 8, estimatedMinutes: 60,
+    summary: 'Bilgi, varlık, ahlak, sanat, siyaset ve din felsefesinin temel soruları; felsefi akımların görüşlerini örnekler üzerinden ayırt etme.',
+    keyPoints: [
+      'Empirizm deneyimi bilgi kaynağı sayar.',
+      'Rasyonalizm aklı temel bilgi kaynağı olarak görür.',
+      'Faydacılık eylemleri sonuçları ve yarar ölçütüyle değerlendirir.',
+    ],
+  },
+  {
+    id: 'tyt-din-1', track: 'YKS-TYT', subject: 'din', title: 'İnanç, İbadet ve Ahlak',
+    order: 9, estimatedMinutes: 60,
+    summary: 'İslam inancının temel esasları, ibadetlerin anlamı, ahlaki sorumluluk, kul hakkı ve toplumsal dayanışma kavramlarını metin ve örnek olaylarla yorumlama.',
+    keyPoints: [
+      'Tevhit Allah’ın birliğini ifade eder.',
+      'İbadetler bireysel ve toplumsal sorumluluk bilincini destekler.',
+      'Kul hakkı başkasının maddi ve manevi hakkını gözetmeyi gerektirir.',
+    ],
+  },
+  {
+    id: 'ayt-mat-3', track: 'YKS-AYT', subject: 'matematik', title: 'İntegral',
+    order: 10, estimatedMinutes: 60,
+    summary: 'Belirli integralin alan ve birikim yorumu, temel integral kuralları ve verilen aralıkta integral değerini hesaplama.',
+    keyPoints: [
+      'Belirsiz integral türev alma işleminin tersidir.',
+      'Belirli integralde üst sınır değeri ile alt sınır değeri farkı alınır.',
+      'İşaretli alan ile geometrik alan ayrımı yapılmalıdır.',
+    ],
+  },
+  {
+    id: 'ayt-mat-4', track: 'YKS-AYT', subject: 'matematik', title: 'Trigonometri ve Analitik Geometri',
+    order: 11, estimatedMinutes: 60,
+    summary: 'Trigonometrik oran ve özdeşlikler, birim çember, analitik düzlemde uzaklık ve doğru denklemi ile geometrik ilişkileri birlikte kullanma.',
+    keyPoints: [
+      'sin²x+cos²x=1 temel özdeşliğidir.',
+      'Dar açıda sinüs ve kosinüs pozitiftir.',
+      'İki nokta arası uzaklık Pisagor bağıntısıyla bulunur.',
+    ],
+  },
+  {
+    id: 'ayt-fiz-1', track: 'YKS-AYT', subject: 'fizik', title: 'Elektrik, Manyetizma ve Dalgalar',
+    order: 12, estimatedMinutes: 60,
+    summary: 'Elektrik alan ve potansiyel, manyetik alan, elektromanyetik indüksiyon ve dalga bağıntılarını matematiksel ve kavramsal olarak yorumlama.',
+    keyPoints: [
+      'Elektrik alanın yönü pozitif deneme yüküne etki eden kuvvet yönüdür.',
+      'Manyetik akı değişimi indüksiyon emk’si oluşturur.',
+      'Dalga hızı frekans ile dalga boyunun çarpımına eşittir.',
+    ],
+  },
+  {
+    id: 'ayt-kim-1', track: 'YKS-AYT', subject: 'kimya', title: 'Denge, Elektrokimya ve Organik Kimya',
+    order: 13, estimatedMinutes: 60,
+    summary: 'Kimyasal dengeye etki eden sıcaklık, basınç ve derişim değişimleri; elektrokimyasal hücreler ve organik bileşiklerin yapı-özellik ilişkileri.',
+    keyPoints: [
+      'Basınç artışı gaz mol sayısının az olduğu tarafa kaymayı destekler.',
+      'Galvanik hücrede elektronlar anottan katoda akar.',
+      'Alkenlerde çift bağın konumu yapısal izomerlik oluşturabilir.',
+    ],
+  },
+  {
+    id: 'ayt-biy-1', track: 'YKS-AYT', subject: 'biyoloji', title: 'Genetik, Fotosentez ve Ekoloji',
+    order: 14, estimatedMinutes: 60,
+    summary: 'Kalıtım problemleri, genetik çeşitlilik, fotosentez ve hücresel solunumun temel evreleri ile popülasyon dinamiklerini ilişkilendirme.',
+    keyPoints: [
+      'Monohibrit Aa×Aa çaprazlamasında aa olasılığı 1/4’tür.',
+      'Fotosentezin ışığa bağımlı evresinde su parçalanır.',
+      'Taşıma kapasitesi ortamın destekleyebileceği sürdürülebilir popülasyon büyüklüğüdür.',
+    ],
+  },
+  {
+    id: 'ayt-tar1-1', track: 'YKS-AYT', subject: 'tarih', title: 'Tarih-1: Osmanlı Yenileşmesi ve Millî Mücadele',
+    order: 15, estimatedMinutes: 60,
+    summary: 'Osmanlı modernleşmesi, anayasal gelişmeler, 19. yüzyıl yenileşme hareketleri, Millî Mücadele ve ulusal egemenliğe geçiş süreçlerini belge ve sonuçlarıyla değerlendirme.',
+    keyPoints: [
+      'Tanzimat Fermanı can, mal ve namus güvenliğini güvence altına alma vaadi içerir.',
+      'Meşrutiyet hareketleri anayasal yönetim arayışının aşamalarıdır.',
+      'Misakımillî bağımsızlık ve ulusal sınırlar hedefini ortaya koymuştur.',
+    ],
+  },
+  {
+    id: 'ayt-tar2-1', track: 'YKS-AYT', subject: 'tarih', title: 'Tarih-2: Dünya Tarihi ve Türk Dış Politikası',
+    order: 16, estimatedMinutes: 60,
+    summary: '20. yüzyıl dünya tarihi, iki kutuplu düzen, uluslararası kuruluşlar, Türk dış politikası ve yakın dönem gelişmelerini küresel bağlamda analiz etme.',
+    keyPoints: [
+      'Soğuk Savaş iki kutuplu güç dengesi etrafında şekillenmiştir.',
+      'NATO kolektif savunma ittifakıdır.',
+      'Türkiye’nin Milletler Cemiyetine katılımı çok taraflı diplomasi yaklaşımını yansıtır.',
+    ],
+  },
+  {
+    id: 'ayt-cog1-1', track: 'YKS-AYT', subject: 'cografya', title: 'Coğrafya-1: Nüfus, Ekonomi ve Türkiye',
+    order: 17, estimatedMinutes: 60,
+    summary: 'Nüfus politikaları, ekonomik sektörler, Türkiye’de sanayi ve hizmet dağılışı, bölgesel kalkınma ve ekonomik faaliyetlerin mekânsal sonuçlarını inceleme.',
+    keyPoints: [
+      'Hizmet sektörünün payındaki artış ekonomik çeşitlenme göstergesi olabilir.',
+      'Ham maddeye dayalı tesisler kaynaklara yakın kurulabilir.',
+      'Ulaşım ağları üretim ve pazar ilişkilerini etkiler.',
+    ],
+  },
+  {
+    id: 'ayt-cog2-1', track: 'YKS-AYT', subject: 'cografya', title: 'Coğrafya-2: Çevre ve Küresel Ortam',
+    order: 18, estimatedMinutes: 60,
+    summary: 'Çevre sorunları, doğal kaynak yönetimi, sürdürülebilirlik, havza sistemleri ve küresel çevresel süreçlerin yerel etkilerini yorumlama.',
+    keyPoints: [
+      'Orman kaybı erozyon ve yüzeysel akış riskini artırabilir.',
+      'Baraj gölleri sedimentin bir bölümünü tutar.',
+      'Sürdürülebilir yönetim ekolojik, ekonomik ve toplumsal boyutları birlikte ele alır.',
+    ],
+  },
+  {
+    id: 'ayt-fel-1', track: 'YKS-AYT', subject: 'felsefeGrubu', title: 'Felsefe Grubu: Psikoloji, Sosyoloji ve Mantık',
+    order: 19, estimatedMinutes: 60,
+    summary: 'Psikolojide öğrenme ve davranış, sosyolojide toplumsal kurumlar ve değişme, mantıkta kavram-önerme-akıl yürütme ilişkilerini ayırt etme.',
+    keyPoints: [
+      'Olumlu pekiştirme davranışın tekrarlanma olasılığını artırır.',
+      'Toplumsal kurumlar temel ihtiyaçların karşılanmasına yönelik kalıplaşmış yapılardır.',
+      'Genel önermeden özel sonuca gidiş tümdengelime örnektir.',
+    ],
+  },
+  {
+    id: 'ayt-din-1', track: 'YKS-AYT', subject: 'din', title: 'Din Kültürü: Kur’an Yorumu ve İslam Düşüncesi',
+    order: 20, estimatedMinutes: 60,
+    summary: 'Kur’an’ın anlaşılması ve yorumlanmasında bağlam, temel kaynaklar, yorum gelenekleri ve İslam düşüncesindeki farklılaşma nedenlerini değerlendirme.',
+    keyPoints: [
+      'Ayetlerin dilsel ve tarihsel bağlamı yorumda önem taşır.',
+      'Yorum farklılıkları bilgi, yöntem ve koşullardaki farklılıklarla ilişkilidir.',
+      'Dinî kavramlar metin bağlamından koparılmadan değerlendirilmelidir.',
+    ],
+  },
+  {
+    id: 'lgs-tr-2', track: 'LGS', subject: 'turkce', title: 'Paragraf, Sözel Mantık ve Çıkarım',
+    order: 21, estimatedMinutes: 60,
+    summary: 'Paragrafta ana düşünce, çıkarım, metinler arası ilişki ve çok aşamalı sözel mantık sorularında verilen koşulları sıralama.',
+    keyPoints: [
+      'Kesin çıkarım için yalnızca verilen öncüller kullanılmalıdır.',
+      'Sıralama sorularında önce doğrudan ilişkiler zinciri kurulur.',
+      'Paragrafın ana düşüncesi metnin tamamını kapsamalıdır.',
+    ],
+  },
+  {
+    id: 'lgs-mat-2', track: 'LGS', subject: 'matematik', title: 'Cebirsel İfadeler ve Doğrusal İlişkiler',
+    order: 22, estimatedMinutes: 60,
+    summary: 'Cebirsel ifadeler, doğrusal ilişkiler, denklem kurma, tablo-grafik okuma ve günlük yaşam problemlerini matematiksel modele dönüştürme.',
+    keyPoints: [
+      'Benzer terimler toplanıp çıkarılabilir.',
+      'Sabit hızda yol, hız ve zamanla doğru orantılıdır.',
+      'Grafikte değişkenlerin birim ve ölçekleri dikkatle okunmalıdır.',
+    ],
+  },
+  {
+    id: 'lgs-fen-1', track: 'LGS', subject: 'fen', title: 'Mevsimler, Genetik, Basınç ve Elektrik',
+    order: 23, estimatedMinutes: 60,
+    summary: 'Mevsimlerin oluşumu, DNA ve kalıtım, basınç, kuvvet-hareket, madde ve elektrik devrelerini deney düzenekleri ve günlük yaşamla ilişkilendirme.',
+    keyPoints: [
+      'Mevsimler eksen eğikliği ve yıllık dolanmayla oluşur.',
+      'DNA’da adenin timinle, guanin sitozinle eşleşir.',
+      'Katı basıncı temas alanı azaldığında artar.',
+      'Seri devrede bir eleman çıkarılırsa devre kesilir.',
+    ],
+  },
+  {
+    id: 'lgs-ink-1', track: 'LGS', subject: 'inkilap', title: 'Millî Mücadele ve Atatürkçülük',
+    order: 24, estimatedMinutes: 60,
+    summary: 'Millî Mücadele hazırlık dönemi, kongreler, cepheler, Lozan, Cumhuriyet’in ilanı ve Atatürk ilke ve inkılaplarını tarihsel bağlam içinde değerlendirme.',
+    keyPoints: [
+      'Sivas Kongresi millî cemiyetleri tek çatı altında birleştirmiştir.',
+      'Tevhid-i Tedrisat eğitimde birliği amaçlamıştır.',
+      'İnkılapların amaç ve sonuçları birlikte incelenmelidir.',
+    ],
+  },
+  {
+    id: 'lgs-din-1', track: 'LGS', subject: 'din', title: 'Kader, Zekât ve Paylaşma',
+    order: 25, estimatedMinutes: 60,
+    summary: 'Kader ve kaza, irade ve sorumluluk, zekât, sadaka, paylaşma, ahlak ve dinî hayat konularını günlük yaşam örnekleri üzerinden değerlendirme.',
+    keyPoints: [
+      'İnsan iradesiyle seçtiği davranışlardan sorumludur.',
+      'Zekât ve sadaka yardımlaşmayı güçlendirir.',
+      'Dinî kavramlar davranış örnekleriyle ilişkilendirilmelidir.',
+    ],
+  },
+  {
+    id: 'lgs-ing-2', track: 'LGS', subject: 'ingilizce', title: 'Davete Katılma, Reddetme ve Tercihler',
+    order: 26, estimatedMinutes: 60,
+    summary: 'Davet kabul etme ve reddetme, mazeret belirtme, tercih ifade etme ve kısa diyaloglarda iletişim amacını belirleme.',
+    keyPoints: [
+      'Would you like to...? davet kalıbıdır.',
+      'I’d love to, but... nazikçe reddetme ve mazeret belirtme işlevi taşır.',
+      'Diyalogda cevap, önceki konuşmacının amacına uygun olmalıdır.',
+    ],
+  },
+  {
+    id: 'kpss-tur-1', track: 'KPSS', subject: 'turkce', title: 'Genel Yetenek Türkçe: Anlam ve Paragraf',
+    order: 27, estimatedMinutes: 60,
+    summary: 'Sözcükte ve cümlede anlam, paragraf ana düşüncesi, çıkarım, anlatım bütünlüğü ve dil bilgisi sorularında dikkatli okuma teknikleri.',
+    keyPoints: [
+      'Ana düşünce parçanın bütününü kapsayan yargıdır.',
+      'Karşılaştırma ifadeleri iki durum arasındaki ortak ve farklı yönleri gösterir.',
+      'Çeldiricilerde kapsamı daraltan veya metinde olmayan bilgiye dikkat edilmelidir.',
+    ],
+  },
+  {
+    id: 'kpss-mat-1', track: 'KPSS', subject: 'matematik', title: 'Genel Yetenek Matematik: Problemler',
+    order: 28, estimatedMinutes: 60,
+    summary: 'Temel işlemler, oran-orantı, yüzde, sayı ve yaş problemleri ile tablo ve grafiklerden nicel sonuç çıkarma.',
+    keyPoints: [
+      'Oranlı paylaşımda toplam pay katsayıları toplanır.',
+      'Ardışık yüzde değişimleri ayrı ayrı uygulanır.',
+      'Problemde bilinmeyen tanımlanıp verilenler denkleme aktarılır.',
+    ],
+  },
+  {
+    id: 'kpss-tar-2', track: 'KPSS', subject: 'tarih', title: 'Genel Kültür Tarih: Türk-İslam ve Osmanlı',
+    order: 29, estimatedMinutes: 60,
+    summary: 'Türk-İslam devletleri, ikta ve merkezi teşkilat, Osmanlı yönetimi, kültür-medeniyet ve tarihsel kurumlar arasında karşılaştırma yapma.',
+    keyPoints: [
+      'İkta sistemi hizmet karşılığı gelir tahsisine dayanır.',
+      'Divan-ı Hümayun’da nihai otorite klasik dönemde padişahtır.',
+      'Kurumların görevleri dönem ve yönetim anlayışıyla ilişkilendirilmelidir.',
+    ],
+  },
+  {
+    id: 'kpss-cog-2', track: 'KPSS', subject: 'cografya', title: 'Genel Kültür Coğrafya: İklim ve Yerel Saat',
+    order: 30, estimatedMinutes: 60,
+    summary: 'Türkiye’nin iklimi, yer şekilleri, tarım ve ekonomik coğrafyası, matematik konum ve yerel saat hesapları üzerinde uygulamalı değerlendirme.',
+    keyPoints: [
+      'Karadeniz kıyılarında orografik yağış etkilidir.',
+      'Bir meridyen arası yerel saat farkı 4 dakikadır.',
+      'İklim koşulları tarımsal ürün ve faaliyet takvimini etkiler.',
+    ],
+  },
+  {
+    id: 'kpss-vat-1', track: 'KPSS', subject: 'vatandaslik', title: 'Anayasa, Temel Haklar ve Devlet Organları',
+    order: 31, estimatedMinutes: 60,
+    summary: 'Anayasa’nın temel ilkeleri, yasama-yürütme-yargı, temel hak ve özgürlükler, idare ve vatandaşlık hukukunun temel kavramlarını inceleme.',
+    keyPoints: [
+      'Yasama yetkisi TBMM’ye aittir ve devredilemez.',
+      'Temel hakların sınırlanması anayasal şartlara ve kanuna bağlıdır.',
+      'Kuvvetler ayrılığı ve hukuk devleti ilkeleri birlikte değerlendirilir.',
+    ],
+  },
+  {
+    id: 'kpss-gun-1', track: 'KPSS', subject: 'guncelBilgiler', title: 'Güncel Bilgiler ve Uluslararası Kuruluşlar',
+    order: 32, estimatedMinutes: 60,
+    summary: 'Uluslararası kuruluşların amaç ve görev alanları, Türkiye’nin üyelikleri, kültür-bilim kurumları ve güncel gelişmeleri doğrulanabilir kaynaklardan takip etme.',
+    keyPoints: [
+      'UNESCO eğitim, bilim, kültür ve iletişim alanlarında çalışır.',
+      'Uluslararası kurumların merkezleri ve görevleri birbirinden ayrılmalıdır.',
+      'Güncel olay soruları yayımlanmadan önce tarih ve kaynak yönünden yenilenmelidir.',
+    ],
+  },];
