@@ -588,6 +588,7 @@ export const UserPanel: React.FC<UserPanelProps> = ({
 
       {/* TAB: ÖZEL SORU EKLEME */}
       {activeTab === 'sorular' && (
+        <>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <form
             onSubmit={handleAddQuestion}
@@ -769,6 +770,7 @@ export const UserPanel: React.FC<UserPanelProps> = ({
             )}
           </section>
         )}
+        </>
       )}
 
       {/* TAB: VERİ YEDEKLEME & KARNE */}
