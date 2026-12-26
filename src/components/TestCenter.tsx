@@ -29,6 +29,7 @@ import type {
 import { EXAM_TRACK_INFO, SUBJECT_MAP, SUBJECTS } from '../data/topics';
 import { TEST_PRESETS } from '../data/questions';
 import { calcNet, shuffleArray } from '../data/seed';
+import { localDateKey } from '../learning/engine';
 import { getCalibratedDifficulty, getReinforcementQuestions, personalizedQuestionHint, prepareBalancedQuestionSet, selectBlueprintBalancedQuestions } from '../data/question-quality';
 import { QuestionMetadata, QuestionVisualView } from './QuestionVisual';
 import { NetRotaCornerSeal, NetRotaWatermark } from './NetRotaWatermark';
@@ -219,7 +220,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
       code: activeSession.code,
       track: activeSession.track,
       subject: activeSession.subject,
-      date: new Date().toISOString().slice(0, 10),
+      date: localDateKey(),
       durationSeconds: elapsedSeconds,
       totalQuestions: activeSession.questions.length,
       correct,
