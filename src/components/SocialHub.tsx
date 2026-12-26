@@ -395,7 +395,7 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
     const questions = buildQuestions('yazar-eser', 5);
     const { error: insertError } = await supabase.rpc('netrota_create_duel', {
       p_opponent_id: opponentId,
-      p_question_set: questions.map(({ correctIndex: _answer, ...question }) => question),
+      p_question_set: questions.map(({ prompt, options }) => ({ prompt, options })),
       p_answer_keys: questions.map((question) => question.correctIndex),
     });
     if (insertError) throw insertError;
@@ -417,7 +417,7 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
     const questions = buildQuestions('kavram', 5);
     const { error: insertError } = await supabase.rpc('netrota_create_room', {
       p_title: roomTitle.trim(), p_invite_code: inviteCode(), p_max_players: 8,
-      p_question_set: questions.map(({ correctIndex: _answer, ...question }) => question),
+      p_question_set: questions.map(({ prompt, options }) => ({ prompt, options })),
       p_answer_keys: questions.map((question) => question.correctIndex),
     });
     if (insertError) throw insertError;
@@ -647,9 +647,9 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
     if (!isPlayer) return null;
     const ownAnswers = duelAnswers.filter((x) => x.duel_id === duel.id && x.user_id === user?.id);
     const nextIndex = duel.question_set.findIndex((_x, i) => !ownAnswers.some((a) => a.question_index === i));
-    const otherId = duel.challenger_id === user?.id ? duel.opponent_id : duel.challenger_id;
-    const otherAnswers = duelAnswers.filter((x) => x.duel_id === duel.id && x.user_id === otherId);
-    if (duel.status === 'completed' || nextIndex < 0) return <div className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200">Sen {ownAnswers.filter((x) => x.is_correct).length}/{duel.question_set.length} doğru · Rakibin {otherAnswers.filter((x) => x.is_correct).length}/{duel.question_set.length} doğru. Sonuç: {duel.status === 'completed' ? (duel.winner_id === user?.id ? 'Kazandın!' : duel.winner_id ? 'Rakibin kazandı.' : 'Berabere.') : 'Rakibin tamamlaması bekleniyor.'}</div>;
+    const ownScore = duel.challenger_id === user?.id ? duel.challenger_score : duel.opponent_score;
+    const opponentScore = duel.challenger_id === user?.id ? duel.opponent_score : duel.challenger_score;
+    if (duel.status === 'completed' || nextIndex < 0) return <div className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800 dark:bg-emerald-950/30 dark:text-emerald-200">Sen {ownScore}/{duel.question_set.length} doğru · Rakibin {opponentScore}/{duel.question_set.length} doğru. Sonuç: {duel.status === 'completed' ? (duel.winner_id === user?.id ? 'Kazandın!' : duel.winner_id ? 'Rakibin kazandı.' : 'Berabere.') : 'Rakibin tamamlaması bekleniyor.'}</div>;
     if (duel.status !== 'active') return null;
     const q = duel.question_set[nextIndex];
     return <div className="mt-3 rounded-xl border border-blue-200 bg-blue-50/70 p-4 dark:border-blue-900 dark:bg-blue-950/20"><div className="mb-2 text-xs font-semibold text-blue-700 dark:text-blue-300">Soru {nextIndex + 1}/{duel.question_set.length} · {ownAnswers.length} cevaplandı</div><p className="mb-3 text-sm font-semibold">{q.prompt}</p><div className="grid gap-2 sm:grid-cols-2">{q.options.map((option, i) => <button key={option} onClick={() => void submitDuelAnswer(duel, nextIndex, i)} disabled={busy} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-left text-sm hover:border-blue-400 dark:border-slate-700 dark:bg-slate-900">{option}</button>)}</div><p className="mt-2 text-xs text-slate-500">Rakip cevapları geldikçe skor canlı güncellenir.</p></div>;
