@@ -569,7 +569,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex w-full sm:w-auto flex-wrap items-center justify-end gap-2 shrink-0">
             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono text-sm font-semibold tabular-nums text-slate-900 dark:text-white">
               <Clock className="w-4 h-4 text-blue-700 dark:text-blue-400" />
               {formatTimer(activeSession.mode === 'sinav' ? secondsLeft : elapsedSeconds)}
@@ -613,6 +613,20 @@ export const TestCenter: React.FC<TestCenterProps> = ({
           </div>
         </div>
 
+        {readingMode && (
+          <div className="max-w-[1100px] mx-auto px-1 pt-3">
+            <div className="h-1.5 rounded-full bg-[#e7e2d8] dark:bg-slate-800 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-blue-700 dark:bg-blue-400 transition-[width] duration-300"
+                style={{ width: `${((currentIndex + 1) / activeSession.questions.length) * 100}%` }}
+              />
+            </div>
+            <div className="flex justify-between gap-3 pt-2 text-[10px] uppercase tracking-[0.16em] font-semibold text-slate-500 dark:text-slate-400">
+              <span>Okuma odağı</span>
+              <span className="font-mono tabular-nums normal-case tracking-normal">{currentIndex + 1} / {activeSession.questions.length}</span>
+            </div>
+          </div>
+        )}
         <div className={readingMode ? 'grid grid-cols-1 gap-4 max-w-[1100px] mx-auto pt-4' : 'grid grid-cols-1 lg:grid-cols-12 gap-5 items-start'}>
           {/* Main Stamped Question Paper Sheet */}
           <div className={readingMode ? 'w-full relative rounded-2xl border border-[#e2ddd2] dark:border-slate-700 bg-[#fffdf8] dark:bg-[#111a2e] p-5 sm:p-10 min-h-[70vh] shadow-[0_16px_50px_rgba(35,40,50,0.08)] flex flex-col justify-between' : 'lg:col-span-9 relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-6 sm:p-8 min-h-[480px] flex flex-col justify-between'}>
