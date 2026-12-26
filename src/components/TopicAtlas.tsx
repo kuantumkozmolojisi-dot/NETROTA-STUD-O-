@@ -16,6 +16,7 @@ import type { AppState, CompletedTest, ExamTrack, Question, SubjectId, Topic, To
 import { EXAM_TRACK_INFO, SUBJECT_MAP, SUBJECTS, TOPICS } from '../data/topics';
 import { calcNet } from '../data/seed';
 import { localDateKey } from '../learning/engine';
+import { TOPIC_LESSONS } from '../data/topic-lessons';
 
 interface TopicAtlasProps {
   state: AppState;
@@ -270,6 +271,12 @@ export const TopicAtlas: React.FC<TopicAtlasProps> = ({
               <h1 className="mb-4 font-display text-2xl font-bold sm:text-3xl">{readerTopic.title}</h1>
               <p className="font-serif">{readerTopic.summary}</p>
             </section>
+            {(TOPIC_LESSONS[readerTopic.id] ?? []).map((section, index) => (
+              <section key={section.heading} className="mb-9">
+                <h2 className="mb-3 font-display text-lg font-bold">{section.heading}</h2>
+                <p className="whitespace-pre-line font-serif">{section.body}</p>
+              </section>
+            ))}
             <section className="mb-9">
               <h3 className="mb-3 font-display text-lg font-bold">Temel bilgiler ve kazanım noktaları</h3>
               <ol className="list-decimal space-y-4 pl-6 font-serif">

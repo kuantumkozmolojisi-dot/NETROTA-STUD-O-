@@ -1,6 +1,33 @@
 import type { CompletedTest, Difficulty, ExamTrack, Question, SubjectId } from '../types';
 import { shuffleArray } from './seed';
 
+const LEARNING_OUTCOMES_BY_TOPIC: Record<string, string[]> = {
+  'tyt-tr-1': ['Sözcüğün gerçek, mecaz ve terim anlamını bağlamdan belirler.', 'Cümleler arasındaki neden, amaç ve koşul ilişkilerini ayırt eder.'],
+  'tyt-tr-2': ['Paragrafın ana düşüncesini yardımcı düşüncelerden ayırır.', 'Paragrafın yapı ve düşünceyi geliştirme yollarını çözümler.'],
+  'tyt-tr-3': ['Sözcüklerdeki ses olaylarını kök ve ek ilişkisiyle belirler.', 'Yazım ve noktalama kurallarını bağlama uygun uygular.'],
+  'tyt-mat-1': ['Sayı kümeleri ve işlem özelliklerini problem durumlarında kullanır.', 'Basamak değeri ve bölünebilme kurallarını uygular.'],
+  'tyt-mat-2': ['Sözel problem durumlarını denklem ve oran ilişkileriyle modeller.', 'Yüzde, hareket, iş ve karışım problemlerini çözer.'],
+  'tyt-mat-3': ['Fonksiyonların tanım, görüntü, bileşke ve ters ilişkilerini yorumlar.', 'Polinomlarda kalan ve çarpan teoremlerini uygular.'],
+  'tyt-fiz-1': ['Hareket grafiklerinden hız, ivme ve yer değiştirmeyi yorumlar.', 'Newton yasalarını net kuvvet ve serbest cisim diyagramlarıyla uygular.'],
+  'tyt-fiz-2': ['Elektrik devrelerinde akım, gerilim, direnç ve gücü ilişkilendirir.', 'Ayna ve merceklerde görüntü özelliklerini ışınlarla açıklar.'],
+  'tyt-kim-1': ['Atom numarası, kütle numarası ve izotop ilişkilerini çözümler.', 'Periyodik özelliklerin değişimini atom yapısıyla açıklar.'],
+  'tyt-kim-2': ['Kimyasal bağ ve moleküller arası etkileşimleri sınıflandırır.', 'Mol, kütle ve tanecik sayısı arasında hesaplama yapar.'],
+  'tyt-biy-1': ['Canlıların temel bileşiklerinin yapı ve görevlerini ilişkilendirir.', 'Hücre organelleri ve zar geçiş mekanizmalarını açıklar.'],
+  'tyt-tar-1': ['İlk Türk devletlerinde yönetim ve toplum yapısını açıklar.', 'Millî Mücadele belgeleri ve inkılapları tarihsel bağlamda değerlendirir.'],
+  'tyt-cog-1': ['Atmosfer, sıcaklık, basınç ve nem ilişkilerini yorumlar.', 'İzohips haritalarını ve Türkiye yer şekillerinin sonuçlarını çözümler.'],
+  'ayt-mat-1': ['Türevi değişim hızı ve teğet eğimi olarak yorumlar.', 'Türev yardımıyla artma-azalma ve ekstremum problemlerini çözer.'],
+  'ayt-mat-2': ['Logaritma tanım ve kurallarını üstel ilişkiyle uygular.', 'Aritmetik ve geometrik dizilerde terim ve toplam hesaplar.'],
+  'ayt-edb-1': ['Divan şiirinin nazım biçimi, ölçü ve mazmun özelliklerini ayırt eder.', 'Tanzimat dönemlerini sanat anlayışı, sanatçı ve eserleriyle karşılaştırır.'],
+  'ayt-edb-2': ['Servetifünun sanatçı ve eserlerini dönem özellikleriyle ilişkilendirir.', 'Fecriati topluluğunun sanat anlayışını ve temsilcilerini tanır.'],
+  'ayt-edb-3': ['Millî Edebiyatın dil ve düşünce özelliklerini açıklar.', 'Cumhuriyet dönemi romanlarında tema, yazar ve eser ilişkisi kurar.'],
+  'ayt-edb-4': ['İlk İslami Türkçe eserleri yazar, tür ve amaçlarıyla eşleştirir.', 'Geçiş dönemi eserlerinin kültürel ve edebî özelliklerini karşılaştırır.'],
+  'lgs-mat-1': ['EBOB ve EKOK kavramlarını problem bağlamında kullanır.', 'Üslü ifadeler ve bilimsel gösterimle işlem yapar.'],
+  'lgs-tr-1': ['Fiilimsileri tür ve cümledeki görevlerine göre sınıflandırır.', 'Cümlenin ögelerini yüklem merkezli çözümleme ile belirler.'],
+  'lgs-ing-1': ['Davet etme, kabul ve nazikçe reddetme kalıplarını kullanır.', 'Tercih ve sıklık ifadelerini diyalog bağlamında yorumlar.'],
+  'kpss-tar-1': ['Osmanlı merkez teşkilatı görevlilerinin sorumluluklarını ayırt eder.', 'Dirlik ve tımar sisteminin mali, askerî ve toplumsal işlevlerini açıklar.'],
+  'kpss-cog-1': ['Türkiye’nin matematik ve özel konumunun sonuçlarını değerlendirir.', 'Türkiye’de ekonomik faaliyetlerin dağılışını doğal ve beşerî etkenlerle açıklar.'],
+};
+
 const TYT_WEIGHTS: Partial<Record<SubjectId, number>> = {
   turkce: 40, matematik: 40, tarih: 5, cografya: 5, fizik: 7, kimya: 7, biyoloji: 6,
 };
@@ -16,7 +43,7 @@ export function enrichQuestion(question: Question): Question {
     topicTags: question.topicTags?.length ? question.topicTags : [question.topicLabel],
     learningOutcomes: question.learningOutcomes?.length
       ? question.learningOutcomes
-      : [question.topicLabel + ' konusundaki temel kavramları tanıma ve uygulama'],
+      : LEARNING_OUTCOMES_BY_TOPIC[question.topicId ?? ''] ?? [question.topicLabel + ' konusundaki temel kavramları tanıma ve uygulama'],
     assessmentSkills: question.assessmentSkills?.length
       ? question.assessmentSkills
       : ['kavram bilgisi', 'uygulama ve yorumlama'],
