@@ -601,7 +601,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
 
         <div className={`grid grid-cols-1 ${isFullscreen ? "lg:grid-cols-1" : "lg:grid-cols-12"} gap-5 items-start`}>
           {/* Main Stamped Question Paper Sheet */}
-          <div className={`${isFullscreen ? "lg:col-span-1" : "lg:col-span-9"} relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-6 sm:p-8 min-h-[480px] flex flex-col justify-between">
+          <div className={`${isFullscreen ? "lg:col-span-1" : "lg:col-span-9"} relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-6 sm:p-8 min-h-[480px] flex flex-col justify-between`}>
             {/* BIG N NETROTA WATERMARK STAMP */}
             <NetRotaWatermark
               style={isFullscreen ? 'off' : profile.watermarkStyle}
