@@ -604,8 +604,8 @@ export const TestCenter: React.FC<TestCenterProps> = ({
           <div className={`${isFullscreen ? "lg:col-span-1" : "lg:col-span-9"} relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-6 sm:p-8 min-h-[480px] flex flex-col justify-between">
             {/* BIG N NETROTA WATERMARK STAMP */}
             <NetRotaWatermark
-              style={profile.watermarkStyle}
-              opacity={profile.watermarkOpacity}
+              style={isFullscreen ? 'off' : profile.watermarkStyle}
+              opacity={isFullscreen ? 0 : profile.watermarkOpacity}
               code={activeSession.code}
             />
 
@@ -633,7 +633,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
                     <Flag className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">{flagged[q.id] ? 'İşaretli' : 'İşaretle'}</span>
                   </button>
-                  {profile.showCornerSeal && <NetRotaCornerSeal code={activeSession.code} compact />}
+                  {!isFullscreen && profile.showCornerSeal && <NetRotaCornerSeal code={activeSession.code} compact />}
                 </div>
               </div>
 
