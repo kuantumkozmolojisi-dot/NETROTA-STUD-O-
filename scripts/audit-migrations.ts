@@ -20,7 +20,7 @@ for (const name of names) {
 const syncName = names.find((name) => name.includes('cloud_sync_protocol'));
 assert.ok(syncName, 'Sürüm kontrollü bulut eşitleme migrationı bulunamadı.');
 const sync = await readFile(join(directory, syncName), 'utf8');
-const required = [
+const required: Array<[RegExp, string]> = [
   [/create table if not exists public\.netrota_sync_documents/i, 'eşitleme belge tablosu'],
   [/create table if not exists public\.netrota_sync_history/i, 'değiştirilemez geçmiş tablosu'],
   [/create table if not exists public\.netrota_sync_conflicts/i, 'çakışma kayıt tablosu'],
