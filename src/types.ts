@@ -22,6 +22,7 @@ export type UserRole = 'ogrenci' | 'veli' | 'koc';
 export type NavSection =
   | 'panel'
   | 'konular'
+  | 'ogrenme'
   | 'testler'
   | 'denemeler'
   | 'hatadefteri'
