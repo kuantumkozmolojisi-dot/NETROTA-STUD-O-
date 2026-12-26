@@ -3,7 +3,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import type { User } from '@supabase/supabase-js';
 import type { AppState } from '../types';
 import { DEFAULT_APP_STATE, saveAppState } from '../data/seed';
-import { isAppState, mergeAppStates, normalizeAppState } from '../data/state';
+import { mergeAppStates, normalizeAppState } from '../data/state';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
 const PENDING_SYNC_PREFIX = 'netrota_studio_pending_sync_v1:';
