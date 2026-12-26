@@ -2,10 +2,10 @@ import type { AppState, PersistedExamSession } from '../types';
 
 type Row = Record<string, unknown>;
 
-function mergeRows<T extends Row>(local: T[], remote: T[], key: keyof T): T[] {
+function mergeRows<T extends object>(local: T[], remote: T[], key: keyof T): T[] {
   const merged = new Map<string, T>();
   for (const row of remote) {
-    const id = String(row[key] ?? JSON.stringify(row));
+    const id = String((row as Row)[String(key)] ?? JSON.stringify(row));
     merged.set(id, row);
   }
   for (const row of local) {
