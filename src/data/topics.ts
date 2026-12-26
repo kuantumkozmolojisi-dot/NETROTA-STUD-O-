@@ -360,6 +360,36 @@ export const TOPICS: Topic[] = [
       'Şinasi, ilk makale (Tercüman-ı Ahval Mukaddimesi) ve ilk tiyatro (Şair Evlenmesi) yazarıdır.',
     ],
   },
+
+  {
+    id: 'ayt-tar-1',
+    track: 'YKS-AYT',
+    subject: 'tarih',
+    title: 'AYT Tarih-1: Osmanlı ve Türk İnkılap Tarihi',
+    order: 3,
+    estimatedMinutes: 100,
+    summary: 'Osmanlı kuruluş ve yükselme, kültür ve medeniyet, 19. yüzyıl değişimleri, I. Dünya Savaşı, Millî Mücadele ve Atatürk dönemi.',
+    keyPoints: [
+      'Osmanlı kurumlarını görev, dönem ve işlev ilişkisiyle karşılaştırın.',
+      'Islahatların nedenlerini ve sonuçlarını kronolojik bağlamda değerlendirin.',
+      'Millî Mücadele belgelerini amaç, karar ve sonuçlarıyla ilişkilendirin.',
+    ],
+  },
+  {
+    id: 'ayt-cog-1',
+    track: 'YKS-AYT',
+    subject: 'cografya',
+    title: 'AYT Coğrafya-1: Beşerî ve Ekonomik Sistemler',
+    order: 4,
+    estimatedMinutes: 100,
+    summary: 'Nüfus politikaları, göç, yerleşme, ekonomik faaliyetler, doğal kaynaklar, ulaşım, ticaret ve küresel etkileşim.',
+    keyPoints: [
+      'Nüfus piramitlerini yaş ve cinsiyet yapısıyla birlikte yorumlayın.',
+      'Ekonomik faaliyetlerin dağılışını doğal ve beşerî koşullarla açıklayın.',
+      'Ulaşım ağları, liman hinterlandı ve ticaret ilişkilerini birlikte değerlendirin.',
+    ],
+  },
+
   // LGS
   {
     id: 'lgs-mat-1',

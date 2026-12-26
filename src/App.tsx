@@ -10,6 +10,7 @@ import {
   Moon,
   Sun,
   UserCog,
+  Library,
   X,
 } from 'lucide-react';
 import type {
@@ -27,7 +28,7 @@ import type {
   WatermarkStyle,
 } from './types';
 import { QUESTION_BANK } from './data/questions';
-import { DEFAULT_APP_STATE, loadAppState, saveAppState } from './data/seed';
+import { DEFAULT_APP_STATE, loadAppState } from './data/seed';
 import { SUBJECT_MAP } from './data/topics';
 import { AvatarDisplay, NetRotaMonogram } from './components/BrandMark';
 import { StudentDashboard } from './components/StudentDashboard';
@@ -37,6 +38,7 @@ import { MockAnalytics } from './components/MockAnalytics';
 import { ErrorNotebook } from './components/ErrorNotebook';
 import { StudyPlanner } from './components/StudyPlanner';
 import { UserPanel } from './components/UserPanel';
+import { AuthorWorkGame } from './components/AuthorWorkGame';
 import { useCloudSync } from './hooks/useCloudSync';
 import studentAvatar from './assets/images/netrota_student_avatar_1797769861274.jpg';
 
@@ -47,6 +49,7 @@ const NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ cl
   { id: 'denemeler', label: 'Deneme Analizi', icon: BarChart3 },
   { id: 'hatadefteri', label: 'Hata Defteri', icon: BookMarked },
   { id: 'program', label: 'Haftalık Program', icon: CalendarClock },
+  { id: 'yazareser', label: 'Yazar–Eser Oyunu', icon: Library },
   { id: 'kullanici', label: 'Kullanıcı Paneli', icon: UserCog },
 ];
 
@@ -66,11 +69,6 @@ export default function App() {
       root.classList.remove('dark');
     }
   }, [state.profile.theme]);
-
-  // Persist state to localStorage
-  useEffect(() => {
-    saveAppState(state);
-  }, [state]);
 
   const allQuestions = useMemo(
     () => [...QUESTION_BANK, ...state.customQuestions],
@@ -116,11 +114,22 @@ export default function App() {
   const handleStartPreset = useCallback(
     (preset: TestPreset) => {
       let pool = allQuestions.filter((q) => q.track === preset.track);
+      if (preset.id === 'preset-tyt-fen') pool = pool.filter((q) => ['fizik', 'kimya', 'biyoloji'].includes(q.subject));
       if (preset.subject !== 'karma') {
         const subjPool = pool.filter((q) => q.subject === preset.subject);
         if (subjPool.length > 0) pool = subjPool;
       }
-      const chosen = pool.slice(0, preset.questionCount);
+      const difficultyPool = preset.difficulty === 'Karma' ? pool : pool.filter((q) => q.difficulty === preset.difficulty);
+      const source = difficultyPool.length >= preset.questionCount ? difficultyPool : pool;
+      let chosen: Question[];
+      if (preset.id === 'preset-ayt-karma') {
+        const perSubject: SubjectId[] = ['matematik', 'edebiyat', 'tarih', 'cografya'];
+        const shuffledBySubject = perSubject.map((subject) => [...source.filter((q) => q.subject === subject)].sort(() => Math.random() - 0.5));
+        chosen = shuffledBySubject.flatMap((items) => items.slice(0, 5));
+        chosen = chosen.sort(() => Math.random() - 0.5);
+      } else {
+        chosen = [...source].sort(() => Math.random() - 0.5).slice(0, preset.questionCount);
+      }
       if (chosen.length === 0) return;
       setPendingSession({
         title: preset.title,
@@ -166,7 +175,8 @@ export default function App() {
   const handleFinishTest = useCallback(
     (result: CompletedTest, wrongList: { questionId: string; selectedIndex?: number }[]) => {
       setState((prev) => {
-        const today = new Date().toISOString().slice(0, 10);
+        const now = new Date();
+        const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
         const existingMap = new Map(prev.errorBook.map((e) => [e.questionId, e]));
         wrongList.forEach(({ questionId, selectedIndex }) => {
           const prevEntry = existingMap.get(questionId);
@@ -257,13 +267,10 @@ export default function App() {
   }, []);
 
   const handleLogFocusMinutes = useCallback((minutes: number) => {
-    setState((prev) => ({
-      ...prev,
-      profile: {
-        ...prev.profile,
-        totalStudyMinutes: prev.profile.totalStudyMinutes + minutes,
-      },
-    }));
+    setState((prev) => {
+      const day = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'][new Date().getDay()] as (typeof prev.profile.weeklySolvedHistory)[number]['day'];
+      return { ...prev, profile: { ...prev.profile, totalStudyMinutes: prev.profile.totalStudyMinutes + minutes, weeklySolvedHistory: prev.profile.weeklySolvedHistory.map((item) => item.day === day ? { ...item, minutes: item.minutes + minutes } : item) } };
+    });
   }, []);
 
   const handleAddCustomQuestion = useCallback((q: Question) => {
@@ -424,7 +431,7 @@ export default function App() {
         </header>
 
         {/* Active Page Viewport */}
-        <main className="flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <main aria-busy={!cloud.ready} className={`flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 ${cloud.ready ? "" : "pointer-events-none opacity-50"}`}>
           {activeNav === 'panel' && (
             <StudentDashboard
               state={state}
@@ -475,6 +482,7 @@ export default function App() {
               onLogFocusMinutes={handleLogFocusMinutes}
             />
           )}
+          {activeNav === 'yazareser' && <AuthorWorkGame />}
           {activeNav === 'kullanici' && (
             <UserPanel
               state={state}

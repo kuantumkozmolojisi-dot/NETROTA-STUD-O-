@@ -5,6 +5,8 @@ import {
   CheckCircle2,
   Clock,
   Flag,
+  Maximize2,
+  Minimize2,
   Pause,
   Play,
   Printer,
@@ -82,6 +84,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
   const [secondsLeft, setSecondsLeft] = useState(0);
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const [finishedResult, setFinishedResult] = useState<CompletedTest | null>(null);
   const [builderError, setBuilderError] = useState('');
 
@@ -101,6 +104,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
     setSecondsLeft(session.durationMinutes * 60);
     setElapsedSeconds(0);
     setPaused(false);
+    setIsFullscreen(false);
     setFinishedResult(null);
     setShowPrintPreview(false);
     setBuilderError('');
@@ -108,11 +112,27 @@ export const TestCenter: React.FC<TestCenterProps> = ({
 
   const handleStartPreset = (preset: TestPreset) => {
     let pool = allQuestions.filter((q) => q.track === preset.track);
+    if (preset.id === 'preset-tyt-fen') pool = pool.filter((q) => ['fizik', 'kimya', 'biyoloji'].includes(q.subject));
     if (preset.subject !== 'karma') {
       const subjPool = pool.filter((q) => q.subject === preset.subject);
       if (subjPool.length > 0) pool = subjPool;
     }
-    const chosen = pool.slice(0, preset.questionCount);
+    const eligible = preset.difficulty === 'Karma' ? pool : pool.filter((q) => q.difficulty === preset.difficulty);
+    const source = eligible.length >= preset.questionCount ? eligible : pool;
+    let chosen: Question[];
+    if (preset.id === 'preset-ayt-karma') {
+      const eaSubjects: SubjectId[] = ['matematik', 'edebiyat', 'tarih', 'cografya'];
+      const subjectPicks = eaSubjects.map((subject) =>
+        [...source.filter((q) => q.subject === subject)].sort(() => Math.random() - 0.5).slice(0, 5),
+      );
+      if (subjectPicks.some((items) => items.length < 5)) {
+        setBuilderError('AYT Eşit Ağırlık denemesi için her dersten en az 5 soru bulunmalı.');
+        return;
+      }
+      chosen = subjectPicks.flat().sort(() => Math.random() - 0.5);
+    } else {
+      chosen = [...source].sort(() => Math.random() - 0.5).slice(0, preset.questionCount);
+    }
     if (chosen.length === 0) {
       setBuilderError('Bu test için uygun soru bulunamadı.');
       return;
@@ -164,6 +184,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
       const ans = answers[q.id];
       if (ans === undefined) {
         blank += 1;
+        wrongList.push({ questionId: q.id });
       } else if (ans === q.correctIndex) {
         correct += 1;
       } else {
@@ -183,7 +204,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
       code: activeSession.code,
       track: activeSession.track,
       subject: activeSession.subject,
-      date: new Date().toISOString().slice(0, 10),
+      date: (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })(),
       durationSeconds: elapsedSeconds,
       totalQuestions: activeSession.questions.length,
       correct,
@@ -197,6 +218,43 @@ export const TestCenter: React.FC<TestCenterProps> = ({
 
     setFinishedResult(result);
     onFinishTest(result, wrongList);
+  };
+
+  // CSS fallback modunda sayfanın arka planının kaymasını engelle; çıkışta önceki ayarı geri yükle.
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isFullscreen]);
+
+  useEffect(() => {
+    const syncFullscreen = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !document.fullscreenElement) setIsFullscreen(false);
+    };
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    window.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('fullscreenchange', syncFullscreen);
+      window.removeEventListener('keydown', handleEscape);
+    };
+  }, []);
+
+  const toggleFullscreen = async () => {
+    if (isFullscreen) {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        try { await document.exitFullscreen(); } catch { /* CSS fallback */ }
+      }
+      setIsFullscreen(false);
+      return;
+    }
+    setIsFullscreen(true);
+    if (document.documentElement.requestFullscreen) {
+      try { await document.documentElement.requestFullscreen(); } catch { /* CSS fallback */ }
+    }
   };
 
   // Timer tick
@@ -214,6 +272,12 @@ export const TestCenter: React.FC<TestCenterProps> = ({
     }, 1000);
     return () => window.clearInterval(id);
   }, [activeSession, finishedResult, paused, showPrintPreview]);
+
+  useEffect(() => {
+    if (activeSession?.mode === 'sinav' && secondsLeft === 0 && !finishedResult && !paused && !showPrintPreview) {
+      finishCurrentTest();
+    }
+  }, [secondsLeft, activeSession, finishedResult, paused, showPrintPreview]);
 
   // Keyboard shortcuts during active test
   useEffect(() => {
@@ -495,7 +559,19 @@ export const TestCenter: React.FC<TestCenterProps> = ({
     const isPracticeRevealed = activeSession.mode === 'alistirma' && selectedOpt !== undefined;
 
     return (
-      <div className="space-y-4 nr-animate-in">
+      <div
+        role={isFullscreen ? 'region' : undefined}
+        aria-label={isFullscreen ? 'Tam ekran soru çözme alanı' : undefined}
+        data-fullscreen={isFullscreen ? 'true' : 'false'}
+        style={isFullscreen ? {
+          paddingTop: 'max(0.75rem, env(safe-area-inset-top))',
+          paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))',
+          paddingLeft: 'max(0.75rem, env(safe-area-inset-left))',
+          paddingRight: 'max(0.75rem, env(safe-area-inset-right))',
+        } : undefined}
+        className={`${isFullscreen ? "fixed inset-0 z-[100] h-[100dvh] overflow-y-auto overscroll-contain bg-slate-50 dark:bg-[#0b1220] p-3 sm:p-5" : "space-y-4"} nr-animate-in`}
+      >
+        <div className={isFullscreen ? "mx-auto max-w-6xl space-y-4" : "contents"}>
         {/* Exam top action strip */}
         <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3">
           <div className="min-w-0">
@@ -512,6 +588,15 @@ export const TestCenter: React.FC<TestCenterProps> = ({
               <Clock className="w-4 h-4 text-blue-700 dark:text-blue-400" />
               {formatTimer(activeSession.mode === 'sinav' ? secondsLeft : elapsedSeconds)}
             </div>
+            <button
+              onClick={toggleFullscreen}
+              className="inline-flex items-center gap-1.5 px-2.5 py-2 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
+              title={isFullscreen ? 'Tam ekrandan çık' : 'Tam ekran çözüm modu'}
+              aria-label={isFullscreen ? 'Tam ekrandan çık' : 'Tam ekran çözüm modu'}
+            >
+              {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
+              <span className="hidden sm:inline">{isFullscreen ? 'Ekranı küçült' : 'Tam ekran'}</span>
+            </button>
             <button
               onClick={() => setPaused((p) => !p)}
               className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
@@ -535,13 +620,13 @@ export const TestCenter: React.FC<TestCenterProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div className={`grid grid-cols-1 ${isFullscreen ? "lg:grid-cols-1" : "lg:grid-cols-12"} gap-5 items-start`}>
           {/* Main Stamped Question Paper Sheet */}
-          <div className="lg:col-span-9 relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-6 sm:p-8 min-h-[480px] flex flex-col justify-between">
+          <div className={`${isFullscreen ? "lg:col-span-1" : "lg:col-span-9"} relative overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-6 sm:p-8 min-h-[480px] flex flex-col justify-between`}>
             {/* BIG N NETROTA WATERMARK STAMP */}
             <NetRotaWatermark
-              style={profile.watermarkStyle}
-              opacity={profile.watermarkOpacity}
+              style={isFullscreen ? 'off' : profile.watermarkStyle}
+              opacity={isFullscreen ? 0 : profile.watermarkOpacity}
               code={activeSession.code}
             />
 
@@ -569,7 +654,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
                     <Flag className="w-3.5 h-3.5" />
                     <span className="hidden sm:inline">{flagged[q.id] ? 'İşaretli' : 'İşaretle'}</span>
                   </button>
-                  {profile.showCornerSeal && <NetRotaCornerSeal code={activeSession.code} compact />}
+                  {!isFullscreen && profile.showCornerSeal && <NetRotaCornerSeal code={activeSession.code} compact />}
                 </div>
               </div>
 
@@ -690,7 +775,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
           </div>
 
           {/* Right sidebar optical navigator + stamp control */}
-          <aside className="lg:col-span-3 space-y-4">
+          {!isFullscreen && <aside className="lg:col-span-3 space-y-4">
             <div className="bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
               <div className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                 Optik Soru Listesi
@@ -764,7 +849,8 @@ export const TestCenter: React.FC<TestCenterProps> = ({
             >
               Sınavdan Çık
             </button>
-          </aside>
+          </aside>}
+        </div>
         </div>
       </div>
     );

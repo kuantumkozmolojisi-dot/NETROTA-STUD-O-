@@ -82,7 +82,8 @@ export const UserPanel: React.FC<UserPanelProps> = ({
 
   const handleAddQuestion = (e: React.FormEvent) => {
     e.preventDefault();
-    const validOpts = qOpts.map((o) => o.trim()).filter(Boolean);
+    const validOptionIndexes = qOpts.map((o, index) => o.trim() ? index : -1).filter((index) => index >= 0);
+    const validOpts = validOptionIndexes.map((index) => qOpts[index].trim());
     if (!qStem.trim() || validOpts.length < 4) {
       showToast('Lütfen soru metnini ve en az 4 seçeneği doldurun.');
       return;
@@ -95,7 +96,7 @@ export const UserPanel: React.FC<UserPanelProps> = ({
       difficulty: qDiff,
       stem: qStem.trim(),
       options: validOpts,
-      correctIndex: Math.min(qCorrect, validOpts.length - 1),
+      correctIndex: Math.max(0, validOptionIndexes.indexOf(qCorrect)),
       explanation: qExp.trim() || 'Bu soru kullanıcı tarafından NetRota Studio soru bankasına eklendi.',
       isCustom: true,
     };
@@ -157,8 +158,9 @@ export const UserPanel: React.FC<UserPanelProps> = ({
     reader.onload = () => {
       try {
         const parsed = JSON.parse(String(reader.result)) as AppState;
-        if (parsed && parsed.profile && parsed.topicProgress) {
-          onImportState(parsed);
+        const valid = parsed && typeof parsed === 'object' && parsed.profile && typeof parsed.profile === 'object' && parsed.topicProgress && typeof parsed.topicProgress === 'object' && parsed.topicNotes && typeof parsed.topicNotes === 'object' && Array.isArray(parsed.customQuestions) && Array.isArray(parsed.completedTests) && Array.isArray(parsed.mockExams) && Array.isArray(parsed.errorBook) && Array.isArray(parsed.studyBlocks);
+        if (valid) {
+          onImportState({ ...parsed, profile: { ...state.profile, ...parsed.profile } });
           showToast('Yedek dosyası başarıyla yüklendi.');
         } else {
           showToast('Geçersiz yedek dosyası formatı.');
