@@ -46,6 +46,7 @@ function normalizeAppState(cloudState: AppState): AppState {
     studyBlocks: Array.isArray(cloudState.studyBlocks) ? cloudState.studyBlocks : [],
     activeExamSession: cloudState.activeExamSession ?? null,
     activeExamSessionClearedAt: cloudState.activeExamSessionClearedAt ?? null,
+    completedExamSessionIds: Array.isArray(cloudState.completedExamSessionIds) ? cloudState.completedExamSessionIds : [],
   };
 }
 
