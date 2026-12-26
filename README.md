@@ -68,3 +68,34 @@ Supabase Authentication ayarlarında uygulamanın yayın adresini Redirect URLs 
 - Klavye odağı belirgindir; ana içeriğe atlama bağlantısı bulunur. Arama penceresi klavye odağını içinde tutar ve kapandığında odağı açan kontrole geri verir.
 - PWA manifesti ve hizmet çalışanı bulunur. İlk çevrimiçi yüklemeden sonra uygulama kabuğu ve ziyaret edilen aynı kaynaklı dosyalar önbellekten açılabilir.
 - Öğrenci verileri bu cihazdaki yerel depoda tutulmaya devam eder. Çevrimdışıyken modüller, soru havuzu ve yerel çalışma kayıtları kullanılabilir; Supabase giriş/eşitleme ve sosyal ağ istekleri bağlantı gerektirir.
+
+## Kalite kapıları, testler ve izleme
+
+Node.js 22.12+ ve npm 10+ kullanın:
+
+```bash
+npm install
+npm run lint
+npm test
+npm run audit:questions
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
+
+`npm run build` sırasıyla TypeScript denetimini, veri birleştirme/yedek testlerini, soru havuzu denetimini ve Vite üretim derlemesini çalıştırır. Playwright; masaüstü Chromium, Pixel 7 Android emülasyonu ve iki ek Android ekran profili üzerinde modül gezintisi, sınav yanıtı/konumunu yenileme sonrası geri yükleme ve yedek dışa/içe aktarma senaryolarını çalıştırır. Supabase uçtan uca hesabı için yalnızca test amacıyla açılmış ayrı bir hesapla `NETROTA_E2E_EMAIL` ve `NETROTA_E2E_PASSWORD` değişkenlerini tanımlayın.
+
+**Cihaz emülasyonu fiziksel Android testi değildir.** Samsung, Xiaomi/Redmi ve farklı ekran boyutlarına sahip gerçek cihazlarda yapılacak manuel testler `docs/ANDROID_DEVICE_TESTS.md` dosyasında kayıt altına alınmalıdır. Mevcut yük testi altı eşzamanlı tarayıcı oturumunun statik Vite sunucusuna erişimini ölçen bir duman testidir; Supabase veritabanı veya eşzamanlı gerçek kullanıcı yük testi değildir.
+
+### Hata izleme
+
+`VITE_SENTRY_DSN` değişkenini hem GitHub Actions deposunun Actions secrets alanında hem de Vercel proje ortam değişkenlerinde tanımlayın. Değişken boş bırakılırsa Sentry başlatılmaz; uygulama çalışmaya devam eder. React 19 yakalanmamış, yakalanmış ve kurtarılabilir render hataları Sentry'ye gönderilir. Kullanıcı bilgisi toplamı kapalıdır; DSN herkese açık istemci anahtarıdır, hiçbir sunucu sırrını `VITE_*` değişkenine koymayın.
+
+### Yayın ve içerik sürümleri
+
+- GitHub Pages ve Vercel aynı Node 22 ortam hedefini ve `npm run build` kalite kapısını kullanır. Vercel SPA yol dönüşümü `vercel.json` içinde tanımlıdır.
+- `package.json` sürümünü SemVer kurallarına göre artırın; aynı sürümü `vMAJOR.MINOR.PATCH` Git etiketiyle yayımlayın.
+- Soru/konu içeriği değiştiğinde `src/data/contentVersion.ts` içindeki `CONTENT_REVISION` değerini ve `CHANGELOG.md` dosyasını güncelleyin. Soru kimliklerini sabit tutun.
+- Yedek dosyaları biçim ve şema sürümü taşır. Önceki ham `AppState` JSON dosyaları da geriye dönük olarak içe aktarılabilir.
+
+Güncel bilinen dal durumunu, içerik kontrol listesini ve sürüm sürecini `docs/CONTENT_RELEASES.md` üzerinden takip edin.
