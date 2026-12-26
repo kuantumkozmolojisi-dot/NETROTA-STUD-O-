@@ -261,11 +261,13 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
   }, []);
 
   useEffect(() => {
-    if (!supabase || !user) return;
+    const client = supabase;
+    const currentUser = user;
+    if (!client || !currentUser) return;
     void (async () => {
-      const fallback = 'nr' + user.id.replace(/-/g, '').slice(0, 10);
-      await supabase.from('profiles').upsert({
-        user_id: user.id,
+      const fallback = 'nr' + currentUser.id.replace(/-/g, '').slice(0, 10);
+      await client.from('profiles').upsert({
+        user_id: currentUser.id,
         username: fallback,
         display_name: displayName || 'Öğrenci',
         is_public: true,
