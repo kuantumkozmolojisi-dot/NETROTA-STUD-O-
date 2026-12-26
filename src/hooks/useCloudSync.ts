@@ -55,6 +55,7 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
   const [writableUserId, setWritableUserId] = useState<string | null>(null);
   const [authReady, setAuthReady] = useState(!isSupabaseConfigured);
   const [busy, setBusy] = useState(false);
+  const [passwordRecovery, setPasswordRecovery] = useState(false);
   const [networkTick, setNetworkTick] = useState(0);
   const [status, setStatus] = useState(
     isSupabaseConfigured
@@ -87,6 +88,8 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
       const nextUser = session?.user ?? null;
+      if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true);
+      if (event === 'SIGNED_IN') setPasswordRecovery(false);
       const nextUserId = nextUser?.id ?? null;
       const previousUserId = activeUserIdRef.current;
 
@@ -247,6 +250,20 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
     }
   }, []);
 
+  const updatePassword = useCallback(async (password: string) => {
+    if (!supabase) throw new Error('Supabase yapılandırılmamış.');
+    if (password.length < 8) throw new Error('Yeni parola en az 8 karakter olmalıdır.');
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.updateUser({ password });
+      if (error) throw error;
+      setPasswordRecovery(false);
+      setStatus('Yeni parolanız başarıyla kaydedildi.');
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
   const resetPassword = useCallback(async (email: string) => {
     if (!supabase) throw new Error('Supabase yapılandırılmamış.');
     if (!email.trim()) throw new Error('Parola sıfırlama bağlantısı için e-posta adresinizi girin.');
@@ -303,6 +320,8 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
     signUp,
     signOut,
     resetPassword,
+    updatePassword,
+    passwordRecovery,
     syncNow,
   };
 }
