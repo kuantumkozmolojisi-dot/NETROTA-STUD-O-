@@ -66,7 +66,8 @@ export type QuestionVisual =
   | { kind: 'table'; title: string; caption?: string; columns: string[]; rows: (string | number)[][] }
   | { kind: 'bar'; title: string; caption?: string; labels: string[]; values: number[]; unit?: string }
   | { kind: 'line'; title: string; caption?: string; labels: (string | number)[]; series: { name: string; values: number[] }[]; unit?: string }
-  | { kind: 'map'; title: string; caption?: string; markers: { label: string; x: number; y: number; note?: string }[] };
+  | { kind: 'map'; title: string; caption?: string; markers: { label: string; x: number; y: number; note?: string }[] }
+  | { kind: 'contour'; title: string; caption?: string; sites: { label: string; spacing: number }[]; elevationInterval: number };
 
 export interface Question {
   id: string;
