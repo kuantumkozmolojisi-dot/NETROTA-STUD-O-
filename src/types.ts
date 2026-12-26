@@ -159,6 +159,18 @@ export interface ErrorEntry {
   attempts: number;
 }
 
+export type ReviewRating = 'again' | 'hard' | 'good' | 'easy';
+
+export interface ReviewProgress {
+  questionId: string;
+  dueAt: string;
+  intervalDays: number;
+  easeFactor: number;
+  repetitions: number;
+  lastReviewedAt?: string;
+  lastRating?: ReviewRating;
+}
+
 export type DayOfWeek = 'Pzt' | 'Sal' | 'Çar' | 'Per' | 'Cum' | 'Cmt' | 'Paz';
 
 export interface StudyBlock {
@@ -195,6 +207,7 @@ export interface AppState {
   profile: UserProfile;
   topicProgress: Record<string, TopicStatus>;
   topicNotes: Record<string, string>;
+  reviewProgress: Record<string, ReviewProgress>;
   customQuestions: Question[];
   questionReviews: Record<string, QuestionReviewStatus>;
   completedTests: CompletedTest[];
