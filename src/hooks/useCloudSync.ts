@@ -230,13 +230,18 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
         'postgres_changes',
         { event: '*', schema: 'public', table: 'netrota_studio_state', filter: 'user_id=eq.' + user.id },
         () => {
-          void readCloudSnapshot(user.id).then((cloud) => {
+          void readCloudSnapshot(user.id).then(async (cloud) => {
             if (!active || !cloud) return;
-            setState((current) => {
-              const merged = mergeAppStates(current, cloud.state);
-              return JSON.stringify(merged) === JSON.stringify(current) ? current : merged;
-            });
-            setStatus('Diğer cihazdaki değişiklikler alındı; yerel kayıtlar korunarak birleştirildi.');
+            const localSnapshot = stateRef.current;
+            if (JSON.stringify(localSnapshot) === JSON.stringify(cloud.state)) return;
+            // Submit against this device's last acknowledged version. If another
+            // device has advanced, the database archives both branches first.
+            const reconciled = await syncCloudSnapshot(user.id, localSnapshot);
+            if (!active) return;
+            setState((current) => JSON.stringify(current) === JSON.stringify(reconciled.state)
+              ? current
+              : reconciled.state);
+            setStatus('Diğer cihazdaki değişiklikler çakışma denetimiyle birleştirildi; geçmiş korunuyor.');
           }).catch((error: unknown) => {
             if (active) setStatus('Canlı eşitleme geçici olarak beklemede; cihazdaki veriler korundu. ' +
               (error instanceof Error ? error.message : 'Bağlantı hatası'));
