@@ -24,6 +24,7 @@ import { EXAM_TRACK_INFO, SUBJECT_MAP, SUBJECTS } from '../data/topics';
 import { AvatarDisplay } from './BrandMark';
 import { NetRotaCornerSeal, NetRotaWatermark } from './NetRotaWatermark';
 import studentAvatar from '../assets/images/netrota_student_avatar_1797769861274.jpg';
+import type { CloudHistoryItem } from '../lib/cloudSyncProtocol';
 
 interface UserPanelProps {
   state: AppState;
@@ -44,7 +45,9 @@ interface UserPanelProps {
   onCloudResetPassword: (email: string) => Promise<void>;
   onCloudUpdatePassword: (password: string) => Promise<void>;
   onCloudSignOut: () => Promise<void>;
-  onCloudSync: () => Promise<void>;\n  onGetSyncHistory: () => Promise<CloudHistoryItem[]>;\n  onRestoreSyncVersion: (version: number) => Promise<void>;
+  onCloudSync: () => Promise<void>;
+  onGetSyncHistory: () => Promise<CloudHistoryItem[]>;
+  onRestoreSyncVersion: (version: number) => Promise<void>;
 }
 
 export const UserPanel: React.FC<UserPanelProps> = ({
@@ -67,13 +70,17 @@ export const UserPanel: React.FC<UserPanelProps> = ({
   onCloudUpdatePassword,
   onCloudSignOut,
   onCloudSync,
+  onGetSyncHistory,
+  onRestoreSyncVersion,
 }) => {
   const { profile, customQuestions } = state;
   const [activeTab, setActiveTab] = useState<'profil' | 'damga' | 'sorular' | 'veri'>('profil');
   const [statusMsg, setStatusMsg] = useState('');
   const [cloudEmail, setCloudEmail] = useState(profile.email);
   const [cloudPassword, setCloudPassword] = useState('');
-  const [cloudFeedback, setCloudFeedback] = useState('');\n  const [cloudHistory, setCloudHistory] = useState<CloudHistoryItem[]>([]);\n  const [historyBusy, setHistoryBusy] = useState(false);
+  const [cloudFeedback, setCloudFeedback] = useState('');
+  const [cloudHistory, setCloudHistory] = useState<CloudHistoryItem[]>([]);
+  const [historyBusy, setHistoryBusy] = useState(false);
   const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin');
   const [showPassword, setShowPassword] = useState(false);
   const [newPassword, setNewPassword] = useState('');
