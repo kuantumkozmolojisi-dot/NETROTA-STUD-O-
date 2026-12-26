@@ -392,15 +392,12 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
 
   const startDuel = (opponentId: string) => runAction(async () => {
     if (!supabase || !user) throw new Error('Düello başlatmak için giriş yapın.');
-    const questions = buildQuestions('yazar-eser', 5);
     const { error: insertError } = await supabase.rpc('netrota_create_duel', {
       p_opponent_id: opponentId,
-      p_question_set: questions.map(({ prompt, options }) => ({ prompt, options })),
-      p_answer_keys: questions.map((question) => question.correctIndex),
     });
     if (insertError) throw insertError;
     setTab('duels');
-    setNotice('Düello daveti gönderildi. Rakibin kabul ettiğinde canlı karşılaşma başlayacak.');
+    setNotice('Sunucu tarafından hazırlanan beş soruluk düello daveti gönderildi.');
   });
 
   const acceptDuel = (duelId: string, accept: boolean) => runAction(async () => {
@@ -414,15 +411,12 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
   const createRoom = () => runAction(async () => {
     if (!supabase || !user) throw new Error('Yarışma odası açmak için giriş yapın.');
     if (roomTitle.trim().length < 3) throw new Error('Oda adı en az 3 karakter olmalı.');
-    const questions = buildQuestions('kavram', 5);
     const { error: insertError } = await supabase.rpc('netrota_create_room', {
       p_title: roomTitle.trim(), p_invite_code: inviteCode(), p_max_players: 8,
-      p_question_set: questions.map(({ prompt, options }) => ({ prompt, options })),
-      p_answer_keys: questions.map((question) => question.correctIndex),
     });
     if (insertError) throw insertError;
     setRoomTitle('');
-    setNotice('Oda kuruldu. Davet kodunu arkadaşlarınla paylaş.');
+    setNotice('Sunucunun hazırladığı beş soruluk yarışma odası kuruldu. Davet kodunu arkadaşlarınla paylaş.');
   });
 
   const joinRoom = () => runAction(async () => {
@@ -505,20 +499,22 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
 
   const submitDuelAnswer = (duel: Duel, index: number, choice: number) => runAction(async () => {
     if (!supabase) return;
-    const { error: rpcError } = await supabase.rpc('netrota_submit_duel_answer', {
+    const { data, error: rpcError } = await supabase.rpc('netrota_submit_duel_answer', {
       p_duel_id: duel.id, p_question_index: index, p_selected_index: choice,
     });
     if (rpcError) throw rpcError;
-    setNotice('Yanıtın kaydedildi; rakibinin cevabı gerçek zamanlı olarak yansıyacak.');
+    const result = data as { correct: boolean; explanation?: string };
+    setNotice((result.correct ? 'Doğru cevap. ' : 'Yanlış cevap. ') + (result.explanation || 'Yanıtın kaydedildi; rakibinin skoru canlı güncellenecek.'));
   });
 
   const submitRoomAnswer = (room: Room, index: number, choice: number) => runAction(async () => {
     if (!supabase) return;
-    const { error: rpcError } = await supabase.rpc('netrota_submit_room_answer', {
+    const { data, error: rpcError } = await supabase.rpc('netrota_submit_room_answer', {
       p_room_id: room.id, p_question_index: index, p_selected_index: choice,
     });
     if (rpcError) throw rpcError;
-    setNotice('Yanıt yarışma odasına kaydedildi.');
+    const result = data as { correct: boolean; explanation?: string };
+    setNotice((result.correct ? 'Doğru cevap. ' : 'Yanlış cevap. ') + (result.explanation || 'Yanıtın yarışma odasına kaydedildi.'));
   });
 
   const startGame = (type: GameType) => {
