@@ -98,6 +98,8 @@ export const QuestionVisualView: React.FC<QuestionVisualViewProps> = ({ visual }
     );
   }
 
+  if (visual.kind !== 'line') return null;
+
   const allValues = visual.series.flatMap((series) => series.values);
   const minValue = Math.min(0, ...allValues);
   const maxValue = Math.max(1, ...allValues);
