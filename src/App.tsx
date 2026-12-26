@@ -42,7 +42,7 @@ import { MockAnalytics } from './components/MockAnalytics';
 import { ErrorNotebook } from './components/ErrorNotebook';
 import { StudyPlanner } from './components/StudyPlanner';
 import { UserPanel } from './components/UserPanel';
-import { createInitialReview, rateReview } from './learning/engine';
+import { createInitialReview, localDateKey, rateReview } from './learning/engine';
 import { useCloudSync } from './hooks/useCloudSync';
 import studentAvatar from './assets/images/netrota_student_avatar_1797769861274.jpg';
 
@@ -176,7 +176,7 @@ export default function App() {
   const handleFinishTest = useCallback(
     (result: CompletedTest, wrongList: { questionId: string; selectedIndex?: number }[]) => {
       setState((prev) => {
-        const today = new Date().toISOString().slice(0, 10);
+        const today = localDateKey();
         const existingMap = new Map(prev.errorBook.map((e) => [e.questionId, e]));
         wrongList.forEach(({ questionId, selectedIndex }) => {
           const prevEntry = existingMap.get(questionId);
