@@ -95,7 +95,10 @@ const MAP_POINTS: MapPoint[] = [
 
 const shuffle = <T,>(items: T[]): T[] => [...items].sort(() => Math.random() - 0.5);
 const inviteCode = () => Math.random().toString(36).slice(2, 8).toUpperCase();
-const todayKey = () => new Date().toISOString().slice(0, 10);
+const todayKey = () => {
+  const date = new Date();
+  return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0');
+};
 const weekKey = () => {
   const d = new Date();
   const day = (d.getDay() + 6) % 7;
@@ -334,6 +337,8 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
       .on('postgres_changes', { event: '*', schema: 'public', table: 'community_posts' }, () => { void loadSocial(); })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'community_comments' }, () => { void loadSocial(); })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'netrota_study_group_messages' }, () => { void loadSocial(); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'netrota_point_events' }, () => { void loadSocial(); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'netrota_user_badges' }, () => { void loadSocial(); })
       .subscribe();
     return () => { void client.removeChannel(channel); };
   }, [loadSocial, user?.id, supabase]);
@@ -636,7 +641,7 @@ export const SocialHub: React.FC<SocialHubProps> = ({ displayName, examTrack }) 
       if (active) setError(cause instanceof Error ? cause.message : 'Liderlik tablosu yüklenemedi.');
     });
     return () => { active = false; };
-  }, [user?.id]);
+  }, [user?.id, points]);
   const playerDuel = (duel: Duel) => {
     const isPlayer = duel.challenger_id === user?.id || duel.opponent_id === user?.id;
     if (!isPlayer) return null;
