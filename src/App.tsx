@@ -10,11 +10,9 @@ import {
   Menu,
   Moon,
   Sun,
+  Sparkles,
   UserCog,
   Trophy,
-  Search,
-  Wifi,
-  WifiOff,
   X,
 } from 'lucide-react';
 import type {
@@ -38,8 +36,6 @@ import { enrichQuestion, findNearDuplicate, prepareBalancedQuestionSet, selectBl
 import { DEFAULT_APP_STATE, loadAppState, saveAppState, shuffleArray } from './data/seed';
 import { SUBJECT_MAP } from './data/topics';
 import { AvatarDisplay, NetRotaMonogram } from './components/BrandMark';
-import { GlobalSearch } from './components/GlobalSearch';
-import { useAppNavigation } from './hooks/useAppNavigation';
 import { StudentDashboard } from './components/StudentDashboard';
 import { LearningCenter } from './components/LearningCenter';
 import { TopicAtlas } from './components/TopicAtlas';
@@ -49,6 +45,7 @@ import { ErrorNotebook } from './components/ErrorNotebook';
 import { StudyPlanner } from './components/StudyPlanner';
 import { UserPanel } from './components/UserPanel';
 import { SocialHub } from './components/SocialHub';
+import { AiTutor } from './components/AiTutor';
 import { createInitialReview, localDateKey, rateReview } from './learning/engine';
 import { useCloudSync } from './hooks/useCloudSync';
 import studentAvatar from './assets/images/netrota_student_avatar_1797769861274.jpg';
@@ -57,6 +54,7 @@ const NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ cl
   { id: 'panel', label: 'Öğrenci Paneli', icon: LayoutDashboard },
   { id: 'konular', label: 'Konu Atlası', icon: BookOpen },
   { id: 'ogrenme', label: 'Öğrenme Merkezi', icon: Brain },
+  { id: 'ai', label: 'Yapay Zekâ Koçu', icon: Sparkles },
   { id: 'testler', label: 'Test Merkezi', icon: ClipboardCheck },
   { id: 'denemeler', label: 'Deneme Analizi', icon: BarChart3 },
   { id: 'hatadefteri', label: 'Hata Defteri', icon: BookMarked },
@@ -68,10 +66,8 @@ const NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ cl
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadAppState());
   const cloud = useCloudSync(state, setState);
-  const { activeSection: activeNav, navigate: navigateToSection } = useAppNavigation();
+  const [activeNav, setActiveNav] = useState<NavSection>('panel');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [isOnline, setIsOnline] = useState(() => typeof navigator === 'undefined' || navigator.onLine);
   const [pendingSession, setPendingSession] = useState<ActiveTestSession | null>(null);
 
   // Sync theme to <html>
@@ -89,40 +85,6 @@ export default function App() {
     saveAppState(state);
   }, [state]);
 
-  useEffect(() => {
-    const updateConnection = () => setIsOnline(navigator.onLine);
-    window.addEventListener('online', updateConnection);
-    window.addEventListener('offline', updateConnection);
-    return () => {
-      window.removeEventListener('online', updateConnection);
-      window.removeEventListener('offline', updateConnection);
-    };
-  }, []);
-
-  useEffect(() => {
-    const handleGlobalKeys = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        setIsSearchOpen(true);
-      }
-      if (event.key === 'Escape') {
-        setIsSearchOpen(false);
-        setMobileMenuOpen(false);
-      }
-    };
-    window.addEventListener('keydown', handleGlobalKeys);
-    return () => window.removeEventListener('keydown', handleGlobalKeys);
-  }, []);
-
-  useEffect(() => {
-    if (!mobileMenuOpen && !isSearchOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [mobileMenuOpen, isSearchOpen]);
-
   const allQuestions = useMemo(
     () => [...QUESTION_BANK, ...ADVANCED_QUESTIONS, ...state.customQuestions].map((question) => ({
       ...enrichQuestion(question),
@@ -137,14 +99,10 @@ export default function App() {
   );
 
   const handleNavigate = useCallback((section: NavSection) => {
-    navigateToSection(section);
+    setActiveNav(section);
     setMobileMenuOpen(false);
-    setIsSearchOpen(false);
-    window.scrollTo({
-      top: 0,
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-    });
-  }, [navigateToSection]);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
 
   const handleUpdateProfile = useCallback((patch: Partial<UserProfile>) => {
     setState((prev) => ({ ...prev, profile: { ...prev.profile, ...patch } }));
@@ -189,9 +147,10 @@ export default function App() {
         durationMinutes: preset.durationMinutes,
         mode: 'sinav',
       });
-      handleNavigate('testler');
+      setActiveNav('testler');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [allQuestions, handleNavigate, state.completedTests],
+    [allQuestions, state.completedTests],
   );
 
   const handleStartTopicTest = useCallback(
@@ -214,9 +173,10 @@ export default function App() {
         durationMinutes: Math.max(6, Math.min(6, pool.length) * 2),
         mode: 'alistirma',
       });
-      handleNavigate('testler');
+      setActiveNav('testler');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     },
-    [allQuestions, handleNavigate, state.completedTests],
+    [allQuestions, state.completedTests],
   );
 
   const handleFinishTest = useCallback(
@@ -367,7 +327,12 @@ export default function App() {
     }));
   }, []);
 
-  const handleReviewQuestion = useCallback((id: string, status: 'approved' | 'rejected') => {
+  const handleReviewQuestion = useCallback((id: string, status: 'approved' | 'rejected', aiChecklistConfirmed = false) => {
+    const target = state.customQuestions.find((question) => question.id === id);
+    if (status === 'approved' && target?.aiGenerated && !aiChecklistConfirmed) {
+      window.alert('Yapay zekâ taslağını yayımlamadan önce doğru cevabı, çözüm adımlarını, kazanımı ve özgünlüğü bağımsız olarak kontrol ettiğinizi onaylayın.');
+      return;
+    }
     const reviewedAt = new Date().toISOString();
     setState((prev) => ({
       ...prev,
@@ -378,7 +343,13 @@ export default function App() {
             reviewedBy: prev.profile.fullName || 'Koç / Eğitmen',
             reviewedAt,
             verification: status === 'approved'
-              ? { status: 'author-checked', note: 'İçerik koç/eğitmen onayından geçti; kaynak künyesi uygulama kaydında saklanıyor.', checkedAt: reviewedAt.slice(0, 10) }
+              ? {
+                  status: 'author-checked',
+                  note: question.aiGenerated
+                    ? 'Eğitmen yapay zekâ taslağını ve cevap anahtarını bağımsız olarak kontrol ederek onayladı.'
+                    : 'İçerik koç/eğitmen onayından geçti; kaynak künyesi uygulama kaydında saklanıyor.',
+                  checkedAt: reviewedAt.slice(0, 10),
+                }
               : question.verification,
           }
         : question),
@@ -387,20 +358,18 @@ export default function App() {
         [id]: status,
       },
     }));
-  }, []);
+  }, [state.customQuestions]);
 
   const currentNavLabel = NAV_ITEMS.find((n) => n.id === activeNav)?.label ?? 'Öğrenci Paneli';
 
   return (
     <div className="min-h-screen flex bg-[#F6F7F9] dark:bg-[#0B1120] text-[#0F172A] dark:text-[#F1F5F9]">
-      <a href="#main-content" className="skip-link">Ana içeriğe geç</a>
       {/* Mobile Sidebar Overlay */}
       {mobileMenuOpen && (
-        <button
-          type="button"
-          className="no-print fixed inset-0 z-40 border-0 p-0 bg-slate-950/50 backdrop-blur-[1px] lg:hidden"
+        <div
+          className="no-print fixed inset-0 z-40 bg-slate-950/50 backdrop-blur-[1px] lg:hidden"
           onClick={() => setMobileMenuOpen(false)}
-          aria-label="Gezinme menüsünü kapat"
+          aria-hidden="true"
         />
       )}
 
@@ -440,7 +409,6 @@ export default function App() {
                 <button
                   key={item.id}
                   onClick={() => handleNavigate(item.id)}
-                  aria-current={isActive ? 'page' : undefined}
                   className={`w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     isActive
                       ? 'bg-blue-700 text-white'
@@ -515,26 +483,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-lg px-2 py-2 text-[11px] font-medium ${isOnline ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}`}
-              role="status"
-              aria-live="polite"
-              title={isOnline ? 'Bağlantı var; yerel kayıt ve bulut eşitleme kullanılabilir.' : 'Çevrimdışısınız; bu cihazdaki kayıtlar çalışmaya devam eder.'}
-            >
-              {isOnline ? <Wifi className="w-4 h-4" aria-hidden="true" /> : <WifiOff className="w-4 h-4" aria-hidden="true" />}
-              <span className="hidden md:inline">{isOnline ? 'Çevrimiçi' : 'Çevrimdışı'}</span>
-            </span>
-            <button
-              type="button"
-              onClick={() => setIsSearchOpen(true)}
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-700 px-2.5 py-2 text-xs font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
-              aria-label="Genel aramayı aç"
-              title="Genel arama (Ctrl+K)"
-            >
-              <Search className="w-4 h-4" aria-hidden="true" />
-              <span className="hidden lg:inline">Ara</span>
-            </button>
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
               onClick={() =>
                 handleUpdateProfile({ theme: state.profile.theme === 'dark' ? 'light' : 'dark' })
@@ -558,7 +507,7 @@ export default function App() {
         </header>
 
         {/* Active Page Viewport */}
-        <main id="main-content" tabIndex={-1} aria-label="Ana içerik" className="flex-1 w-full min-w-0 max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <main className="flex-1 w-full max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           {activeNav === 'panel' && (
             <StudentDashboard
               state={state}
@@ -583,6 +532,16 @@ export default function App() {
               allQuestions={allQuestions}
               onRateReview={handleRateReview}
               onStartTopicTest={handleStartTopicTest}
+            />
+          )}
+          {activeNav === 'ai' && (
+            <AiTutor
+              state={state}
+              allQuestions={allQuestions}
+              isAuthenticated={Boolean(cloud.user)}
+              onOpenAccount={() => handleNavigate('kullanici')}
+              onAddCustomQuestion={handleAddCustomQuestion}
+              onAddStudyBlock={handleAddStudyBlock}
             />
           )}
           {activeNav === 'testler' && (
@@ -655,12 +614,6 @@ export default function App() {
           </div>
         </footer>
       </div>
-      <GlobalSearch
-        open={isSearchOpen}
-        onClose={() => setIsSearchOpen(false)}
-        onNavigate={handleNavigate}
-        allQuestions={allQuestions}
-      />
     </div>
   );
 }

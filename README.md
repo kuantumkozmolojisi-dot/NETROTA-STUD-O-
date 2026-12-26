@@ -15,6 +15,15 @@
 - **Hata Defteri:** Yanlış/boş bırakılan soruların otomatik kaydı, etkileşimli tekrar çözümü ve kişisel hata notları.
 - **Haftalık Program & Pomodoro:** Günlük çalışma blokları planlayıcı ve sesli uyarı destekli odak zamanlayıcı.
 - **Kullanıcı Paneli:** Profil ve rol görünümü (`Öğrenci / Veli / Koç`), açık/koyu tema, canlı damga önizleme, özel soru ekleme, JSON yedekleme/geri yükleme ve yazdırılabilir gelişim raporu.
+- **Yapay Zekâ Koçu (Supabase Edge Function + Gemini):**
+  - Serbest metinle soru açıklama; adım adım çözüm, kavram özeti ve yaygın hata analizi.
+  - JPG/PNG/WEBP fotoğraflarından soru ve görsel/tablo tanıma; okunamayan kısımları belirsiz olarak işaretleme ve ikinci AI tutarlılık incelemesi.
+  - Deneme ve yanlış defteri verilerine göre zayıf konu önceliklendirmesi; haftalık planın mevcut programa aktarılması.
+  - Konu anlatımı, örnekler ve kısa öz değerlendirme soruları.
+  - Yeni soru üretiminde seçenek, cevap indeksi, açıklama adımı, kazanım ve tekrar kontrolleri; ikinci AI eleştirisi.
+  - AI soruları yayımlanmaz; taslak olarak editör kuyruğuna eklenir ve eğitmenin bağımsız kontrol onayını gerektirir.
+  - AI istekleri yalnızca Supabase Auth oturumuyla yapılır. Sağlayıcı anahtarı istemci paketine konulmaz.
+
 - **Soru Kalitesi ve Görsel Okuryazarlık:**
   - Grafik, tablo, şematik harita ve izohips yorumlamalı yeni TYT/AYT soruları; görsel veriler soru içinde erişilebilir SVG/tablo olarak çizilir.
   - Çoklu kazanım, konu etiketi, ölçülen beceri, kaynak künyesi, doğrulama notu ve adım adım çözüm alanları.
@@ -23,6 +32,18 @@
   - Test setlerinde mevcut TYT soru havuzunun ders ağırlıkları ve ders içindeki konu atlası dağılımı kullanılır. AYT alanı (SAY/EA/SÖZ) henüz kullanıcıdan seçilmediği için karma AYT setleri mevcut dersler arasında eşit dağıtılır; alan bazlı resmi dağılım iddiası taşımaz.
   - Soru zorluğu, aynı soruya ait en az 20 puanlanabilir yeni oturum yanıtı toplandığında başarı oranından türetilen pilot bir etiketle güncellenir. Bu istatistiksel kalibrasyon/IRT çalışmasının yerine geçmez.
   - Yeni görsel sorular ve kullanıcı soruları editör kuyruğunda bekler; kaynak URL'si, kazanım ve en az iki çözüm adımı bulunmadan yayımlanamaz.
+
+## Yapay zekâ özelliklerini etkinleştirme
+
+Yapay zekâ servisi supabase/functions/netrota-ai/index.ts içinde bulunur ve Supabase projesine dağıtılmıştır. Çalışması için:
+
+1. Supabase Dashboard'da Project Settings → Edge Functions → Secrets bölümüne GEMINI_API_KEY ekleyin. Bu anahtarı Git deposuna, .env dosyasına veya VITE_ değişkenine yazmayın.
+2. İsteğe bağlı olarak GEMINI_MODEL değişkenini tanımlayın; varsayılan model gemini-3.8-flash değeridir.
+3. Değişikliklerden sonra supabase functions deploy netrota-ai komutuyla fonksiyonu dağıtın.
+4. Öğrenciler NetRota hesabıyla giriş yapmalıdır. Edge Function JWT doğrulamasını açık tutar.
+5. Üretilen sorular yalnızca editör kuyruğuna kaydedilir. Koç/eğitmen cevap anahtarını, çözümü, kazanımı ve özgünlüğü bağımsız kontrol etmeden öğrenci testlerine yayımlanamaz.
+
+**Doğrulama sınırı:** İkinci AI kontrolü aynı sağlayıcının ikinci değerlendirmesidir; matematiksel/akademik bağımsız hakemlik veya resmî cevap anahtarı değildir. Öğretmen onayı ve güvenilir kaynak kontrolü gereklidir. Kalıcı günlük kota ve ayrıntılı kullanım muhasebesi bu sürümde yer almaz; dakika bazlı istek sınırı Edge Function örneği belleğinde tutulur.
 
 ## GitHub Pages ile Yayınlama
 
@@ -59,12 +80,3 @@ Supabase Authentication ayarlarında uygulamanın yayın adresini Redirect URLs 
 - Zorluk kalibrasyonu yeni oturumlarda kaydedilen soru bazlı cevap anahtarıyla çalışır. Eski test kayıtlarında bu bilgi bulunmadığından o kayıtlar madde bazında başarı hesabına katılmaz.
 - TYT konu/ders ağırlıkları mevcut uygulama müfredatına göre kullanılmaktadır; uygulamada Felsefe ve Din Kültürü soru havuzu bulunmadığı için mevcut dersler arasında yeniden ölçeklenir. 2027 YKS kılavuzu yayımlandığında ağırlıklar yeniden doğrulanmalıdır.
 
-
-
-## Erişilebilirlik, doğrudan bağlantılar ve çevrimdışı kullanım
-
-- Ana modüller doğrudan hash tabanlı adreslerle açılır: \`/#/panel\`, \`/#/konular\`, \`/#/ogrenme\`, \`/#/testler\`, \`/#/denemeler\`, \`/#/hatadefteri\`, \`/#/program\`, \`/#/kullanici\`, \`/#/sosyal\`. Tarayıcının geri/ileri geçmişi modül geçişlerini izler.
-- Genel arama \`Ctrl+K\` / \`⌘K\` kısayolunu destekler; modül, konu, soru ve hazır testleri arar. İçerik türü, sınav türü, ders ve zorluk filtreleri birlikte kullanılabilir.
-- Klavye odağı belirgindir; ana içeriğe atlama bağlantısı bulunur. Arama penceresi klavye odağını içinde tutar ve kapandığında odağı açan kontrole geri verir.
-- PWA manifesti ve hizmet çalışanı bulunur. İlk çevrimiçi yüklemeden sonra uygulama kabuğu ve ziyaret edilen aynı kaynaklı dosyalar önbellekten açılabilir.
-- Öğrenci verileri bu cihazdaki yerel depoda tutulmaya devam eder. Çevrimdışıyken modüller, soru havuzu ve yerel çalışma kayıtları kullanılabilir; Supabase giriş/eşitleme ve sosyal ağ istekleri bağlantı gerektirir.

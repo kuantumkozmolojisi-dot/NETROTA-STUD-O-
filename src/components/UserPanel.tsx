@@ -28,7 +28,7 @@ interface UserPanelProps {
   state: AppState;
   allQuestions: Question[];
   onUpdateProfile: (patch: Partial<UserProfile>) => void;
-  onReviewQuestion: (id: string, status: 'approved' | 'rejected') => void;
+  onReviewQuestion: (id: string, status: 'approved' | 'rejected', aiChecklistConfirmed?: boolean) => void;
   onAddCustomQuestion: (q: Question) => void;
   onDeleteCustomQuestion: (id: string) => void;
   onImportState: (next: AppState) => void;
@@ -90,6 +90,7 @@ export const UserPanel: React.FC<UserPanelProps> = ({
   const [qOpts, setQOpts] = useState(['', '', '', '', '']);
   const [qCorrect, setQCorrect] = useState(0);
   const [qExp, setQExp] = useState('');
+  const [aiReviewAcknowledgements, setAiReviewAcknowledgements] = useState<Record<string, boolean>>({});
 
   const showToast = (msg: string) => {
     setStatusMsg(msg);
@@ -765,10 +766,21 @@ export const UserPanel: React.FC<UserPanelProps> = ({
                     <div className="text-xs text-slate-600 dark:text-slate-300">Kaynak: {question.source?.url ? <a href={question.source.url} target="_blank" rel="noreferrer" className="underline">{question.source.title}</a> : question.source?.title ?? 'Eksik'}</div>
                     <div className="text-xs text-slate-600 dark:text-slate-300">Doğrulama: {question.verification?.note ?? 'Kayıt yok'}</div>
                     <div className="flex flex-wrap gap-2">
-                      <button type="button" onClick={() => onReviewQuestion(question.id, 'approved')} disabled={!question.source?.url || !question.source?.publisher || !question.source?.note || !question.explanation?.trim() || !question.learningOutcomes?.length || (question.explanationSteps?.length ?? 0) < 2} className="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold disabled:opacity-40">Onayla ve yayımla</button>
+                    {question.aiGenerated && (
+                      <label className="flex items-start gap-2 rounded-lg border border-amber-200 dark:border-amber-900 bg-amber-50/60 dark:bg-amber-950/20 p-3 text-xs text-amber-900 dark:text-amber-200">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(aiReviewAcknowledgements[question.id])}
+                          onChange={(event) => setAiReviewAcknowledgements((previous) => ({ ...previous, [question.id]: event.target.checked }))}
+                          className="mt-0.5"
+                        />
+                        <span>Doğru cevabı, çözüm adımlarını, kazanımı ve özgünlüğü yapay zekâdan bağımsız olarak kontrol ettim.</span>
+                      </label>
+                    )}
+                      <button type="button" onClick={() => onReviewQuestion(question.id, 'approved', question.aiGenerated ? Boolean(aiReviewAcknowledgements[question.id]) : false)} disabled={(!question.aiGenerated && !question.source?.url) || (question.aiGenerated && !aiReviewAcknowledgements[question.id]) || !question.source?.publisher || !question.source?.note || !question.explanation?.trim() || !question.learningOutcomes?.length || (question.explanationSteps?.length ?? 0) < 2} className="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold disabled:opacity-40">Onayla ve yayımla</button>
                       <button type="button" onClick={() => onReviewQuestion(question.id, 'rejected')} className="px-3 py-1.5 rounded-lg border border-rose-300 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs font-semibold">Reddet</button>
                     </div>
-                    <p className="text-[10px] text-slate-500">Onay için kaynak notu, kazanım ve adım adım çözüm zorunludur. Görsel soruda görsel/şema da doğrulanmalıdır.</p>
+                    <p className="text-[10px] text-slate-500">AI taslaklarında eğitmenin bağımsız cevap, çözüm, kazanım ve özgünlük kontrolü zorunludur. AI kontrolü bağımsız doğrulama yerine geçmez.</p>
                   </article>
                 ))}
               </div>

@@ -1,0 +1,4 @@
+project_id = "mmjthztnpnbilnpumnea"
+
+[functions.netrota-ai]
+verify_jwt = true
