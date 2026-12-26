@@ -29,6 +29,8 @@ import type {
 import { EXAM_TRACK_INFO, SUBJECT_MAP, SUBJECTS } from '../data/topics';
 import { TEST_PRESETS } from '../data/questions';
 import { calcNet, shuffleArray } from '../data/seed';
+import { getCalibratedDifficulty, personalizedQuestionHint, prepareBalancedQuestionSet, selectBlueprintBalancedQuestions } from '../data/question-quality';
+import { QuestionMetadata, QuestionVisualView } from './QuestionVisual';
 import { NetRotaCornerSeal, NetRotaWatermark } from './NetRotaWatermark';
 
 export interface ActiveTestSession {
@@ -115,8 +117,8 @@ export const TestCenter: React.FC<TestCenterProps> = ({
   };
 
   const handleStartPreset = (preset: TestPreset) => {
-    const pool = allQuestions.filter((q) => q.track === preset.track && (preset.subject === 'karma' || q.subject === preset.subject));
-    const chosen = shuffleArray(pool).slice(0, preset.questionCount);
+    const pool = allQuestions.filter((q) => q.reviewStatus === 'approved' && q.track === preset.track && (preset.subject === 'karma' || q.subject === preset.subject));
+    const chosen = prepareBalancedQuestionSet(selectBlueprintBalancedQuestions(pool, preset.questionCount, state.completedTests));
     if (chosen.length === 0) {
       setBuilderError('Bu test için uygun soru bulunamadı.');
       return;
@@ -133,7 +135,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
   };
 
   const handleBuildCustomTest = () => {
-    let pool = allQuestions.filter((q) => q.track === customTrack);
+    let pool = allQuestions.filter((q) => q.reviewStatus === 'approved' && q.track === customTrack);
     if (customSubject !== 'karma') {
       pool = pool.filter((q) => q.subject === customSubject);
     }
@@ -144,7 +146,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
       setBuilderError('Seçilen filtrelerde soru bulunamadı. Farklı ders veya zorluk deneyin.');
       return;
     }
-    const shuffled = shuffleArray(pool).slice(0, customCount);
+    const shuffled = prepareBalancedQuestionSet(selectBlueprintBalancedQuestions(pool, customCount, state.completedTests));
     const subjLabel = customSubject === 'karma' ? 'Karma' : SUBJECT_MAP[customSubject].label;
     startSession({
       title: `${customTrack} ${subjLabel} Özel Test`,
@@ -225,6 +227,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
       accuracy,
       questionIds: activeSession.questions.map((q) => q.id),
       answers: { ...answers },
+      correctAnswers: Object.fromEntries(activeSession.questions.map((question) => [question.id, question.correctIndex])),
     };
 
     setFinishedResult(result);
@@ -352,9 +355,11 @@ export const TestCenter: React.FC<TestCenterProps> = ({
                       {q.passage}
                     </p>
                   )}
+                  <QuestionVisualView visual={q.visual} />
                   <p className="text-sm font-medium text-slate-900 leading-relaxed mb-2.5">
                     {q.stem}
                   </p>
+                  <QuestionMetadata question={q} />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-sm text-slate-800">
                     {q.options.map((opt, oIdx) => (
                       <div key={oIdx} className="flex items-start gap-2">
@@ -552,6 +557,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
   // ================= VIEW: ACTIVE EXAM ENGINE WITH BIG-N STAMP =================
   if (activeSession) {
     const q = activeSession.questions[currentIndex];
+    const calibratedDifficulty = getCalibratedDifficulty(q, state.completedTests);
     const selectedOpt = answers[q.id];
     const answeredCount = Object.values(answers).filter((v) => v !== undefined).length;
     const isPracticeRevealed = activeSession.mode === 'alistirma' && selectedOpt !== undefined;
@@ -642,7 +648,8 @@ export const TestCenter: React.FC<TestCenterProps> = ({
               <div className="flex items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
                 <div>
                   <div className="text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
-                    Soru {currentIndex + 1} / {activeSession.questions.length} · {SUBJECT_MAP[q.subject].label} · {q.topicLabel} · {q.difficulty}
+                    Soru {currentIndex + 1} / {activeSession.questions.length} · {SUBJECT_MAP[q.subject].label} · {q.topicLabel} · {calibratedDifficulty.difficulty}
+                    {calibratedDifficulty.calibrated ? ' · Öğrenci başarı oranı: %' + Math.round((calibratedDifficulty.successRate ?? 0) * 100) + ' (' + calibratedDifficulty.attempts + ' yanıt)' : ''}
                   </div>
                   <div className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
                     Kısayollar: A–E şık seç · ← → gezin · F işaretle
@@ -690,6 +697,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
                       {q.passage}
                     </div>
                   )}
+                  <QuestionVisualView visual={q.visual} />
 
                   <p
                     style={readingMode ? { fontSize: `${readingTextSize + 1}px`, lineHeight: 1.85 } : undefined}
@@ -697,6 +705,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
                   >
                     {q.stem}
                   </p>
+                  <QuestionMetadata question={q} />
 
                   {/* Options */}
                   <div className="space-y-2.5 pt-1">
@@ -747,9 +756,18 @@ export const TestCenter: React.FC<TestCenterProps> = ({
 
                   {isPracticeRevealed && (
                     <section className="rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/80 dark:bg-blue-950/30 p-4 sm:p-5 space-y-3">
+                      {selectedOpt !== q.correctIndex && (
+                        <div className="rounded-lg border border-amber-200 dark:border-amber-900/60 bg-amber-50 dark:bg-amber-950/30 p-3 text-xs text-amber-900 dark:text-amber-200">
+                          <strong>Kişisel ipucu:</strong> {personalizedQuestionHint(q, selectedOpt)}
+                        </div>
+                      )}
                       <div>
-                        <div className="text-[11px] uppercase tracking-[0.14em] font-semibold text-blue-700 dark:text-blue-300">Çözüm analizi</div>
-                        <p className="mt-1 text-sm text-slate-700 dark:text-slate-200 leading-relaxed">{q.explanation}</p>
+                        <div className="text-[11px] uppercase tracking-[0.14em] font-semibold text-blue-700 dark:text-blue-300">Adım adım çözüm</div>
+                        {q.explanationSteps?.length ? (
+                          <ol className="mt-2 list-decimal pl-5 space-y-1.5 text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                            {q.explanationSteps.map((step, index) => <li key={index}>{step}</li>)}
+                          </ol>
+                        ) : <p className="mt-1 text-sm text-slate-700 dark:text-slate-200 leading-relaxed">{q.explanation}</p>}
                       </div>
                       {q.optionExplanations && (
                         <div className="grid gap-2">
@@ -890,7 +908,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
             Test Merkezi
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Tüm testlerde büyük N NetRota damgası · {allQuestions.length} aktif soru · Yazdırılabilir kitapçık desteği
+            Tüm testlerde büyük N NetRota damgası · {allQuestions.filter((question) => question.reviewStatus === 'approved').length} onaylı soru · {allQuestions.filter((question) => question.reviewStatus === 'pending').length} editör kontrolünde · Yazdırılabilir kitapçık desteği
           </p>
         </div>
         <NetRotaCornerSeal code="DAMGALI" compact />
