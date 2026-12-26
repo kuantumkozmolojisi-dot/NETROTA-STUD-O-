@@ -11,6 +11,7 @@ import {
   Moon,
   Sun,
   UserCog,
+  Trophy,
   X,
 } from 'lucide-react';
 import type {
@@ -42,6 +43,7 @@ import { MockAnalytics } from './components/MockAnalytics';
 import { ErrorNotebook } from './components/ErrorNotebook';
 import { StudyPlanner } from './components/StudyPlanner';
 import { UserPanel } from './components/UserPanel';
+import { SocialHub } from './components/SocialHub';
 import { createInitialReview, localDateKey, rateReview } from './learning/engine';
 import { useCloudSync } from './hooks/useCloudSync';
 import studentAvatar from './assets/images/netrota_student_avatar_1797769861274.jpg';
@@ -55,6 +57,7 @@ const NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ cl
   { id: 'hatadefteri', label: 'Hata Defteri', icon: BookMarked },
   { id: 'program', label: 'Haftalık Program', icon: CalendarClock },
   { id: 'kullanici', label: 'Kullanıcı Paneli', icon: UserCog },
+  { id: 'sosyal', label: 'Arena & Topluluk', icon: Trophy },
 ];
 
 export default function App() {
@@ -573,6 +576,9 @@ export default function App() {
               onCloudSignOut={cloud.signOut}
               onCloudSync={cloud.syncNow}
             />
+          )}
+          {activeNav === 'sosyal' && (
+            <SocialHub displayName={state.profile.fullName} examTrack={state.profile.targetExam} />
           )}
         </main>
 
