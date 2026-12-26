@@ -56,6 +56,15 @@ const NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ cl
 
 const NAV_SECTIONS: NavSection[] = ['panel', 'konular', 'testler', 'denemeler', 'hatadefteri', 'program', 'yazareser', 'kullanici'];
 
+function shuffleQuestions<T>(items: T[]): T[] {
+  const shuffled = [...items];
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+  }
+  return shuffled;
+}
+
 function sectionFromHash(): NavSection {
   const candidate = window.location.hash.replace(/^#\/?/, '') as NavSection;
   return NAV_SECTIONS.includes(candidate) ? candidate : 'panel';
@@ -123,24 +132,48 @@ export default function App() {
 
   const handleStartPreset = useCallback(
     (preset: TestPreset) => {
-      let pool = allQuestions.filter((q) => q.track === preset.track);
-      if (preset.id === 'preset-tyt-fen') pool = pool.filter((q) => ['fizik', 'kimya', 'biyoloji'].includes(q.subject));
-      if (preset.subject !== 'karma') {
-        const subjPool = pool.filter((q) => q.subject === preset.subject);
-        if (subjPool.length > 0) pool = subjPool;
+      let pool = allQuestions.filter((question) => question.track === preset.track);
+      if (preset.id === 'preset-tyt-fen') {
+        pool = pool.filter((question) => ['fizik', 'kimya', 'biyoloji'].includes(question.subject));
       }
-      const difficultyPool = preset.difficulty === 'Karma' ? pool : pool.filter((q) => q.difficulty === preset.difficulty);
+      if (preset.subject !== 'karma') {
+        const subjectPool = pool.filter((question) => question.subject === preset.subject);
+        if (subjectPool.length > 0) pool = subjectPool;
+      }
+
+      const difficultyPool = preset.difficulty === 'Karma'
+        ? pool
+        : pool.filter((question) => question.difficulty === preset.difficulty);
       const source = difficultyPool.length >= preset.questionCount ? difficultyPool : pool;
       let chosen: Question[];
+
       if (preset.id === 'preset-ayt-karma') {
         const perSubject: SubjectId[] = ['matematik', 'edebiyat', 'tarih', 'cografya'];
-        const shuffledBySubject = perSubject.map((subject) => [...source.filter((q) => q.subject === subject)].sort(() => Math.random() - 0.5));
-        chosen = shuffledBySubject.flatMap((items) => items.slice(0, 5));
-        chosen = chosen.sort(() => Math.random() - 0.5);
+        const subjectPicks: Question[] = [];
+        for (const subject of perSubject) {
+          const allSubjectQuestions = pool.filter((question) => question.subject === subject);
+          const preferred = difficultyPool.filter((question) => question.subject === subject);
+          const available = preferred.length >= 5 ? preferred : allSubjectQuestions;
+          if (available.length < 5) {
+            window.alert(`AYT karma denemesi için ${SUBJECT_MAP[subject].label} dersinde en az 5 soru gerekiyor. Bu derste ${available.length} soru var.`);
+            return;
+          }
+          subjectPicks.push(...shuffleQuestions(available).slice(0, 5));
+        }
+        chosen = shuffleQuestions(subjectPicks);
       } else {
-        chosen = [...source].sort(() => Math.random() - 0.5).slice(0, preset.questionCount);
+        if (source.length < preset.questionCount) {
+          window.alert(`Bu deneme ${preset.questionCount} soru gerektiriyor; uygun soru havuzunda yalnızca ${source.length} soru var. Daha az soru içeren bir test seçin.`);
+          return;
+        }
+        chosen = shuffleQuestions(source).slice(0, preset.questionCount);
       }
-      if (chosen.length === 0) return;
+
+      if (chosen.length !== preset.questionCount) {
+        window.alert(`Deneme tam oluşturulamadı. Beklenen ${preset.questionCount}, bulunan ${chosen.length} soru.`);
+        return;
+      }
+
       setPendingSession({
         title: preset.title,
         code: preset.code,
@@ -151,6 +184,8 @@ export default function App() {
         mode: 'sinav',
       });
       setActiveNav('testler');
+      const nextHash = '#/testler';
+      if (window.location.hash !== nextHash) window.location.hash = nextHash;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     [allQuestions],
