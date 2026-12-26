@@ -3,6 +3,7 @@ import {
   BarChart3,
   BookMarked,
   BookOpen,
+  Brain,
   CalendarClock,
   ClipboardCheck,
   LayoutDashboard,
@@ -19,6 +20,7 @@ import type {
   MockExam,
   NavSection,
   Question,
+  ReviewRating,
   StudyBlock,
   SubjectId,
   TestPreset,
@@ -33,18 +35,21 @@ import { DEFAULT_APP_STATE, loadAppState, saveAppState, shuffleArray } from './d
 import { SUBJECT_MAP } from './data/topics';
 import { AvatarDisplay, NetRotaMonogram } from './components/BrandMark';
 import { StudentDashboard } from './components/StudentDashboard';
+import { LearningCenter } from './components/LearningCenter';
 import { TopicAtlas } from './components/TopicAtlas';
 import { type ActiveTestSession, TestCenter } from './components/TestCenter';
 import { MockAnalytics } from './components/MockAnalytics';
 import { ErrorNotebook } from './components/ErrorNotebook';
 import { StudyPlanner } from './components/StudyPlanner';
 import { UserPanel } from './components/UserPanel';
+import { createInitialReview, rateReview } from './learning/engine';
 import { useCloudSync } from './hooks/useCloudSync';
 import studentAvatar from './assets/images/netrota_student_avatar_1797769861274.jpg';
 
 const NAV_ITEMS: { id: NavSection; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'panel', label: 'Öğrenci Paneli', icon: LayoutDashboard },
   { id: 'konular', label: 'Konu Atlası', icon: BookOpen },
+  { id: 'ogrenme', label: 'Öğrenme Merkezi', icon: Brain },
   { id: 'testler', label: 'Test Merkezi', icon: ClipboardCheck },
   { id: 'denemeler', label: 'Deneme Analizi', icon: BarChart3 },
   { id: 'hatadefteri', label: 'Hata Defteri', icon: BookMarked },
@@ -201,6 +206,10 @@ export default function App() {
           ...prev,
           completedTests: [...prev.completedTests, result],
           errorBook: Array.from(existingMap.values()),
+          reviewProgress: wrongList.reduce((map, item) => {
+            map[item.questionId] = rateReview(map[item.questionId], item.questionId, 'again');
+            return map;
+          }, { ...prev.reviewProgress }),
           profile: {
             ...prev.profile,
             totalStudyMinutes:
@@ -212,6 +221,16 @@ export default function App() {
     },
     [],
   );
+
+  const handleRateReview = useCallback((questionId: string, rating: ReviewRating) => {
+    setState((prev) => ({
+      ...prev,
+      reviewProgress: {
+        ...prev.reviewProgress,
+        [questionId]: rateReview(prev.reviewProgress[questionId] ?? createInitialReview(questionId), questionId, rating),
+      },
+    }));
+  }, []);
 
   const handleAddMock = useCallback((exam: MockExam) => {
     setState((prev) => ({
@@ -471,6 +490,16 @@ export default function App() {
               state={state}
               onUpdateStatus={handleUpdateTopicStatus}
               onUpdateNote={handleUpdateTopicNote}
+              allQuestions={allQuestions}
+              onCompleteMiniAssessment={handleFinishTest}
+              onStartTopicTest={handleStartTopicTest}
+            />
+          )}
+          {activeNav === 'ogrenme' && (
+            <LearningCenter
+              state={state}
+              allQuestions={allQuestions}
+              onRateReview={handleRateReview}
               onStartTopicTest={handleStartTopicTest}
             />
           )}
