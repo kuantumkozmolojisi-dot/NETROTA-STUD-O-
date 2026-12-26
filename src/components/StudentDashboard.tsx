@@ -39,7 +39,8 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
   const topicPct = trackTopics.length > 0 ? Math.round((completedTopicsCount / trackTopics.length) * 100) : 0;
 
   const weeklyTotal = profile.weeklySolvedHistory.reduce((sum, d) => sum + d.solved, 0);
-  const todaySolved = profile.weeklySolvedHistory[profile.weeklySolvedHistory.length - 1]?.solved ?? 0;
+  const todayLabel = (['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'] as const)[new Date().getDay()];
+  const todaySolved = profile.weeklySolvedHistory.find((item) => item.day === todayLabel)?.solved ?? 0;
   const dailyPct = Math.min(100, Math.round((todaySolved / Math.max(1, profile.dailyQuestionGoal)) * 100));
 
   const latestMock = mockExams[mockExams.length - 1];
@@ -56,7 +57,7 @@ export const StudentDashboard: React.FC<StudentDashboardProps> = ({
     koc: 'Koç Gözetim Görünümü',
   };
 
-  const todayBlocks = studyBlocks.slice(0, 5);
+  const todayBlocks = studyBlocks.filter((block) => block.day === todayLabel).slice(0, 5);
 
   return (
     <div className="space-y-6 nr-animate-in">
