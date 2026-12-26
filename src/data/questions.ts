@@ -1,5 +1,6 @@
 import type { Question, TestPreset } from '../types';
 import { EXPANSION_QUESTIONS } from './expansionQuestions';
+import { AUTHOR_WORK_QUESTIONS } from './authorWorkQuestions';
 
 export const QUESTION_BANK: Question[] = [
   // ================= YKS-TYT MATEMATİK =================
@@ -573,7 +574,7 @@ QUESTION_BANK[0] = {
   explanation: 'ab − ba = 9(a − b) = 54 ise a − b = 6 olur. a ve b birer rakam olduğundan en büyük değerler a = 9 ve b = 3’tür. Dolayısıyla a + b = 9 + 3 = 12 olur.',
 };
 
-QUESTION_BANK.push(...EXPANSION_QUESTIONS);
+QUESTION_BANK.push(...EXPANSION_QUESTIONS, ...AUTHOR_WORK_QUESTIONS);
 
 // Fix q-tyt-mat-5 correct answer index carefully (2*13 + 7 = 33 -> index 2)
 const q5Idx = QUESTION_BANK.findIndex((q) => q.id === 'q-tyt-mat-5');
