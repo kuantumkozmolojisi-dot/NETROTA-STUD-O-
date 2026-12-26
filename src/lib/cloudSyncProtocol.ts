@@ -97,34 +97,39 @@ export async function syncCloudSnapshot(
     }
   }
 
+  let resolvesChangeId: string | null = null;
   for (let attempt = 0; attempt < 6; attempt += 1) {
-    const { data, error } = await supabase.rpc('netrota_sync_apply', {
-      p_operation_id: operationId,
-      p_base_version: expectedVersion,
-      p_state: candidate,
+    const { data, error } = await supabase.rpc('netrota_save_studio_state', {
+      p_expected_version: expectedVersion,
+      p_app_state: candidate,
+      p_change_id: operationId,
       p_device_id: deviceId(),
+      p_resolves_change_id: resolvesChangeId,
     });
     if (error) throw error;
 
     const result = data as {
-      status?: 'applied' | 'duplicate' | 'conflict';
+      saved?: boolean;
+      conflict?: boolean;
+      duplicate?: boolean;
       version?: number;
-      state?: unknown;
+      current_version?: number;
+      current_app_state?: unknown;
     } | null;
-    if (result?.status === 'applied' || result?.status === 'duplicate') {
-      const confirmed = normalizeAppState(result.state);
-      if (!confirmed || !Number.isSafeInteger(Number(result.version))) {
+    if (result?.saved === true && result.conflict === false) {
+      const version = Number(result.version);
+      if (!Number.isSafeInteger(version) || version < 1) {
         throw new Error('Bulut eşitleme yanıtı doğrulanamadı; yerel yedek korundu.');
       }
-      writeBaseVersion(userId, Number(result.version));
-      return { state: confirmed, version: Number(result.version) };
+      writeBaseVersion(userId, version);
+      return { state: candidate, version };
     }
-    if (result?.status !== 'conflict') {
+    if (result?.conflict !== true) {
       throw new Error('Bulut eşitleme sonucu anlaşılamadı; yerel yedek korundu.');
     }
 
-    const latest = normalizeAppState(result.state);
-    expectedVersion = Number(result.version ?? 0);
+    const latest = normalizeAppState(result.current_app_state);
+    expectedVersion = Number(result.current_version ?? 0);
     if (!Number.isSafeInteger(expectedVersion) || expectedVersion < 0) {
       throw new Error('Bulut sürüm bilgisi geçersiz; yerel yedek korundu.');
     }
@@ -133,6 +138,8 @@ export async function syncCloudSnapshot(
         ? mergeAppStates(latest, candidate)
         : mergeAppStates(candidate, latest);
     }
+    // Existing RPC resolves this exact conflict when the rebased write succeeds.
+    resolvesChangeId = operationId;
   }
 
   throw new Error('Eş zamanlı değişiklikler sürüyor. Veriler cihazda korundu; biraz sonra yeniden deneyin.');
