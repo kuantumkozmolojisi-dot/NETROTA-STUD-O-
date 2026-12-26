@@ -94,6 +94,11 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
         activeUserIdRef.current = nextUserId;
         setHydratedUserId(null);
         setWritableUserId(null);
+        if (previousUserId && nextUserId) {
+          // Switching accounts must never carry the previous account's cloud data over.
+          setState(guestStateRef.current);
+          saveAppState(guestStateRef.current);
+        }
       }
 
       if (nextUser && nextUserId !== previousUserId) {
@@ -188,12 +193,15 @@ export function useCloudSync(state: AppState, setState: Dispatch<SetStateAction<
 
   // Guest data is stored locally. Signed-in account data is never written into the guest slot.
   useEffect(() => {
-    if (!user) {
+    if (!user || hydratedUserId !== user.id) {
+      // Until this account's remote record has been read, keep edits in the guest
+      // slot. If the account already has data, it must not silently absorb another
+      // person's device-local records.
       guestStateRef.current = state;
       saveAppState(state);
       return;
     }
-    if (hydratedUserId !== user.id || writableUserId !== user.id) return;
+    if (writableUserId !== user.id) return;
 
     const snapshot = state;
     savePendingState(user.id, snapshot);
