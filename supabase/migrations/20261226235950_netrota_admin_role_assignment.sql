@@ -12,7 +12,7 @@ declare
   v_actor_role text;
 begin
   if v_actor is null then raise exception 'Authentication required' using errcode = '28000'; end if;
-  if p_user_id is null or p_role not in ('student','parent','coach','admin','moderator') then
+  if p_user_id is null or p_role is null or p_role not in ('student','parent','coach','admin','moderator') then
     raise exception 'Invalid user or role' using errcode = '22023';
   end if;
 
@@ -20,7 +20,7 @@ begin
   from public.profiles p
   where p.user_id = v_actor;
 
-  if v_actor_role not in ('admin','moderator') then
+  if v_actor_role is null or v_actor_role not in ('admin','moderator') then
     raise exception 'Staff role required' using errcode = '42501';
   end if;
   if p_role in ('admin','moderator') and v_actor_role <> 'admin' then
