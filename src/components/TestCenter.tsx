@@ -220,6 +220,16 @@ export const TestCenter: React.FC<TestCenterProps> = ({
     onFinishTest(result, wrongList);
   };
 
+  // CSS fallback modunda sayfanın arka planının kaymasını engelle; çıkışta önceki ayarı geri yükle.
+  useEffect(() => {
+    if (!isFullscreen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isFullscreen]);
+
   useEffect(() => {
     const syncFullscreen = () => setIsFullscreen(Boolean(document.fullscreenElement));
     const handleEscape = (event: KeyboardEvent) => {
@@ -549,7 +559,18 @@ export const TestCenter: React.FC<TestCenterProps> = ({
     const isPracticeRevealed = activeSession.mode === 'alistirma' && selectedOpt !== undefined;
 
     return (
-      <div className={`${isFullscreen ? "fixed inset-0 z-[100] h-[100dvh] overflow-y-auto bg-slate-50 dark:bg-[#0b1220] p-3 sm:p-5" : "space-y-4"} nr-animate-in`}>
+      <div
+        role={isFullscreen ? 'region' : undefined}
+        aria-label={isFullscreen ? 'Tam ekran soru çözme alanı' : undefined}
+        data-fullscreen={isFullscreen ? 'true' : 'false'}
+        style={isFullscreen ? {
+          paddingTop: 'max(0.75rem, env(safe-area-inset-top))',
+          paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))',
+          paddingLeft: 'max(0.75rem, env(safe-area-inset-left))',
+          paddingRight: 'max(0.75rem, env(safe-area-inset-right))',
+        } : undefined}
+        className={`${isFullscreen ? "fixed inset-0 z-[100] h-[100dvh] overflow-y-auto overscroll-contain bg-slate-50 dark:bg-[#0b1220] p-3 sm:p-5" : "space-y-4"} nr-animate-in`}
+      >
         <div className={isFullscreen ? "mx-auto max-w-6xl space-y-4" : "contents"}>
         {/* Exam top action strip */}
         <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-[#111A2E] border border-slate-200 dark:border-slate-800 rounded-xl px-4 py-3">
