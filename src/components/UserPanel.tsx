@@ -98,9 +98,14 @@ export const UserPanel: React.FC<UserPanelProps> = ({
 
   const handleAddQuestion = (e: React.FormEvent) => {
     e.preventDefault();
-    const validOpts = qOpts.map((o) => o.trim()).filter(Boolean);
-    if (!qStem.trim() || validOpts.length < 4 || !qExp.trim() || !qOutcome.trim()) {
-      showToast('Soru, en az 4 seçenek, kazanım ve açıklamalı çözüm alanlarını doldurun.');
+    const optionEntries = qOpts
+      .map((option, index) => ({ option: option.trim(), index }))
+      .filter((entry) => Boolean(entry.option));
+    const validOpts = optionEntries.map((entry) => entry.option);
+    const correctIndex = optionEntries.findIndex((entry) => entry.index === qCorrect);
+    const solutionSteps = qExp.split('\n').map((step) => step.trim()).filter(Boolean);
+    if (!qStem.trim() || validOpts.length < 4 || correctIndex < 0 || !qOutcome.trim() || solutionSteps.length < 2) {
+      showToast('Soru, en az 4 seçenek, doğru şık, kazanım ve en az 2 çözüm adımı zorunludur.');
       return;
     }
     const normalizedOptions = validOpts.map((option) => option.toLocaleLowerCase('tr-TR'));
@@ -130,9 +135,9 @@ export const UserPanel: React.FC<UserPanelProps> = ({
       difficulty: qDiff,
       stem: qStem.trim(),
       options: validOpts,
-      correctIndex: Math.min(qCorrect, validOpts.length - 1),
+      correctIndex,
       explanation: qExp.trim(),
-      explanationSteps: qExp.split('\n').map((step) => step.trim()).filter(Boolean),
+      explanationSteps: solutionSteps,
       topicTags: [qTopic.trim() || 'Özel Soru'],
       learningOutcomes: [qOutcome.trim()],
       assessmentSkills: ['editör tarafından sınıflandırılacak'],
@@ -684,14 +689,14 @@ export const UserPanel: React.FC<UserPanelProps> = ({
               rows={4}
               value={qExp}
               onChange={(e) => setQExp(e.target.value)}
-              placeholder="Adım adım çözüm (her adımı ayrı satıra yazabilirsiniz)"
+              placeholder="Adım adım çözüm (en az 2 adım; her adımı ayrı satıra yazın)"
               className="w-full text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
             />
             <input
               type="url"
               value={qSourceUrl}
               onChange={(e) => setQSourceUrl(e.target.value)}
-              placeholder="Kaynak URL (varsa)"
+              placeholder="Kaynak URL (editör onayı için zorunlu)"
               className="w-full text-sm rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
             />
             <button
@@ -760,7 +765,7 @@ export const UserPanel: React.FC<UserPanelProps> = ({
                     <div className="text-xs text-slate-600 dark:text-slate-300">Kaynak: {question.source?.url ? <a href={question.source.url} target="_blank" rel="noreferrer" className="underline">{question.source.title}</a> : question.source?.title ?? 'Eksik'}</div>
                     <div className="text-xs text-slate-600 dark:text-slate-300">Doğrulama: {question.verification?.note ?? 'Kayıt yok'}</div>
                     <div className="flex flex-wrap gap-2">
-                      <button type="button" onClick={() => onReviewQuestion(question.id, 'approved')} disabled={!question.source?.note || !question.explanation?.trim() || !question.learningOutcomes?.length || !question.explanationSteps?.length} className="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold disabled:opacity-40">Onayla ve yayımla</button>
+                      <button type="button" onClick={() => onReviewQuestion(question.id, 'approved')} disabled={!question.source?.url || !question.source?.publisher || !question.source?.note || !question.explanation?.trim() || !question.learningOutcomes?.length || (question.explanationSteps?.length ?? 0) < 2} className="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold disabled:opacity-40">Onayla ve yayımla</button>
                       <button type="button" onClick={() => onReviewQuestion(question.id, 'rejected')} className="px-3 py-1.5 rounded-lg border border-rose-300 dark:border-rose-900 text-rose-700 dark:text-rose-300 text-xs font-semibold">Reddet</button>
                     </div>
                     <p className="text-[10px] text-slate-500">Onay için kaynak notu, kazanım ve adım adım çözüm zorunludur. Görsel soruda görsel/şema da doğrulanmalıdır.</p>
