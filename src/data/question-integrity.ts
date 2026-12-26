@@ -85,7 +85,7 @@ export function isQuestionPublishable(question: Question): boolean {
     && Boolean(question.reviewedBy?.trim())
     && Boolean(question.reviewedAt && !Number.isNaN(Date.parse(question.reviewedAt)))
     && Boolean(question.source?.title.trim() && question.source.publisher.trim() && question.source.note.trim())
-    && Boolean(question.source?.url && /^https?:\\/\\//i.test(question.source.url))
+    && Boolean(question.source?.url && (question.source.url.startsWith('https://') || question.source.url.startsWith('http://')))
     && validateQuestionStructure(question).length === 0;
 }
 
