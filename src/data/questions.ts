@@ -555,7 +555,7 @@ export const TEST_PRESETS: TestPreset[] = [
     title: 'TYT Fen Bilimleri Mini Deneme',
     subtitle: 'Fizik, kimya ve biyoloji temel kavram soruları',
     track: 'YKS-TYT',
-    subject: 'fizik',
+    subject: 'karma',
     difficulty: 'Orta',
     questionCount: 4,
     durationMinutes: 8,
