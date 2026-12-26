@@ -29,7 +29,7 @@ import type {
 import { EXAM_TRACK_INFO, SUBJECT_MAP, SUBJECTS } from '../data/topics';
 import { TEST_PRESETS } from '../data/questions';
 import { calcNet, shuffleArray } from '../data/seed';
-import { getCalibratedDifficulty, personalizedQuestionHint, prepareBalancedQuestionSet, selectBlueprintBalancedQuestions } from '../data/question-quality';
+import { getCalibratedDifficulty, getReinforcementQuestions, personalizedQuestionHint, prepareBalancedQuestionSet, selectBlueprintBalancedQuestions } from '../data/question-quality';
 import { QuestionMetadata, QuestionVisualView } from './QuestionVisual';
 import { NetRotaCornerSeal, NetRotaWatermark } from './NetRotaWatermark';
 
@@ -563,6 +563,9 @@ export const TestCenter: React.FC<TestCenterProps> = ({
     const selectedOpt = answers[q.id];
     const answeredCount = Object.values(answers).filter((v) => v !== undefined).length;
     const isPracticeRevealed = activeSession.mode === 'alistirma' && selectedOpt !== undefined;
+    const reinforcementQuestions = isPracticeRevealed && selectedOpt !== q.correctIndex
+      ? getReinforcementQuestions(q, allQuestions, 3)
+      : [];
 
     return (
       <div className={readingMode ? 'fixed inset-0 z-[100] min-h-screen overflow-y-auto bg-[#f3f0e8] dark:bg-[#09111f] px-3 py-3 sm:px-6 sm:py-5' : 'space-y-4 nr-animate-in'}>
@@ -780,6 +783,31 @@ export const TestCenter: React.FC<TestCenterProps> = ({
                               <span>{note}</span>
                             </div>
                           ))}
+                        </div>
+                      )}
+                      {reinforcementQuestions.length > 0 && (
+                        <div className="border-t border-blue-200 dark:border-blue-900/60 pt-3 space-y-2">
+                          <div className="text-xs font-semibold text-slate-800 dark:text-slate-100">Bu kazanımı pekiştir</div>
+                          <p className="text-xs text-slate-600 dark:text-slate-300">Yanlış yaptığınız soruyla ortak konu/kazanım taşıyan onaylı sorular önerildi.</p>
+                          <div className="flex flex-wrap gap-2">
+                            {reinforcementQuestions.map((related) => (
+                              <span key={related.id} className="text-[10px] rounded-full bg-white/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-700 px-2 py-1 text-slate-600 dark:text-slate-300">{related.topicLabel} · {related.difficulty}</span>
+                            ))}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => startSession({
+                              ...activeSession,
+                              title: q.topicLabel + ' — Pekiştirme Seti',
+                              code: 'NR-PEK-' + String(Math.floor(100 + Math.random() * 899)),
+                              questions: prepareBalancedQuestionSet(reinforcementQuestions),
+                              durationMinutes: Math.max(5, reinforcementQuestions.length * 2),
+                              mode: 'alistirma',
+                            })}
+                            className="px-3 py-2 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold"
+                          >
+                            Benzer sorularla hemen devam et ({reinforcementQuestions.length})
+                          </button>
                         </div>
                       )}
                     </section>
