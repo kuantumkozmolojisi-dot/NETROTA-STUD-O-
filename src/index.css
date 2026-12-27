@@ -617,3 +617,106 @@ body {
     transform: none !important;
   }
 }
+
+
+/* Full-screen reading safeguards: long stems, passages and options must wrap,
+   grow naturally and remain reachable by vertical scrolling at every width. */
+.nr-reading-mode {
+  width: 100%;
+  height: 100dvh;
+  min-height: 100vh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-gutter: stable;
+}
+
+.nr-reading-mode .test-session-toolbar {
+  position: sticky;
+  top: 0;
+  max-width: 1100px;
+  width: 100%;
+  flex-wrap: wrap;
+  backdrop-filter: blur(16px);
+}
+
+.nr-reading-mode .nr-question-paper {
+  width: 100%;
+  min-width: 0;
+  min-height: max(70vh, 520px);
+  height: auto;
+  overflow: visible;
+  justify-content: flex-start;
+  gap: 2rem;
+}
+
+.nr-reading-mode .nr-question-paper > .relative.z-10 {
+  width: 100%;
+  min-width: 0;
+  overflow: visible;
+}
+
+.nr-question-paper,
+.nr-question-paper * {
+  min-width: 0;
+}
+
+.nr-question-paper p,
+.nr-question-paper button span,
+.nr-question-paper div {
+  overflow-wrap: anywhere;
+}
+
+.nr-question-paper button {
+  height: auto;
+  min-height: 3.25rem;
+  white-space: normal;
+}
+
+.nr-question-paper svg,
+.nr-question-paper img,
+.nr-question-paper table {
+  max-width: 100%;
+}
+
+@media (max-width: 640px) {
+  .nr-reading-mode {
+    padding-left: max(0.75rem, env(safe-area-inset-left));
+    padding-right: max(0.75rem, env(safe-area-inset-right));
+    padding-top: max(0.75rem, env(safe-area-inset-top));
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+
+  .nr-reading-mode .test-session-toolbar {
+    gap: 0.65rem;
+    padding: 0.75rem;
+  }
+
+  .nr-reading-mode .test-session-toolbar > div:last-child {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .nr-reading-mode .nr-question-paper {
+    min-height: 0;
+    padding: 1rem;
+    border-radius: 1rem;
+    gap: 1.25rem;
+  }
+
+  .nr-reading-mode .nr-question-paper > .relative.z-10 {
+    gap: 1.25rem;
+  }
+
+  .nr-reading-mode .nr-question-paper button {
+    padding: 0.8rem;
+    align-items: flex-start;
+  }
+}
+
+@supports not (height: 100dvh) {
+  .nr-reading-mode {
+    height: 100vh;
+  }
+}
