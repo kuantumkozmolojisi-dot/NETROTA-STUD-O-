@@ -1,7 +1,7 @@
 import type { Question, QuestionSource } from '../types';
 
 type SourceKey =
-  | 'kutadgu' | 'kasgarli' | 'ahmetYesevi' | 'tanzimatLiterature' | 'sinasi'
+  | 'kutadgu' | 'kasgarli' | 'ahmetYesevi' | 'atabet' | 'gazel' | 'kaside' | 'mesnevi' | 'tanzimatLiterature' | 'sinasi'
   | 'namikKemal' | 'recaizade' | 'servet' | 'halitZiya' | 'fecr'
   | 'omerSeyfettin' | 'gencKalemler' | 'yakupKadri' | 'resatNuri'
   | 'halideEdip' | 'modernPoetry'
@@ -31,6 +31,34 @@ const SOURCES: Record<SourceKey, QuestionSource> = {
     url: 'https://islamansiklopedisi.org.tr/ahmed-yesevi',
     accessedAt: '2026-12-27',
     note: 'Divân-ı Hikmet’in gelenek içindeki yeri ve Ahmet Yesevî ile ilişkisi için başvuru kaynağı.',
+  },
+  atabet: {
+    title: 'Atabetü’l-Hakayık',
+    publisher: 'TDV İslâm Ansiklopedisi',
+    url: 'https://islamansiklopedisi.org.tr/atabetul-hakayik',
+    accessedAt: '2026-12-27',
+    note: 'Atabetü’l-Hakayık’ın yazarı ve öğretici niteliği için başvuru kaynağı.',
+  },
+  gazel: {
+    title: 'Gazel',
+    publisher: 'TDV İslâm Ansiklopedisi',
+    url: 'https://islamansiklopedisi.org.tr/gazel',
+    accessedAt: '2026-12-27',
+    note: 'Gazel nazım biçiminin beyit ve kafiye düzeni için başvuru kaynağı.',
+  },
+  kaside: {
+    title: 'Kaside',
+    publisher: 'TDV İslâm Ansiklopedisi',
+    url: 'https://islamansiklopedisi.org.tr/kaside',
+    accessedAt: '2026-12-27',
+    note: 'Kaside bölümlerinin işlevleri için başvuru kaynağı.',
+  },
+  mesnevi: {
+    title: 'Mesnevi',
+    publisher: 'TDV İslâm Ansiklopedisi',
+    url: 'https://islamansiklopedisi.org.tr/mesnevi',
+    accessedAt: '2026-12-27',
+    note: 'Mesnevi nazım biçiminin kafiye düzeni ve uzun anlatılarda kullanımı için başvuru kaynağı.',
   },
   tanzimatLiterature: {
     title: 'Tanzimat Edebiyatı',
@@ -154,9 +182,9 @@ const SOURCES: Record<SourceKey, QuestionSource> = {
   balkanWars: {
     title: 'Balkan Savaşları',
     publisher: 'Türk Tarih Kurumu',
-    url: 'https://ttk.gov.tr/',
+    url: 'https://islamansiklopedisi.org.tr/balkan-savaslari',
     accessedAt: '2026-12-27',
-    note: 'Balkan Savaşlarının Osmanlı Devleti’nin Avrupa’daki topraklarına etkisi için kurumsal başvuru adresi.',
+    note: 'Balkan Savaşlarının Osmanlı Devleti’nin Avrupa’daki topraklarına etkisi için başvuru kaynağı.',
   },
   worldWarOne: {
     title: 'Birinci Dünya Savaşı',
@@ -168,9 +196,9 @@ const SOURCES: Record<SourceKey, QuestionSource> = {
   mondros: {
     title: 'Mondros Mütarekesi',
     publisher: 'Türk Tarih Kurumu',
-    url: 'https://ttk.gov.tr/',
+    url: 'https://islamansiklopedisi.org.tr/mondros-mutarekesi',
     accessedAt: '2026-12-27',
-    note: '30 Ekim 1918 tarihli ateşkes ve 7. madde hakkında kurumsal başvuru adresi.',
+    note: '30 Ekim 1918 tarihli ateşkes ve 7. madde hakkında başvuru kaynağı.',
   },
   ataturk: {
     title: 'Mustafa Kemal Atatürk',
@@ -189,9 +217,9 @@ const SOURCES: Record<SourceKey, QuestionSource> = {
   tbmm: {
     title: 'Türkiye Büyük Millet Meclisi',
     publisher: 'Türkiye Büyük Millet Meclisi',
-    url: 'https://www.tbmm.gov.tr/',
+    url: 'https://www.tbmm.gov.tr/milletvekili/UyeGenelKurulKonusmalariDetay?eid=123094',
     accessedAt: '2026-12-27',
-    note: 'Birinci Meclisin açılışı ve millî egemenlik süreci için resmî parlamento başvuru adresi.',
+    note: '23 Nisan 1920’de TBMM’nin açılışı ve millî egemenlik vurgusu için TBMM kaydı.',
   },
   mudanya: {
     title: 'Mudanya Mütarekesi',
@@ -276,18 +304,18 @@ const DRAFTS: Draft[] = [
   { subject: 'edebiyat', topicId: 'ayt-edb-4', topicLabel: 'İslamiyet Etkisindeki İlk Türk Eserleri', difficulty: 'Kolay', stem: 'Kutadgu Bilig adlı eserin yazarı aşağıdakilerden hangisidir?', options: ['Kaşgarlı Mahmud', 'Yusuf Has Hacip', 'Edip Ahmet Yükneki', 'Ahmet Yesevi', 'Ali Şir Nevai'], correctIndex: 1, explanation: 'Kutadgu Bilig, Yusuf Has Hacip tarafından XI. yüzyılda yazılmış ve Karahanlı hükümdarı Tavgaç Buğra Han’a sunulmuştur.', outcome: 'İlk İslami Türkçe eserleri yazarlarıyla eşleştirir.', source: 'kutadgu' },
   { subject: 'edebiyat', topicId: 'ayt-edb-4', topicLabel: 'İslamiyet Etkisindeki İlk Türk Eserleri', difficulty: 'Orta', stem: 'Kutadgu Bilig’in türü ve temel amacı birlikte düşünüldüğünde aşağıdakilerden hangisi doğrudur?', options: ['Halk hikâyesidir; sözlü kültürü derlemek amacı taşır.', 'Divan şiiri antolojisidir; nazım biçimlerini öğretir.', 'Mesnevi biçiminde yazılmış, iyi yönetim ve mutluluk konusunda öğütler veren bir eserdir.', 'Sözlü destandır; Türklerin göçlerini anlatır.', 'Tasavvufi şiirler toplamıdır; tekke törenlerinde okunmak üzere hazırlanmıştır.'], correctIndex: 2, explanation: 'Kutadgu Bilig mesnevi tarzında yazılmıştır. Eserde ideal insan, toplum ve devlet düzeni; adalet, akıl, saadet ve sorumluluk kavramları üzerinden ele alınır.', outcome: 'Kutadgu Bilig’in biçim ve içerik özelliklerini yorumlar.', source: 'kutadgu' },
   { subject: 'edebiyat', topicId: 'ayt-edb-4', topicLabel: 'İslamiyet Etkisindeki İlk Türk Eserleri', difficulty: 'Kolay', stem: 'Dîvânu Lugâti’t-Türk’ün hazırlanış amacı aşağıdakilerden hangisiyle en doğru açıklanır?', options: ['Araplara Türkçeyi ve Türk boylarının dil malzemesini tanıtmak', 'Farsçayı devletin resmî dili hâline getirmek', 'Türk destanlarını tek bir manzum metinde toplamak', 'Anadolu Türkçesinin ilk dil bilgisi kitabını yazmak', 'Osmanlı sarayında kullanılacak şiir kalıplarını öğretmek'], correctIndex: 0, explanation: 'Kaşgarlı Mahmud’un eseri Araplara Türkçe öğretmek ve Türkçenin söz varlığını göstermek amacıyla hazırlanmış kapsamlı bir sözlüktür.', outcome: 'Dîvânu Lugâti’t-Türk’ün sözlük ve dil tarihi niteliğini açıklar.', source: 'kasgarli' },
-  { subject: 'edebiyat', topicId: 'ayt-edb-4', topicLabel: 'İslamiyet Etkisindeki İlk Türk Eserleri', difficulty: 'Kolay', stem: 'Atabetü’l-Hakayık adlı ahlaki-didaktik eserin yazarı kimdir?', options: ['Yusuf Has Hacip', 'Kaşgarlı Mahmud', 'Ahmet Yesevi', 'Edip Ahmet Yükneki', 'Hoca Ahmet Fakih'], correctIndex: 3, explanation: 'Atabetü’l-Hakayık, Edip Ahmet Yükneki’ye ait öğretici nitelikli bir eserdir; bilgi, doğruluk ve ahlak konularını işler.', outcome: 'Geçiş dönemi eserlerinin yazarlarını ayırt eder.', source: 'kutadgu' },
+  { subject: 'edebiyat', topicId: 'ayt-edb-4', topicLabel: 'İslamiyet Etkisindeki İlk Türk Eserleri', difficulty: 'Kolay', stem: 'Atabetü’l-Hakayık adlı ahlaki-didaktik eserin yazarı kimdir?', options: ['Yusuf Has Hacip', 'Kaşgarlı Mahmud', 'Ahmet Yesevi', 'Edip Ahmet Yükneki', 'Hoca Ahmet Fakih'], correctIndex: 3, explanation: 'Atabetü’l-Hakayık, Edip Ahmet Yükneki’ye ait öğretici nitelikli bir eserdir; bilgi, doğruluk ve ahlak konularını işler.', outcome: 'Geçiş dönemi eserlerinin yazarlarını ayırt eder.', source: 'atabet' },
   { subject: 'edebiyat', topicId: 'ayt-edb-4', topicLabel: 'İslamiyet Etkisindeki İlk Türk Eserleri', difficulty: 'Kolay', stem: 'Divân-ı Hikmet adlı tasavvufi şiir geleneği aşağıdaki isimlerden hangisiyle ilişkilidir?', options: ['Yunus Emre', 'Hoca Dehhânî', 'Ahmet Yesevi', 'Süleyman Çelebi', 'Niyazi Mısrî'], correctIndex: 2, explanation: 'Divân-ı Hikmet, hikmet adı verilen tasavvufi şiirleriyle tanınan Ahmet Yesevi’nin adıyla anılır.', outcome: 'İlk Türk tasavvuf edebiyatı temsilcilerini tanır.', source: 'ahmetYesevi' },
-  { subject: 'edebiyat', topicId: 'ayt-edb-1', topicLabel: 'Divan ve Tanzimat Edebiyatı Dönemleri', difficulty: 'Orta', stem: 'Gazel nazım biçiminde beyitlerin kafiye düzeni aşağıdakilerden hangisidir?', options: ['abab / cccb / dddb', 'aa / bb / cc / dd', 'ab / ab / cc / dd', 'aa / ba / ca / da', 'ab / cb / db / eb'], correctIndex: 3, explanation: 'Gazelin ilk beyti kendi arasında kafiyelidir; sonraki beyitlerin ikinci dizeleri ilk beyitle kafiyelenir. Şema aa, ba, ca, da biçimindedir.', outcome: 'Divan şiirinin nazım biçimlerini biçim özelliklerinden tanır.', source: 'tanzimatLiterature' },
-  { subject: 'edebiyat', topicId: 'ayt-edb-1', topicLabel: 'Divan ve Tanzimat Edebiyatı Dönemleri', difficulty: 'Orta', stem: 'Klasik kasidede şairin övdüğü kişiyi ve onun özelliklerini anlattığı bölüm aşağıdakilerden hangisidir?', options: ['Nesib', 'Methiye', 'Girizgâh', 'Tegazzül', 'Fahriye'], correctIndex: 1, explanation: 'Methiye, kasidenin sunulduğu kişinin övüldüğü bölümdür. Nesib giriş, girizgâh geçiş, fahriye şairin kendisini övdüğü bölümdür.', outcome: 'Kaside bölümlerinin işlevlerini birbirinden ayırır.', source: 'tanzimatLiterature' },
-  { subject: 'edebiyat', topicId: 'ayt-edb-1', topicLabel: 'Divan ve Tanzimat Edebiyatı Dönemleri', difficulty: 'Kolay', stem: 'Mesnevi nazım biçiminin uzun olayları anlatmaya elverişli olmasını sağlayan temel özellik hangisidir?', options: ['Her dörtlüğün aynı nakaratla bitmesi', 'Bütün dizelerin tek bir kafiyeye bağlanması', 'Her beytin kendi içinde kafiyelenebilmesi', 'Yalnızca hece ölçüsüyle yazılması', 'Her şiirin on dört dizeden oluşması'], correctIndex: 2, explanation: 'Mesnevide beyitler kendi aralarında kafiyelenir (aa, bb, cc...). Bu yapı, uzun hikâye ve mesnevilerin yazılmasını kolaylaştırır.', outcome: 'Mesnevinin kafiye düzeni ile kullanım amacını ilişkilendirir.', source: 'tanzimatLiterature' },
+  { subject: 'edebiyat', topicId: 'ayt-edb-1', topicLabel: 'Divan ve Tanzimat Edebiyatı Dönemleri', difficulty: 'Orta', stem: 'Gazel nazım biçiminde beyitlerin kafiye düzeni aşağıdakilerden hangisidir?', options: ['abab / cccb / dddb', 'aa / bb / cc / dd', 'ab / ab / cc / dd', 'aa / ba / ca / da', 'ab / cb / db / eb'], correctIndex: 3, explanation: 'Gazelin ilk beyti kendi arasında kafiyelidir; sonraki beyitlerin ikinci dizeleri ilk beyitle kafiyelenir. Şema aa, ba, ca, da biçimindedir.', outcome: 'Divan şiirinin nazım biçimlerini biçim özelliklerinden tanır.', source: 'gazel' },
+  { subject: 'edebiyat', topicId: 'ayt-edb-1', topicLabel: 'Divan ve Tanzimat Edebiyatı Dönemleri', difficulty: 'Orta', stem: 'Klasik kasidede şairin övdüğü kişiyi ve onun özelliklerini anlattığı bölüm aşağıdakilerden hangisidir?', options: ['Nesib', 'Methiye', 'Girizgâh', 'Tegazzül', 'Fahriye'], correctIndex: 1, explanation: 'Methiye, kasidenin sunulduğu kişinin övüldüğü bölümdür. Nesib giriş, girizgâh geçiş, fahriye şairin kendisini övdüğü bölümdür.', outcome: 'Kaside bölümlerinin işlevlerini birbirinden ayırır.', source: 'kaside' },
+  { subject: 'edebiyat', topicId: 'ayt-edb-1', topicLabel: 'Divan ve Tanzimat Edebiyatı Dönemleri', difficulty: 'Kolay', stem: 'Mesnevi nazım biçiminin uzun olayları anlatmaya elverişli olmasını sağlayan temel özellik hangisidir?', options: ['Her dörtlüğün aynı nakaratla bitmesi', 'Bütün dizelerin tek bir kafiyeye bağlanması', 'Her beytin kendi içinde kafiyelenebilmesi', 'Yalnızca hece ölçüsüyle yazılması', 'Her şiirin on dört dizeden oluşması'], correctIndex: 2, explanation: 'Mesnevide beyitler kendi aralarında kafiyelenir (aa, bb, cc...). Bu yapı, uzun hikâye ve mesnevilerin yazılmasını kolaylaştırır.', outcome: 'Mesnevinin kafiye düzeni ile kullanım amacını ilişkilendirir.', source: 'mesnevi' },
   { subject: 'edebiyat', topicId: 'ayt-edb-1', topicLabel: 'Divan ve Tanzimat Edebiyatı Dönemleri', difficulty: 'Kolay', stem: 'Tanzimat edebiyatının birinci dönem sanatçılarında öne çıkan anlayış aşağıdakilerden hangisidir?', options: ['Sanat toplumdan bütünüyle koparılmalıdır.', 'Dil yalnızca bireysel duygu ve hayalleri anlatmalıdır.', 'Şiirde geleneksel mazmunlar tek amaç olmalıdır.', 'Sanatçı yalnız biçim kusursuzluğunu önemsemelidir.', 'Toplumu eğitme ve sosyal sorunları gündeme getirme amacı öne çıkar.'], correctIndex: 4, explanation: 'Birinci dönem Tanzimat sanatçıları edebiyatı toplumu bilinçlendirmek için bir araç olarak görmüş; özgürlük, adalet, vatan ve hak gibi konuları işlemiştir.', outcome: 'Tanzimat birinci döneminin sanat anlayışını açıklar.', source: 'tanzimatLiterature' },
   { subject: 'edebiyat', topicId: 'ayt-edb-1', topicLabel: 'Divan ve Tanzimat Edebiyatı Dönemleri', difficulty: 'Orta', stem: 'Tanzimat edebiyatının ikinci döneminde görülen sanat anlayışı ve dil kullanımı için aşağıdakilerden hangisi daha uygundur?', options: ['Sanat için sanat eğilimi ve daha ağır, süslü bir anlatım', 'Halkın konuşma dilini tek ölçüt kabul eden yalın anlatım', 'Yalnızca anonim halk ürünlerini kullanma', 'Şiirde aruzu tamamen terk edip heceye geçme', 'Edebiyatı yalnızca siyasal bildiri olarak değerlendirme'], correctIndex: 0, explanation: 'İkinci dönem sanatçıları estetik kaygıyı daha fazla öne çıkarmış, sanat için sanat anlayışına yaklaşmış ve dilde daha ağır bir üslup kullanmıştır.', outcome: 'Tanzimat dönemlerini sanat anlayışı bakımından karşılaştırır.', source: 'tanzimatLiterature' },
   { subject: 'edebiyat', topicId: 'ayt-edb-1', topicLabel: 'Divan ve Tanzimat Edebiyatı Dönemleri', difficulty: 'Kolay', stem: 'Görücü usulü evliliği eleştiren, tek perdelik komedi türündeki Şair Evlenmesi adlı eser kime aittir?', options: ['Namık Kemal', 'Şinasi', 'Ahmet Mithat Efendi', 'Recaizade Mahmut Ekrem', 'Abdülhak Hamit Tarhan'], correctIndex: 1, explanation: 'Şair Evlenmesi, Şinasi’nin Batılı tiyatro anlayışıyla kaleme aldığı ve görücü usulü evliliği eleştirdiği tek perdelik komedisidir.', outcome: 'Tanzimat dönemi tiyatro eserlerini yazarlarıyla eşleştirir.', source: 'sinasi' },
   { subject: 'edebiyat', topicId: 'ayt-edb-1', topicLabel: 'Divan ve Tanzimat Edebiyatı Dönemleri', difficulty: 'Orta', stem: 'Tercümân-ı Ahvâl gazetesinin yayımlanmasıyla ilgili aşağıdaki bilgilerden hangisi doğrudur?', options: ['Servetifünun topluluğunun dergisidir.', 'Yalnızca şiir yayımlayan bir dergidir.', 'İlk resmî Osmanlı gazetesi olarak Takvim-i Vekayi’nin yerini almıştır.', 'Şinasi ve Âgâh Efendi’nin birlikte çıkardığı ilk özel Türkçe gazetedir.', 'II. Meşrutiyet’in ardından yayımlanmaya başlamıştır.'], correctIndex: 3, explanation: 'Tercümân-ı Ahvâl, 1860’ta Âgâh Efendi’nin imtiyazıyla Şinasi’nin de katkısıyla yayımlanmış, ilk özel Türkçe gazete kabul edilmiştir.', outcome: 'Tanzimat döneminde basın ve edebiyat ilişkisini değerlendirir.', source: 'sinasi' },
   { subject: 'edebiyat', topicId: 'ayt-edb-1', topicLabel: 'Divan ve Tanzimat Edebiyatı Dönemleri', difficulty: 'Orta', stem: 'Namık Kemal’in tarihî roman niteliğiyle tanınan ve Kırım Hanlığı dönemini konu alan eseri hangisidir?', options: ['İntibah', 'Araba Sevdası', 'Cezmi', 'Felâtun Bey ile Râkım Efendi', 'Karabibik'], correctIndex: 2, explanation: 'Cezmi, Namık Kemal’in tarihî romanıdır ve XVI. yüzyıldaki Osmanlı-İran mücadeleleri çerçevesinde Kırım Hanlığı çevresindeki olayları işler.', outcome: 'Tanzimat dönemi romanlarını yazar ve konu bakımından tanır.', source: 'namikKemal' },
   { subject: 'edebiyat', topicId: 'ayt-edb-1', topicLabel: 'Divan ve Tanzimat Edebiyatı Dönemleri', difficulty: 'Kolay', stem: 'Araba Sevdası adlı romanın yazarı aşağıdakilerden hangisidir?', options: ['Recaizade Mahmut Ekrem', 'Samipaşazade Sezai', 'Nabizade Nazım', 'Ahmet Mithat Efendi', 'Şemsettin Sami'], correctIndex: 0, explanation: 'Araba Sevdası, Recaizade Mahmut Ekrem’in yanlış Batılılaşmayı Bihruz Bey üzerinden eleştirdiği romanıdır.', outcome: 'Tanzimat dönemi romanlarında yazar-eser ilişkisi kurar.', source: 'recaizade' },
-  { subject: 'edebiyat', topicId: 'ayt-edb-2', topicLabel: 'Servetifünun ve Fecriati Edebiyatı', difficulty: 'Orta', stem: 'Edebiyât-ı Cedîde topluluğunun başlıca yayın organı olan Servet-i Fünûn dergisi hangi tarih aralığında yayımlanmaya başlamıştır?', options: ['1840-1860', '1860-1876', '1876-1891', '1908-1912', '1891-1944'], correctIndex: 4, explanation: 'Servet-i Fünûn dergisi 1891’de yayımlanmaya başladı. Edebiyât-ı Cedîde topluluğunun yayın organı olarak özellikle 1896-1901 arasında öne çıktı.', outcome: 'Servet-i Fünûn dergisinin edebiyat tarihindeki yerini açıklar.', source: 'servet' },
+  { subject: 'edebiyat', topicId: 'ayt-edb-2', topicLabel: 'Servetifünun ve Fecriati Edebiyatı', difficulty: 'Orta', stem: 'Servet-i Fünûn dergisinin yayın hayatı için aşağıdaki tarih aralıklarından hangisi doğrudur?', options: ['1840-1860', '1860-1876', '1876-1891', '1908-1912', '1891-1944'], correctIndex: 4, explanation: 'Servet-i Fünûn dergisi 1891’de yayımlanmaya başladı. Edebiyât-ı Cedîde topluluğunun yayın organı olarak özellikle 1896-1901 arasında öne çıktı.', outcome: 'Servet-i Fünûn dergisinin edebiyat tarihindeki yerini açıklar.', source: 'servet' },
   { subject: 'edebiyat', topicId: 'ayt-edb-2', topicLabel: 'Servetifünun ve Fecriati Edebiyatı', difficulty: 'Kolay', stem: 'Mâi ve Siyah ile Aşk-ı Memnû romanlarının yazarı kimdir?', options: ['Mehmet Rauf', 'Halit Ziya Uşaklıgil', 'Hüseyin Cahit Yalçın', 'Tevfik Fikret', 'Cenap Şahabettin'], correctIndex: 1, explanation: 'Mâi ve Siyah ile Aşk-ı Memnû, Servet-i Fünûn romanının önde gelen ismi Halit Ziya Uşaklıgil’in eserleridir.', outcome: 'Servetifünun romanında yazar-eser eşleştirmesi yapar.', source: 'halitZiya' },
   { subject: 'edebiyat', topicId: 'ayt-edb-2', topicLabel: 'Servetifünun ve Fecriati Edebiyatı', difficulty: 'Kolay', stem: 'Fecr-i Âtî topluluğunun beyannamesinde benimsediği temel ilke aşağıdakilerden hangisidir?', options: ['Halka doğru', 'Sanat toplum içindir', 'Sanat şahsî ve muhteremdir', 'Millî kaynaklara dönülmelidir', 'Dil sadeleştirilerek yalnız hece ölçüsü kullanılmalıdır'], correctIndex: 2, explanation: 'Fecr-i Âtî beyannamesi topluluğun sanat anlayışını “Sanat şahsî ve muhteremdir.” sözüyle ifade eder.', outcome: 'Fecr-i Âtî topluluğunun sanat anlayışını tanımlar.', source: 'fecr' },
   { subject: 'edebiyat', topicId: 'ayt-edb-2', topicLabel: 'Servetifünun ve Fecriati Edebiyatı', difficulty: 'Orta', stem: 'Fecr-i Âtî topluluğuyla anılan şair aşağıdakilerden hangisidir?', options: ['Ahmed Hâşim', 'Mehmet Âkif Ersoy', 'Faruk Nafiz Çamlıbel', 'Orhan Veli Kanık', 'Âşık Veysel'], correctIndex: 0, explanation: 'Ahmed Hâşim, Fecr-i Âtî çevresinde yer almış; sembolist ve empresyonist eğilimlerle anılan şiirler yazmıştır.', outcome: 'Fecr-i Âtî temsilcilerini dönemleriyle ilişkilendirir.', source: 'fecr' },
