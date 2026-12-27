@@ -33,6 +33,7 @@ import type {
 import { QUESTION_BANK } from './data/questions';
 import { EXPANDED_QUESTION_BANK } from './data/expandedQuestions';
 import { ADVANCED_QUESTIONS } from './data/advanced-questions';
+import { ORIGINAL_QUESTION_BANK } from './data/original-questions';
 import { enrichQuestion, findNearDuplicate, prepareBalancedQuestionSet, selectBlueprintBalancedQuestions } from './data/question-quality';
 import { isQuestionPublishable } from './data/question-integrity';
 import { DEFAULT_APP_STATE, loadAppState, saveAppState, shuffleArray } from './data/seed';
@@ -88,7 +89,7 @@ export default function App() {
   }, [state]);
 
   const allQuestions = useMemo(
-    () => [...QUESTION_BANK, ...ADVANCED_QUESTIONS, ...EXPANDED_QUESTION_BANK, ...state.customQuestions].map((question) => ({
+    () => [...QUESTION_BANK, ...ADVANCED_QUESTIONS, ...EXPANDED_QUESTION_BANK, ...ORIGINAL_QUESTION_BANK, ...state.customQuestions].map((question) => ({
       ...enrichQuestion(question),
       reviewStatus: state.questionReviews?.[question.id] ?? question.reviewStatus ?? 'pending',
     })),

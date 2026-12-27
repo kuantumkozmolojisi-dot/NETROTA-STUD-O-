@@ -36,6 +36,7 @@
 ## Genişletilmiş soru havuzu ve deneme simülasyonları
 
 - 73 özgün soru TYT, AYT, LGS ve KPSS havuzlarına eklendi; mevcut 50 temel soruya ve görsel soru havuzuna ek olarak uygulamanın toplam veri seti büyütüldü.
+- 27.12.2026 tarihinde 50 yeni özgün TYT sorusu daha eklendi: 10 Türkçe, 10 Matematik, 5 Fizik, 5 Kimya, 5 Biyoloji, 4 Tarih, 4 Coğrafya, 3 Felsefe ve 4 Din Kültürü. Her soru için ayrı beklenen cevap kaydı, çözüm adımları, konu/kazanım eşleştirmesi ve kaynak bağlantısı eklendi. Soruların tamamı içerik yazarı tarafından kontrol edildi; dış öğretmen/alan uzmanı onayı tamamlanana kadar `pending` durumunda tutulur.
 - TYT Matematik/Fen/Sosyal; AYT Matematik/Fen/Sosyal-1/Sosyal-2; LGS ve KPSS dersleri için 7 ders kimliği ve 32 ayrıntılı konu kaydı eklendi.
 - Özel test oluşturucu sınav, ders, konu, zorluk ve soru sayısı filtrelerini birlikte uygular. Soru sayısı seçilen filtredeki onaylı havuza göre sınırlandırılır.
 - Tam deneme şablonları: TYT 120 soru / 165 dk; AYT 160 soru / 180 dk; LGS sözel 50 soru / 75 dk ve sayısal 40 soru / 80 dk; KPSS Genel Yetenek–Genel Kültür 120 soru / 130 dk.
@@ -101,4 +102,13 @@ Supabase Authentication ayarlarında uygulamanın yayın adresini Redirect URLs 
 - JSON yedekleri içe alınırken soru şeması, seçenekler, cevap indeksi, konu/ders/sınav eşleşmesi ve kimlik benzersizliği doğrulanır. İçe aktarılan özel soruların onay/doğrulama bayrakları güvenlik nedeniyle sıfırlanır ve yeniden editör incelemesine alınır.
 - JSON dışa aktarma öncesinde de yedek bütünlüğü ve yerleşik soru kimlikleriyle çakışma kontrol edilir.
 - `npm run build`, soru şema denetimini ve yedek geçişi regresyon kontrollerini çalıştırır. GitHub Actions aynı kontrolleri her push/PR'da ve günlük zamanlanmış çalışmada yürütür.
-- 26.12.2026 tarihli başlangıç denetiminde 130 soru (50 temel, 7 görsel/yorum, 73 ilave) yapısal kontrolden geçti; bağımsız akademik yayın koşullarını karşılayan soru sayısı 0 olarak ölçüldü. Bu nedenle 130 soru da kaynak ve bağımsız uzman kontrolü tamamlanana kadar öğrenci havuzundan çıkarılmıştır. Bu durum içerik hatası kanıtı değil, doğrulama kanıtı eksikliğidir.
+- 26.12.2026 tarihli başlangıç denetiminde 130 soru (50 temel, 7 görsel/yorum, 73 ilave) yapısal kontrolden geçti. 27.12.2026 tarihinde eklenen 50 özgün TYT sorusuyla toplam havuz 180 kayda çıktı. Yeni 50 soru içerik yazarı tarafından tek tek kontrol edilmiştir; bağımsız akademik yayın koşullarını karşıladığı iddia edilmez ve uzman onayı tamamlanana kadar öğrenci testlerinde gösterilmez. Bu nedenle 130 soru da kaynak ve bağımsız uzman kontrolü tamamlanana kadar öğrenci havuzundan çıkarılmıştır. Bu durum içerik hatası kanıtı değil, doğrulama kanıtı eksikliğidir.
+
+
+### 27.12.2026 – 50 özgün TYT sorusu
+
+- Yeni içerik: `src/data/original-questions.ts`.
+- Uygulamanın ana soru havuzuna eklendi; her kayıt TYT, ders ve mevcut konu atlasındaki konu kimliğiyle eşleştirildi.
+- Her soruda beş farklı seçenek, tek cevap, açıklama, çözüm adımı, kazanım etiketi ve kaynak kaydı bulunur.
+- `scripts/audit-questions.ts` içinde 50 sorunun her biri ayrı ayrı, bağımsız beklenen cevap metniyle karşılaştırılır; kimlik, şema, konu uyumu, tekrar, çözüm adımı, kaynak ve yayın kapısı kontrollerinden geçirilir.
+- Tüm yeni sorular `author-checked` ve `pending` olarak kaydedilmiştir. Bu, içerik yazarı kontrolünü belirtir; bağımsız öğretmen/alan uzmanı onayı değildir.
