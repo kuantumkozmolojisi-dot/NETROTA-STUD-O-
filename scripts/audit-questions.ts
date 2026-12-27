@@ -1,14 +1,15 @@
 import { QUESTION_BANK } from '../src/data/questions';
 import { ADVANCED_QUESTIONS } from '../src/data/advanced-questions';
 import { EXPANDED_QUESTION_BANK } from '../src/data/expandedQuestions';
+import { ORIGINAL_QUESTION_BANK, ORIGINAL_QUESTION_ANSWER_KEY } from '../src/data/original-questions';
 import { EXAM_BLUEPRINTS, getBlueprintStatus } from '../src/data/examBlueprints';
 import { SUBJECTS, TOPICS } from '../src/data/topics';
 import { TOPIC_LESSONS } from '../src/data/topic-lessons';
-import { enrichQuestion } from '../src/data/question-quality';
+import { enrichQuestion, findNearDuplicate } from '../src/data/question-quality';
 import { isQuestionPublishable, validateAndMigrateBackup, validateQuestionStructure } from '../src/data/question-integrity';
 import { DEFAULT_APP_STATE } from '../src/data/seed';
 
-const ALL_QUESTIONS = [...QUESTION_BANK, ...ADVANCED_QUESTIONS, ...EXPANDED_QUESTION_BANK].map(enrichQuestion);
+const ALL_QUESTIONS = [...QUESTION_BANK, ...ADVANCED_QUESTIONS, ...EXPANDED_QUESTION_BANK, ...ORIGINAL_QUESTION_BANK].map(enrichQuestion);
 const failures: string[] = [];
 if (QUESTION_BANK.length < 50) failures.push(`Temel soru havuzu beklenenden az; bulunan: ${QUESTION_BANK.length}.`);
 const seenIds = new Set<string>();
@@ -132,6 +133,24 @@ for (const check of expandedAnswerChecks) {
   }
 }
 
+
+// Individually audit the 50 newly authored TYT questions against a separate expected-answer map.
+if (ORIGINAL_QUESTION_BANK.length !== 50) failures.push(`Özgün TYT soru sayısı 50 olmalı; bulunan: ${ORIGINAL_QUESTION_BANK.length}.`);
+if (Object.keys(ORIGINAL_QUESTION_ANSWER_KEY).length !== 50) failures.push('Özgün soru cevap anahtarı 50 kayıt içermeli.');
+for (const question of ORIGINAL_QUESTION_BANK) {
+  const expectedAnswer = ORIGINAL_QUESTION_ANSWER_KEY[question.id];
+  if (!expectedAnswer) failures.push(`${question.id}: beklenen cevap anahtarı kaydı yok.`);
+  else if (question.options[question.correctIndex] !== expectedAnswer) failures.push(`${question.id}: doğru seçenek beklenen cevapla eşleşmiyor.`);
+  if (question.track !== 'YKS-TYT') failures.push(`${question.id}: sınav türü TYT değil.`);
+  if (question.reviewStatus !== 'pending') failures.push(`${question.id}: uzman incelemesi tamamlanmadan yayın durumu pending olmalı.`);
+  if (question.verification?.status !== 'author-checked') failures.push(`${question.id}: doğrulama durumu author-checked olmalı.`);
+  if (!question.source?.url || !/^https?:\/\//.test(question.source.url)) failures.push(`${question.id}: kaynak URL'si geçersiz.`);
+  if (!question.explanationSteps || question.explanationSteps.length < 2) failures.push(`${question.id}: en az iki çözüm adımı gerekli.`);
+  if (validateQuestionStructure(question).length > 0) failures.push(`${question.id}: yeni soru şeması hatalı.`);
+  if (findNearDuplicate(question, ALL_QUESTIONS.filter((candidate) => candidate.id !== question.id), 0.9)) failures.push(`${question.id}: mevcut havuzda çok benzer soru kökü bulundu.`);
+  console.log(`Özgün soru kontrolü: ${question.id} — ${question.subject} — cevap anahtarı ${expectedAnswer ? 'eşleşti' : 'eksik'}.`);
+}
+
 for (const blueprint of EXAM_BLUEPRINTS) {
   const allocated = blueprint.sections.reduce((sum, section) => sum + section.questionCount, 0);
   if (allocated !== blueprint.questionCount) {
@@ -180,6 +199,7 @@ if (validateAndMigrateBackup(backupProbe, DEFAULT_APP_STATE, new Set(['integrity
 console.log(`Temel soru sayısı: ${QUESTION_BANK.length}`);
 console.log(`Yeni görsel/yorum sorusu: ${ADVANCED_QUESTIONS.length}`);
 console.log(`İlave konu sorusu: ${EXPANDED_QUESTION_BANK.length}`);
+console.log(`Yeni özgün TYT sorusu: ${ORIGINAL_QUESTION_BANK.length}`);
 console.log(`Toplam kontrol edilen kimlik: ${seenIds.size}`);
 console.log(`Akademik yayın koşullarını karşılayan soru: ${ALL_QUESTIONS.filter(isQuestionPublishable).length}`);
 console.log(`Bağımsız doğrulama beklediği için öğrenciye kapalı soru: ${ALL_QUESTIONS.filter((question) => !isQuestionPublishable(question)).length}`);
