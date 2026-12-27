@@ -1,6 +1,7 @@
 import { QUESTION_BANK } from '../src/data/questions';
 import { ADVANCED_QUESTIONS } from '../src/data/advanced-questions';
 import { EXPANDED_QUESTION_BANK } from '../src/data/expandedQuestions';
+import { AYT_HUMANITIES_QUESTIONS } from '../src/data/ayt-humanities-questions';
 import { EXAM_BLUEPRINTS, getBlueprintStatus } from '../src/data/examBlueprints';
 import { SUBJECTS, TOPICS } from '../src/data/topics';
 import { TOPIC_LESSONS } from '../src/data/topic-lessons';
@@ -8,7 +9,7 @@ import { enrichQuestion } from '../src/data/question-quality';
 import { isQuestionPublishable, validateAndMigrateBackup, validateQuestionStructure } from '../src/data/question-integrity';
 import { DEFAULT_APP_STATE } from '../src/data/seed';
 
-const ALL_QUESTIONS = [...QUESTION_BANK, ...ADVANCED_QUESTIONS, ...EXPANDED_QUESTION_BANK].map(enrichQuestion);
+const ALL_QUESTIONS = [...QUESTION_BANK, ...ADVANCED_QUESTIONS, ...EXPANDED_QUESTION_BANK, ...AYT_HUMANITIES_QUESTIONS].map(enrichQuestion);
 const failures: string[] = [];
 if (QUESTION_BANK.length < 50) failures.push(`Temel soru havuzu beklenenden az; bulunan: ${QUESTION_BANK.length}.`);
 const seenIds = new Set<string>();

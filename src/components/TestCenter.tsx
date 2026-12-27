@@ -668,7 +668,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
       : [];
 
     return (
-      <div className={readingMode ? 'fixed inset-0 z-[100] min-h-screen overflow-y-auto bg-[#f3f0e8] dark:bg-[#09111f] px-3 py-3 sm:px-6 sm:py-5' : 'space-y-4 nr-animate-in'}>
+      <div className={readingMode ? 'nr-reading-mode fixed inset-0 z-[100] h-[100dvh] min-h-screen overflow-y-auto overflow-x-hidden overscroll-contain bg-[#f3f0e8] dark:bg-[#09111f] px-3 py-3 sm:px-6 sm:py-5' : 'nr-exam-mode space-y-4 nr-animate-in'}>
         {/* Exam top action strip */}
         <div className={`test-session-toolbar sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 ${readingMode ? 'max-w-[1100px] mx-auto bg-[#fbfaf6] dark:bg-[#111a2e] border-[#e3dfd5] dark:border-slate-700 shadow-sm' : 'bg-white dark:bg-[#111A2E] border-slate-200 dark:border-slate-800'} border rounded-xl px-4 py-3`}>
           <div className="min-w-0">
@@ -740,7 +740,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
         )}
         <div className={readingMode ? 'grid grid-cols-1 gap-4 max-w-[1100px] mx-auto pt-4' : 'grid grid-cols-1 lg:grid-cols-12 gap-5 items-start'}>
           {/* Main Stamped Question Paper Sheet */}
-          <div className={readingMode ? 'w-full relative rounded-2xl border border-[#e2ddd2] dark:border-slate-700 bg-[#fffdf8] dark:bg-[#111a2e] p-4 sm:p-8 lg:p-10 min-h-[70vh] shadow-[0_16px_50px_rgba(35,40,50,0.08)] flex flex-col justify-between' : 'lg:col-span-9 relative min-w-0 overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-4 sm:p-6 lg:p-8 min-h-[400px] flex flex-col justify-between'}>
+          <div className={readingMode ? 'nr-question-paper w-full min-w-0 relative rounded-2xl border border-[#e2ddd2] dark:border-slate-700 bg-[#fffdf8] dark:bg-[#111a2e] p-4 sm:p-8 lg:p-10 min-h-[70vh] shadow-[0_16px_50px_rgba(35,40,50,0.08)] flex flex-col justify-between' : 'nr-question-paper lg:col-span-9 relative min-w-0 overflow-visible rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#111A2E] p-4 sm:p-6 lg:p-8 min-h-[400px] flex flex-col justify-between'}>
             {/* BIG N NETROTA WATERMARK STAMP */}
             {!readingMode && <NetRotaWatermark
               style={profile.watermarkStyle}
@@ -797,7 +797,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
                   {q.passage && (
                     <div
                       style={readingMode ? { fontSize: `${readingTextSize}px`, lineHeight: 1.9 } : undefined}
-                      className={readingMode ? "rounded-xl border border-[#e6e0d4] dark:border-slate-700 bg-[#f8f5ee] dark:bg-slate-900/80 p-5 sm:p-7 font-serif text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line" : "rounded-lg border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/85 dark:bg-slate-900/75 p-4 text-sm text-slate-700 dark:text-slate-300 leading-relaxed"}
+                      className={readingMode ? "min-w-0 break-words [overflow-wrap:anywhere] rounded-xl border border-[#e6e0d4] dark:border-slate-700 bg-[#f8f5ee] dark:bg-slate-900/80 p-5 sm:p-7 font-serif text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-wrap" : "min-w-0 break-words [overflow-wrap:anywhere] rounded-lg border border-slate-200/80 dark:border-slate-700/80 bg-slate-50/85 dark:bg-slate-900/75 p-4 text-sm text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-wrap"}
                     >
                       {q.passage}
                     </div>
@@ -806,7 +806,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
 
                   <p
                     style={readingMode ? { fontSize: `${readingTextSize + 1}px`, lineHeight: 1.85 } : undefined}
-                    className={readingMode ? "font-serif font-semibold text-slate-900 dark:text-white leading-relaxed tracking-[0.005em]" : "text-base sm:text-[17px] font-medium text-slate-900 dark:text-white leading-relaxed"}
+                    className={readingMode ? "min-w-0 break-words [overflow-wrap:anywhere] whitespace-pre-wrap font-serif font-semibold text-slate-900 dark:text-white leading-relaxed tracking-[0.005em]" : "min-w-0 break-words [overflow-wrap:anywhere] whitespace-pre-wrap text-base sm:text-[17px] font-medium text-slate-900 dark:text-white leading-relaxed"}
                   >
                     {q.stem}
                   </p>
@@ -853,7 +853,7 @@ export const TestCenter: React.FC<TestCenterProps> = ({
                           >
                             {OPTION_LETTERS[idx]}
                           </span>
-                          <span style={readingMode ? { fontSize: `${readingTextSize}px`, lineHeight: 1.7 } : undefined} className="text-sm leading-relaxed pt-1">{opt}</span>
+                          <span style={readingMode ? { fontSize: `${readingTextSize}px`, lineHeight: 1.7 } : undefined} className="min-w-0 break-words [overflow-wrap:anywhere] whitespace-pre-wrap text-sm leading-relaxed pt-1">{opt}</span>
                         </button>
                       );
                     })}
