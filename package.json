@@ -5,11 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
-    "build": "npm run lint && npm run audit:questions && npm run audit:ai && vite build",
+    "build": "npm run lint && npm run audit:questions && npm run audit:ayt-humanities && npm run audit:ai && vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
     "audit:questions": "tsx scripts/audit-questions.ts",
+    "audit:ayt-humanities": "tsx scripts/audit-ayt-humanities.ts",
     "audit:ai": "tsx scripts/audit-ai.ts"
   },
   "dependencies": {
